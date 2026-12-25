@@ -587,32 +587,27 @@ bool PotionShopLogic::HandleInput(Engine& Runtime, GameValue Panel, GameValue Ev
 	{
 		GameValue Remaining = SaveGameLogic::PotionCapacity(Runtime) - SaveGameLogic::PotionCount(Runtime);
 
-		switch (ButtonMask)
+		if (ButtonMask == 1 || ButtonMask == 2048)
 		{
-		case 1:
-		case 2048:
 			PotionShopLogic::SetQuantity(Runtime, Panel, 0);
-			break;
-		case 2:
-		case 131072:
+		}
+		else if (ButtonMask == 2 || ButtonMask == 131072)
+		{
 			PotionShopLogic::SetQuantity(Runtime, Panel, Remaining);
-			break;
-		case 4:
-		case 8192:
+		}
+		else if (ButtonMask == 4 || ButtonMask == 8192)
+		{
 			if (Quantity > 0)
 			{
 				PotionShopLogic::SetQuantity(Runtime, Panel, Quantity - 1);
 			}
-
-			break;
-		case 8:
-		case 32768:
+		}
+		else if (ButtonMask == 8 || ButtonMask == 32768)
+		{
 			if (Quantity < Remaining)
 			{
 				PotionShopLogic::SetQuantity(Runtime, Panel, Quantity + 1);
 			}
-
-			break;
 		}
 
 		return false;
@@ -1349,136 +1344,139 @@ void TownDialogueLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(PanelLogic::Phase(Runtime, Self)))
 	{
-	case 0:
-	{
-		GameValue AnimationFinished = 1;
-		const GameValue ScreenY =
-			Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
-
-		if (ScreenY > Runtime.Field(Self, FieldId::TownDialogueMessageTop))
+		case 0:
 		{
-			const GameValue MessageHalfHeight = IntMath::ShiftRight(
-				WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)), 2);
-			const GameValue MessageBox = Runtime.Field(Self, FieldId::TownDialogueMessageBox);
-			const GameValue ScreenX =
-				Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
-			WidgetLogic::MoveTo(Runtime,
-				MessageBox,
-				ScreenX,
-				IntMath::Subtract(
-					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)),
-					MessageHalfHeight));
-			AnimationFinished = 0;
-		}
+			GameValue AnimationFinished = 1;
+			const GameValue ScreenY =
+				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
 
-		const GameValue WidgetScreenX2 =
-			Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions));
+			if (ScreenY > Runtime.Field(Self, FieldId::TownDialogueMessageTop))
+			{
+				const GameValue MessageHalfHeight = IntMath::ShiftRight(
+					WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)), 2);
+				const GameValue MessageBox = Runtime.Field(Self, FieldId::TownDialogueMessageBox);
+				const GameValue ScreenX =
+					Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
+				WidgetLogic::MoveTo(Runtime,
+					MessageBox,
+					ScreenX,
+					IntMath::Subtract(
+						Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)),
+						MessageHalfHeight));
+				AnimationFinished = 0;
+			}
 
-		if (WidgetScreenX2 > Runtime.Field(Self, FieldId::TownDialogueOptionsLeft))
-		{
-			const GameValue OptionQuarterWidth =
-				IntMath::ShiftRight(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)), 2);
-			const GameValue Options = Runtime.Field(Self, FieldId::TownDialogueOptions);
-			const GameValue AdjustedScaledValue =
-				IntMath::Subtract(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)),
+			const GameValue WidgetScreenX2 =
+				Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions));
+
+			if (WidgetScreenX2 > Runtime.Field(Self, FieldId::TownDialogueOptionsLeft))
+			{
+				const GameValue OptionQuarterWidth = IntMath::ShiftRight(
+					WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)), 2);
+				const GameValue Options = Runtime.Field(Self, FieldId::TownDialogueOptions);
+				const GameValue AdjustedScaledValue = IntMath::Subtract(
+					Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)),
 					OptionQuarterWidth);
-			WidgetLogic::MoveTo(Runtime,
-				Options,
-				AdjustedScaledValue,
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)));
-			AnimationFinished = 0;
-		}
+				WidgetLogic::MoveTo(Runtime,
+					Options,
+					AdjustedScaledValue,
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)));
+				AnimationFinished = 0;
+			}
 
-		if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)) < 0)
-		{
-			const GameValue PortraitHalfWidth = IntMath::ShiftRight(
-				WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)), 2);
-			const GameValue PortraitBox = Runtime.Field(Self, FieldId::TownDialoguePortraitBox);
-			const GameValue AdjustedScaledValue =
-				IntMath::Add(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)),
+			if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)) < 0)
+			{
+				const GameValue PortraitHalfWidth = IntMath::ShiftRight(
+					WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)), 2);
+				const GameValue PortraitBox = Runtime.Field(Self, FieldId::TownDialoguePortraitBox);
+				const GameValue AdjustedScaledValue = IntMath::Add(
+					Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)),
 					PortraitHalfWidth);
-			WidgetLogic::MoveTo(Runtime,
-				PortraitBox,
-				AdjustedScaledValue,
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)));
-			AnimationFinished = 0;
-		}
+				WidgetLogic::MoveTo(Runtime,
+					PortraitBox,
+					AdjustedScaledValue,
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)));
+				AnimationFinished = 0;
+			}
 
-		if (AnimationFinished == 0)
+			if (AnimationFinished == 0)
+			{
+				return;
+			}
+
+			PanelLogic::Activate(Runtime, Self, 1);
+			return;
+		}
+		case 2:
+		{
+			GameValue AnimationFinished = 1;
+			const GameValue ScreenY =
+				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
+
+			if (ScreenY < WidgetLogic::Height(Runtime, Self))
+			{
+				const GameValue MessageHalfHeight = IntMath::ShiftRight(
+					WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)), 2);
+				const GameValue MessageBox = Runtime.Field(Self, FieldId::TownDialogueMessageBox);
+				const GameValue ScreenX =
+					Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
+				const GameValue Height = WidgetLogic::Height(Runtime, Self);
+				WidgetLogic::MoveTo(Runtime,
+					MessageBox,
+					ScreenX,
+					std::min<GameValue>(Height,
+						IntMath::Add(
+							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)),
+							MessageHalfHeight)));
+				AnimationFinished = 0;
+			}
+
+			const GameValue WidgetScreenX2 =
+				Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions));
+
+			if (WidgetScreenX2 < WidgetLogic::Width(Runtime, Self))
+			{
+				const GameValue OptionQuarterWidth = IntMath::ShiftRight(
+					WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)), 2);
+				const GameValue Options = Runtime.Field(Self, FieldId::TownDialogueOptions);
+				const GameValue Width = WidgetLogic::Width(Runtime, Self);
+				const GameValue SmallerDimension = std::min<GameValue>(Width,
+					IntMath::Add(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)),
+						OptionQuarterWidth));
+				WidgetLogic::MoveTo(Runtime,
+					Options,
+					SmallerDimension,
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)));
+				AnimationFinished = 0;
+			}
+
+			if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)) > -100)
+			{
+				const GameValue PortraitHalfWidth = IntMath::ShiftRight(
+					WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)), 2);
+				const GameValue PortraitBox = Runtime.Field(Self, FieldId::TownDialoguePortraitBox);
+				const GameValue AdjustedScaledValue = IntMath::Subtract(
+					Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)),
+					PortraitHalfWidth);
+				WidgetLogic::MoveTo(Runtime,
+					PortraitBox,
+					AdjustedScaledValue,
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)));
+				AnimationFinished = 0;
+			}
+
+			if (AnimationFinished == 0)
+			{
+				return;
+			}
+
+			WidgetLogic::SetVisible(Runtime, Self, 0);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		PanelLogic::Activate(Runtime, Self, 1);
-		return;
-	}
-	case 2:
-	{
-		GameValue AnimationFinished = 1;
-		const GameValue ScreenY =
-			Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
-
-		if (ScreenY < WidgetLogic::Height(Runtime, Self))
-		{
-			const GameValue MessageHalfHeight = IntMath::ShiftRight(
-				WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)), 2);
-			const GameValue MessageBox = Runtime.Field(Self, FieldId::TownDialogueMessageBox);
-			const GameValue ScreenX =
-				Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox));
-			const GameValue Height = WidgetLogic::Height(Runtime, Self);
-			WidgetLogic::MoveTo(Runtime,
-				MessageBox,
-				ScreenX,
-				std::min<GameValue>(Height,
-					IntMath::Add(Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueMessageBox)),
-						MessageHalfHeight)));
-			AnimationFinished = 0;
-		}
-
-		const GameValue WidgetScreenX2 =
-			Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions));
-
-		if (WidgetScreenX2 < WidgetLogic::Width(Runtime, Self))
-		{
-			const GameValue OptionQuarterWidth =
-				IntMath::ShiftRight(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)), 2);
-			const GameValue Options = Runtime.Field(Self, FieldId::TownDialogueOptions);
-			const GameValue Width = WidgetLogic::Width(Runtime, Self);
-			const GameValue SmallerDimension = std::min<GameValue>(Width,
-				IntMath::Add(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)),
-					OptionQuarterWidth));
-			WidgetLogic::MoveTo(Runtime,
-				Options,
-				SmallerDimension,
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialogueOptions)));
-			AnimationFinished = 0;
-		}
-
-		if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)) > -100)
-		{
-			const GameValue PortraitHalfWidth = IntMath::ShiftRight(
-				WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)), 2);
-			const GameValue PortraitBox = Runtime.Field(Self, FieldId::TownDialoguePortraitBox);
-			const GameValue AdjustedScaledValue = IntMath::Subtract(
-				Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)),
-				PortraitHalfWidth);
-			WidgetLogic::MoveTo(Runtime,
-				PortraitBox,
-				AdjustedScaledValue,
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::TownDialoguePortraitBox)));
-			AnimationFinished = 0;
-		}
-
-		if (AnimationFinished == 0)
-		{
-			return;
-		}
-
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -1644,44 +1642,46 @@ void TownViewLogic::ShowGuide(Engine& Runtime, GameValue Self, GameValue GuideSt
 
 	switch (int(GuideStep))
 	{
-	case 0:
-	{
-		const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
-		ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 0);
-		Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
-		return;
-	}
-	case 1:
-	{
-		const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
-		ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 7);
-		Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
-		return;
-	}
-	case 2:
-	{
-		const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
-		ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 13);
-		Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
-		return;
-	}
-	case 3:
-	{
-		const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
-		ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 14);
-		Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
-		return;
-	}
-	case 8:
-	{
-		const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-		const GameValue GameMenu = Runtime.New(Kind::GameMenu);
-		GameMenuLogic::OpenMenuAtTab(Runtime, GameMenu, 0, 1);
-		Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
-		return;
-	}
-	default:
-		return;
+		case 0:
+		{
+			const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
+			ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 0);
+			Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
+			return;
+		}
+		case 1:
+		{
+			const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
+			ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 7);
+			Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
+			return;
+		}
+		case 2:
+		{
+			const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
+			ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 13);
+			Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
+			return;
+		}
+		case 3:
+		{
+			const GameValue ChapterDialogue = Runtime.New(Kind::ChapterDialogue);
+			ChapterDialogueLogic::BuildChapterDialogue(Runtime, ChapterDialogue, Self, 14);
+			Behavior::WidgetGroupAddChild(Runtime, Self, ChapterDialogue);
+			return;
+		}
+		case 8:
+		{
+			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+			const GameValue GameMenu = Runtime.New(Kind::GameMenu);
+			GameMenuLogic::OpenMenuAtTab(Runtime, GameMenu, 0, 1);
+			Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 

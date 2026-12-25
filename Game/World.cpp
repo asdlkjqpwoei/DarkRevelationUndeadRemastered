@@ -14,110 +14,112 @@ void ScreenFadeLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 
 	switch (int(Runtime.Field(Self, FieldId::ScreenFadeLeft)))
 	{
-	case 0:
-	{
-		GameValue Index3 = IntMath::Subtract(GameLoopLogic::ScreenHeight(Runtime, GameLoopLogic::Instance(Runtime)),
-			LayoutRules::ScreenFadeDrawHeightInset);
-		GameValue Index4 = 0;
-
-		while (Index4 < Runtime.Field(Self, FieldId::ScreenFadeExtent))
+		case 0:
 		{
-			GameValue Index5 = 0;
+			GameValue Index3 = IntMath::Subtract(GameLoopLogic::ScreenHeight(Runtime, GameLoopLogic::Instance(Runtime)),
+				LayoutRules::ScreenFadeDrawHeightInset);
+			GameValue Index4 = 0;
 
-			while (Index5 < Runtime.Field(Self, FieldId::ScreenFadeTop))
+			while (Index4 < Runtime.Field(Self, FieldId::ScreenFadeExtent))
 			{
-				const GameValue ScaledIndex = IntMath::ShiftLeft(Index5, 4);
-				Behavior::ScreenFadeDrawContent(Runtime,
-					Self,
-					Context,
-					ScaledIndex,
-					Index3,
-					Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index4));
-				Index5 = IntMath::Add(Index5, 1);
+				GameValue Index5 = 0;
+
+				while (Index5 < Runtime.Field(Self, FieldId::ScreenFadeTop))
+				{
+					const GameValue ScaledIndex = IntMath::ShiftLeft(Index5, 4);
+					Behavior::ScreenFadeDrawContent(Runtime,
+						Self,
+						Context,
+						ScaledIndex,
+						Index3,
+						Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index4));
+					Index5 = IntMath::Add(Index5, 1);
+				}
+
+				Index3 = IntMath::Add(Index3, -16);
+				Index4 = IntMath::Add(Index4, 1);
 			}
 
-			Index3 = IntMath::Add(Index3, -16);
-			Index4 = IntMath::Add(Index4, 1);
+			break;
 		}
-
-		break;
-	}
-	case 1:
-	{
-		GameValue Index3 = 0;
-
-		while (Index3 < Runtime.Field(Self, FieldId::ScreenFadeExtent))
+		case 1:
 		{
+			GameValue Index3 = 0;
+
+			while (Index3 < Runtime.Field(Self, FieldId::ScreenFadeExtent))
+			{
+				GameValue Index4 = 0;
+
+				while (Index4 < Runtime.Field(Self, FieldId::ScreenFadeTop))
+				{
+					const GameValue ScaledIndex = IntMath::ShiftLeft(Index4, 4);
+					Behavior::ScreenFadeDrawContent(Runtime,
+						Self,
+						Context,
+						ScaledIndex,
+						Index2,
+						Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index3));
+					Index4 = IntMath::Add(Index4, 1);
+				}
+
+				Index2 = IntMath::Add(Index2, 16);
+				Index3 = IntMath::Add(Index3, 1);
+			}
+
+			break;
+		}
+		case 2:
+		{
+			GameValue Index3 = IntMath::Subtract(GameLoopLogic::ScreenWidth(Runtime, GameLoopLogic::Instance(Runtime)),
+				LayoutRules::ScreenFadeDrawWidthInset);
 			GameValue Index4 = 0;
 
 			while (Index4 < Runtime.Field(Self, FieldId::ScreenFadeTop))
 			{
-				const GameValue ScaledIndex = IntMath::ShiftLeft(Index4, 4);
-				Behavior::ScreenFadeDrawContent(Runtime,
-					Self,
-					Context,
-					ScaledIndex,
-					Index2,
-					Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index3));
+				for (GameValue Index5 = 0; Index5 < Runtime.Field(Self, FieldId::ScreenFadeExtent);
+					Index5 = IntMath::Add(Index5, 1))
+				{
+					const GameValue ScaledIndex = IntMath::ShiftLeft(Index5, 4);
+					Behavior::ScreenFadeDrawContent(Runtime,
+						Self,
+						Context,
+						Index3,
+						ScaledIndex,
+						Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index4));
+				}
+
+				Index3 = IntMath::Add(Index3, -16);
 				Index4 = IntMath::Add(Index4, 1);
 			}
 
-			Index2 = IntMath::Add(Index2, 16);
-			Index3 = IntMath::Add(Index3, 1);
+			break;
 		}
-
-		break;
-	}
-	case 2:
-	{
-		GameValue Index3 = IntMath::Subtract(GameLoopLogic::ScreenWidth(Runtime, GameLoopLogic::Instance(Runtime)),
-			LayoutRules::ScreenFadeDrawWidthInset);
-		GameValue Index4 = 0;
-
-		while (Index4 < Runtime.Field(Self, FieldId::ScreenFadeTop))
+		case 3:
 		{
-			for (GameValue Index5 = 0; Index5 < Runtime.Field(Self, FieldId::ScreenFadeExtent);
-				Index5 = IntMath::Add(Index5, 1))
+			for (GameValue Index3 = 0; Index3 < Runtime.Field(Self, FieldId::ScreenFadeTop);
+				Index3 = IntMath::Add(Index3, 1))
 			{
-				const GameValue ScaledIndex = IntMath::ShiftLeft(Index5, 4);
-				Behavior::ScreenFadeDrawContent(Runtime,
-					Self,
-					Context,
-					Index3,
-					ScaledIndex,
-					Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index4));
+				for (GameValue Index4 = 0; Index4 < Runtime.Field(Self, FieldId::ScreenFadeExtent);
+					Index4 = IntMath::Add(Index4, 1))
+				{
+					const GameValue ScaledIndex = IntMath::ShiftLeft(Index4, 4);
+					Behavior::ScreenFadeDrawContent(Runtime,
+						Self,
+						Context,
+						Index,
+						ScaledIndex,
+						Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index3));
+				}
+
+				Index = IntMath::Add(Index, 16);
 			}
 
-			Index3 = IntMath::Add(Index3, -16);
-			Index4 = IntMath::Add(Index4, 1);
+			break;
 		}
-
-		break;
-	}
-	case 3:
-	{
-		for (GameValue Index3 = 0; Index3 < Runtime.Field(Self, FieldId::ScreenFadeTop);
-			Index3 = IntMath::Add(Index3, 1))
+		default:
 		{
-			for (GameValue Index4 = 0; Index4 < Runtime.Field(Self, FieldId::ScreenFadeExtent);
-				Index4 = IntMath::Add(Index4, 1))
-			{
-				const GameValue ScaledIndex = IntMath::ShiftLeft(Index4, 4);
-				Behavior::ScreenFadeDrawContent(Runtime,
-					Self,
-					Context,
-					Index,
-					ScaledIndex,
-					Runtime.At(Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps), Index3));
-			}
-
-			Index = IntMath::Add(Index, 16);
+			break;
 		}
-
-		break;
-	}
-	default:
-		break;
 	}
 
 	DrawingContextLogic::Translate(
@@ -163,21 +165,22 @@ void ScreenFadeLogic::PrepareScreenFade(Engine& Runtime, GameValue Self, GameVal
 	Runtime.Field(Self, FieldId::ScreenFadeExtent) =
 		Runtime.Divide(GameLoopLogic::ScreenHeight(Runtime, GameLoopLogic::Instance(Runtime)), 16);
 
-	switch (int(Runtime.Field(Self, FieldId::ScreenFadeLeft)))
+	const int FadeRemaining = int(Runtime.Field(Self, FieldId::ScreenFadeLeft));
+
+	if (FadeRemaining == 0 || FadeRemaining == 1)
 	{
-	case 0:
-	case 1:
 		Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps) =
 			Runtime.Array(Kind::ArrayOfByte, Runtime.Field(Self, FieldId::ScreenFadeExtent));
 		return;
-	case 2:
-	case 3:
+	}
+	else if (FadeRemaining == 2 || FadeRemaining == 3)
+	{
 		Runtime.Field(Self, FieldId::ScreenFadeOpacitySteps) =
 			Runtime.Array(Kind::ArrayOfByte, Runtime.Field(Self, FieldId::ScreenFadeTop));
 		return;
-	default:
-		return;
 	}
+
+	return;
 }
 
 void ScreenFadeLogic::Tick(Engine& Runtime, GameValue Self)
@@ -254,24 +257,29 @@ bool ChapterSceneLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue E
 
 	switch (int(EventType))
 	{
-	case 1:
-		switch (int(ButtonMask))
+		case 1:
 		{
-		case 16:
-		case 32:
-		case 16384:
-			if (Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) != 1)
+			const int ButtonCode = int(ButtonMask);
+
+			if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+			{
+				if (Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) != 1)
+				{
+					return false;
+				}
+
+				Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) = 2;
+				return false;
+			}
+			else
 			{
 				return false;
 			}
-
-			Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) = 2;
-			return false;
+		}
 		default:
+		{
 			return false;
 		}
-	default:
-		return false;
 	}
 }
 
@@ -302,89 +310,94 @@ void ChapterSceneLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::ChapterSceneSlideIndex)))
 	{
-	case 0:
-	{
-		const GameValue SlideTicks = Runtime.Field(Self, FieldId::ChapterSceneSlideTicks);
-
-		if (SlideTicks >=
-			IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::ChapterSceneTransitionTable)), 1))
+		case 0:
 		{
-			Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) = 1;
-			return;
-		}
+			const GameValue SlideTicks = Runtime.Field(Self, FieldId::ChapterSceneSlideTicks);
 
-		Runtime.Field(Self, FieldId::ChapterSceneSlideTicks) =
-			IntMath::Add(Runtime.Field(Self, FieldId::ChapterSceneSlideTicks), 1);
-		const GameValue Paragraph = Runtime.Field(Self, FieldId::ChapterSceneParagraph);
-		const GameValue TransitionTable = Runtime.Field(Self, FieldId::ChapterSceneTransitionTable);
-		ParagraphLogic::SetTextColor(
-			Runtime, Paragraph, Runtime.At(TransitionTable, Runtime.Field(Self, FieldId::ChapterSceneSlideTicks)));
-		return;
-	}
-	case 1:
-		return;
-	case 2:
-	{
-		if (Runtime.Field(Self, FieldId::ChapterSceneSlideTicks) > 0)
-		{
+			if (SlideTicks >=
+				IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::ChapterSceneTransitionTable)), 1))
+			{
+				Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) = 1;
+				return;
+			}
+
 			Runtime.Field(Self, FieldId::ChapterSceneSlideTicks) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::ChapterSceneSlideTicks), 1);
+				IntMath::Add(Runtime.Field(Self, FieldId::ChapterSceneSlideTicks), 1);
 			const GameValue Paragraph = Runtime.Field(Self, FieldId::ChapterSceneParagraph);
 			const GameValue TransitionTable = Runtime.Field(Self, FieldId::ChapterSceneTransitionTable);
 			ParagraphLogic::SetTextColor(
 				Runtime, Paragraph, Runtime.At(TransitionTable, Runtime.Field(Self, FieldId::ChapterSceneSlideTicks)));
 			return;
 		}
-
-		const GameValue ElapsedTicks = Runtime.Field(Self, FieldId::ChapterSceneElapsedTicks);
-
-		if (ElapsedTicks < IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::ChapterSceneLines)), 1))
-		{
-			ChapterSceneLogic::ShowChapter(
-				Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::ChapterSceneElapsedTicks), 1));
-			Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) = 0;
-			return;
-		}
-
-		const GameValue Difficulty = SaveGameLogic::GetDifficulty(Runtime);
-		const GameValue DifficultyIndex =
-			Difficulty <= SaveGameLogic::UnlockedDifficulty(Runtime) && SaveGameLogic::GetDifficulty(Runtime) < 2;
-		const GameValue UnlockedDifficulty = SaveGameLogic::UnlockedDifficulty(Runtime);
-		SaveGameLogic::SetSlotProgress(
-			Runtime, std::max<GameValue>(UnlockedDifficulty, IntMath::Add(SaveGameLogic::GetDifficulty(Runtime), 1)));
-		SaveGameLogic::SaveHeroes(Runtime);
-		const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-		const GameValue TitleScene = Runtime.New(Kind::TitleScene);
-		TitleSceneLogic::PrepareTitleScene(Runtime, TitleScene);
-		SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TitleScene);
-		Behavior::WidgetGroupAddChild(Runtime, Self, SceneTransition);
-
-		if (DifficultyIndex == 0)
+		case 1:
 		{
 			return;
 		}
+		case 2:
+		{
+			if (Runtime.Field(Self, FieldId::ChapterSceneSlideTicks) > 0)
+			{
+				Runtime.Field(Self, FieldId::ChapterSceneSlideTicks) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::ChapterSceneSlideTicks), 1);
+				const GameValue Paragraph = Runtime.Field(Self, FieldId::ChapterSceneParagraph);
+				const GameValue TransitionTable = Runtime.Field(Self, FieldId::ChapterSceneTransitionTable);
+				ParagraphLogic::SetTextColor(Runtime,
+					Paragraph,
+					Runtime.At(TransitionTable, Runtime.Field(Self, FieldId::ChapterSceneSlideTicks)));
+				return;
+			}
 
-		const GameValue Notification = Runtime.New(Kind::Notification);
-		const GameValue Rows = Runtime.Array(Kind::ArrayOfObject, 2);
-		Runtime.At(Rows, 0) = Runtime.Intern(GameText::ChapterSceneOnTickLine1);
-		const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+			const GameValue ElapsedTicks = Runtime.Field(Self, FieldId::ChapterSceneElapsedTicks);
 
-		const GameValue HeroClasses = Runtime.Static(Kind::GameData, Shared::HeroClasses);
-		const GameValue Builder = Runtime.AppendText(TextBuilder,
-			Runtime.Field(
-				Runtime.At(HeroClasses, HeroStatsLogic::HeroClass(Runtime, SaveGameLogic::CurrentHero(Runtime))),
-				FieldId::HeroClassName));
-		const GameValue Captions = Runtime.Static(Kind::ChapterScene, Shared::ChapterSceneCaptions);
-		const GameValue Builder2 =
-			Runtime.AppendText(Builder, Runtime.At(Captions, IntMath::Add(SaveGameLogic::GetDifficulty(Runtime), 1)));
-		Runtime.At(Rows, 1) =
-			Runtime.FinishText(Runtime.AppendText(Builder2, Runtime.Intern(GameText::ChapterSceneOnTickLine2)));
-		NotificationLogic::BuildNotification(Runtime, Notification, Rows);
-		Behavior::WidgetGroupAddChild(Runtime, Self, Notification);
-		return;
-	}
-	default:
-		return;
+			if (ElapsedTicks < IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::ChapterSceneLines)), 1))
+			{
+				ChapterSceneLogic::ShowChapter(
+					Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::ChapterSceneElapsedTicks), 1));
+				Runtime.Field(Self, FieldId::ChapterSceneSlideIndex) = 0;
+				return;
+			}
+
+			const GameValue Difficulty = SaveGameLogic::GetDifficulty(Runtime);
+			const GameValue DifficultyIndex =
+				Difficulty <= SaveGameLogic::UnlockedDifficulty(Runtime) && SaveGameLogic::GetDifficulty(Runtime) < 2;
+			const GameValue UnlockedDifficulty = SaveGameLogic::UnlockedDifficulty(Runtime);
+			SaveGameLogic::SetSlotProgress(Runtime,
+				std::max<GameValue>(UnlockedDifficulty, IntMath::Add(SaveGameLogic::GetDifficulty(Runtime), 1)));
+			SaveGameLogic::SaveHeroes(Runtime);
+			const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+			const GameValue TitleScene = Runtime.New(Kind::TitleScene);
+			TitleSceneLogic::PrepareTitleScene(Runtime, TitleScene);
+			SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TitleScene);
+			Behavior::WidgetGroupAddChild(Runtime, Self, SceneTransition);
+
+			if (DifficultyIndex == 0)
+			{
+				return;
+			}
+
+			const GameValue Notification = Runtime.New(Kind::Notification);
+			const GameValue Rows = Runtime.Array(Kind::ArrayOfObject, 2);
+			Runtime.At(Rows, 0) = Runtime.Intern(GameText::ChapterSceneOnTickLine1);
+			const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+
+			const GameValue HeroClasses = Runtime.Static(Kind::GameData, Shared::HeroClasses);
+			const GameValue Builder = Runtime.AppendText(TextBuilder,
+				Runtime.Field(
+					Runtime.At(HeroClasses, HeroStatsLogic::HeroClass(Runtime, SaveGameLogic::CurrentHero(Runtime))),
+					FieldId::HeroClassName));
+			const GameValue Captions = Runtime.Static(Kind::ChapterScene, Shared::ChapterSceneCaptions);
+			const GameValue Builder2 = Runtime.AppendText(
+				Builder, Runtime.At(Captions, IntMath::Add(SaveGameLogic::GetDifficulty(Runtime), 1)));
+			Runtime.At(Rows, 1) =
+				Runtime.FinishText(Runtime.AppendText(Builder2, Runtime.Intern(GameText::ChapterSceneOnTickLine2)));
+			NotificationLogic::BuildNotification(Runtime, Notification, Rows);
+			Behavior::WidgetGroupAddChild(Runtime, Self, Notification);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 

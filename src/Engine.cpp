@@ -304,6 +304,24 @@ void Engine::SetSpriteMotion(GameValue Sprite, SpriteMotion Mode)
 	Resolve(Sprite).Motion = Mode;
 }
 
+GameValue Engine::String(const Wide& Content)
+{
+	GameValue Ref = New(Kind::String);
+	Resolve(Ref).String = Content;
+	return Ref;
+}
+
+Wide Engine::ToString(GameValue Ref)
+{
+	if (!Ref)
+	{
+		return GameText::NullObject;
+	}
+
+	const Object& Item = Resolve(Ref);
+	return Item.String;
+}
+
 GameValue Engine::Array(int Type, GameValue Size)
 {
 	if (Size < 0 || Size > 8388608)
@@ -385,6 +403,18 @@ GameValue Engine::Length(GameValue Ref)
 	return GameValue(Resolve(Ref).Data.size());
 }
 
+GameValue Engine::Matrix(Kind::Index RowType, std::array<GameValue, 2> Shape)
+{
+	const GameValue Rows = Array(Kind::ArrayOfObject, Shape[0]);
+
+	for (GameValue& Row : Resolve(Rows).Data)
+	{
+		Row = Array(RowType, Shape[1]);
+	}
+
+	return Rows;
+}
+
 GameValue Engine::New(int Type)
 {
 	Init(Type);
@@ -418,18 +448,6 @@ GameValue& Engine::Static(int Type, int Index)
 {
 	Init(Type);
 	return Globals.at(Index);
-}
-
-GameValue Engine::Matrix(Kind::Index RowType, std::array<GameValue, 2> Shape)
-{
-	const GameValue Rows = Array(Kind::ArrayOfObject, Shape[0]);
-
-	for (GameValue& Row : Resolve(Rows).Data)
-	{
-		Row = Array(RowType, Shape[1]);
-	}
-
-	return Rows;
 }
 
 void Engine::WriteRow(GameValue Destination, GameValue First, std::span<const int> Cells)
@@ -745,24 +763,6 @@ GameValue Engine::Resource(Wide Name)
 	}
 
 	return 0;
-}
-
-GameValue Engine::String(const Wide& Content)
-{
-	GameValue Ref = New(Kind::String);
-	Resolve(Ref).String = Content;
-	return Ref;
-}
-
-Wide Engine::ToString(GameValue Ref)
-{
-	if (!Ref)
-	{
-		return GameText::NullObject;
-	}
-
-	const Object& Item = Resolve(Ref);
-	return Item.String;
 }
 
 void Engine::Present()

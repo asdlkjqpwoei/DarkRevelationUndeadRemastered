@@ -1,4 +1,8 @@
 cmake_minimum_required(VERSION 4.2)
+get_property(MultiConfig GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(MultiConfig)
+  set(CMAKE_CONFIGURATION_TYPES "Debug;Release" CACHE STRING "Supported build configurations" FORCE)
+endif()
 project(DarkRevelationUndead LANGUAGES CXX RC)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)

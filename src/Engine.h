@@ -221,13 +221,15 @@ class Engine
 		void RecordPose(GameValue Actor, const PoseTiming& Pose);
 		void SetSpriteMotion(GameValue Sprite, SpriteMotion Mode);
 
+		inline GameValue DisplayDevice(GameValue Application) const { return Device; }
+
 		inline GameValue GameTime() const { return Time; }
 
 		inline const TrainerOptions& Options() const { return Assistance; }
 
-		inline bool Skipping() const { return SkipStory; }
-
 		inline const Bitmap& Screen() const { return *Surface; }
+
+		inline bool Skipping() const { return SkipStory; }
 
 		GameValue String(const Wide& Content);
 		Wide ToString(GameValue Ref);
@@ -271,7 +273,6 @@ class Engine
 		void ClearCollection(GameValue Collection);
 		void ClosePlayer(GameValue Player);
 		GameValue CreatePlayer(GameValue Stream, GameValue ContentType);
-		GameValue DisplayDevice(GameValue Application);
 		GameValue EnumerateValues(GameValue Table);
 		GameValue ExceptionMessage(GameValue Exception);
 		void ExitGame(GameValue Application);

@@ -8,466 +8,484 @@ void BattleDialogueLogic::AdvanceDialogue(Engine& Runtime, GameValue Self)
 
 	switch (int(QuestDialogueLogic::GetDialogueIndex(Runtime, Self)))
 	{
-	case 1:
-	{
-		const GameValue Index =
-			IntMath::ShiftRight(WidgetLogic::Width(Runtime,
-									CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
-				1);
-		const GameValue Index2 =
-			IntMath::ShiftRight(WidgetLogic::Height(Runtime,
-									CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
-				1);
-		const GameValue ScreenX =
-			Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > Index
-			? IntMath::Add(Index, 24)
-			: IntMath::Add(Index, -24);
-
-		if (Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
+		case 1:
 		{
+			const GameValue Index = IntMath::ShiftRight(
+				WidgetLogic::Width(
+					Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
+				1);
+			const GameValue Index2 = IntMath::ShiftRight(
+				WidgetLogic::Height(
+					Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
+				1);
+			const GameValue ScreenX =
+				Behavior::WidgetScreenX(
+					Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > Index
+				? IntMath::Add(Index, 24)
+				: IntMath::Add(Index, -24);
+
 			if (Behavior::WidgetScreenX(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > ScreenX)
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
 			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					AttackRules::BattleDialogueAdvanceDialogueDeltaX,
-					0);
-
-				if (Behavior::WidgetScreenX(Runtime,
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) < ScreenX)
-				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						ScreenX,
-						Behavior::WidgetScreenY(Runtime,
-							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
-				}
-			}
-			else
-			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					AttackRules::BattleDialogueAdvanceDialogueDeltaXStep2,
-					0);
-
 				if (Behavior::WidgetScreenX(Runtime,
 						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > ScreenX)
 				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						ScreenX,
-						Behavior::WidgetScreenY(Runtime,
-							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						AttackRules::BattleDialogueAdvanceDialogueDeltaX,
+						0);
+
+					if (Behavior::WidgetScreenX(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) <
+						ScreenX)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							ScreenX,
+							Behavior::WidgetScreenY(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+					}
 				}
-			}
-		}
-
-		if (Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != Index2)
-		{
-			if (Behavior::WidgetScreenY(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > Index2)
-			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					0,
-					AttackRules::BattleDialogueAdvanceDialogueDeltaY);
-
-				if (Behavior::WidgetScreenY(Runtime,
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) < Index2)
+				else
 				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						Behavior::WidgetScreenX(
-							Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
-						Index2);
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						AttackRules::BattleDialogueAdvanceDialogueDeltaXStep2,
+						0);
+
+					if (Behavior::WidgetScreenX(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) >
+						ScreenX)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							ScreenX,
+							Behavior::WidgetScreenY(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+					}
 				}
 			}
-			else
-			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					0,
-					AttackRules::BattleDialogueAdvanceDialogueDeltaYStep2);
 
+			if (Behavior::WidgetScreenY(Runtime,
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != Index2)
+			{
 				if (Behavior::WidgetScreenY(Runtime,
 						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > Index2)
 				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						Behavior::WidgetScreenX(
-							Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
-						Index2);
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						0,
+						AttackRules::BattleDialogueAdvanceDialogueDeltaY);
+
+					if (Behavior::WidgetScreenY(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) < Index2)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							Behavior::WidgetScreenX(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
+							Index2);
+					}
 				}
-			}
-		}
-
-		if (Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
-		{
-			return;
-		}
-
-		if (Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != Index2)
-		{
-			return;
-		}
-
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 2);
-		return;
-	}
-	case 2:
-	{
-		GameValue Index = 0;
-
-		while (Index < 32)
-		{
-			const GameValue MonsterSpawn = Runtime.New(Kind::MonsterSpawn);
-			const GameValue EnemyActor = Runtime.Field(Self, FieldId::BattleDialogueEnemyActor);
-			const GameValue SpawnOffsetX = GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::BattleDialogueAdvanceDialogueMinimum,
-				RandomRanges::BattleDialogueAdvanceDialogueMaximum);
-			MonsterSpawnLogic::SpawnRelativeToMonster(Runtime,
-				MonsterSpawn,
-				EnemyActor,
-				SpawnOffsetX,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::BattleDialogueAdvanceDialogueMinimumStep2,
-					RandomRanges::BattleDialogueAdvanceDialogueMaximumStep2));
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, MonsterSpawn, IntMath::ShiftRight(Index, 2));
-			BattleSpriteLogic::SetRemainingTicks(Runtime, MonsterSpawn, IntMath::ShiftRight(Index, 2));
-			BattlefieldLogic::AddChild(Runtime,
-				CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-				MonsterSpawn);
-			Index = IntMath::Add(Index, 1);
-		}
-
-		SceneLogic::StartShake(
-			Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::BattleDialogueAction2, 1);
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 3);
-		CombatantLogic::SetDialogueState(Runtime,
-			CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-			CombatUnits::BasisPoints);
-		Behavior::AnimatedSpriteStartAction(
-			Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)), 3);
-		const GameValue Hero = CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-		CombatantLogic::ApplyKnockback(Runtime,
-			Hero,
-			AttackRules::BattleDialogueRecoilSpeed,
-			IntMath::Add(BattleSpriteLogic::FacingAngle(Runtime,
-							 CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
-				180),
-			AttackRules::BattleDialogueRecoilDeceleration);
-		CombatantLogic::ApplyLaunch(Runtime,
-			CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-			AttackRules::BattleDialogueAdvanceDialogueVerticalSpeed,
-			AttackRules::BattleDialogueAdvanceDialogueGravity);
-		return;
-	}
-	case 3:
-	{
-		const GameValue Arena = CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-		WidgetGroupLogic::RemoveChild(Runtime,
-			Arena,
-			BattlefieldLogic::FindSummon(
-				Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
-		const GameValue Arena2 = CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-		BattlefieldLogic::AddChild(Runtime, Arena2, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 4);
-		return;
-	}
-	case 4:
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 5);
-		return;
-	case 5:
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
-		return;
-	case 10:
-	{
-		for (GameValue Index = 0; Index < 32; Index = IntMath::Add(Index, 1))
-		{
-			const GameValue SmokeCloud = Runtime.New(Kind::SmokeCloud);
-			const GameValue EnemyActor = Runtime.Field(Self, FieldId::BattleDialogueEnemyActor);
-			const GameValue ScreenX =
-				Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::BattleDialogueAdvanceDialogueScreenXMinimum,
-					RandomRanges::BattleDialogueAdvanceDialogueScreenXMaximum));
-			const GameValue ScreenY =
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
-			const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::BattleDialogueAdvanceDialogueScreenYMinimum,
-					RandomRanges::BattleDialogueAdvanceDialogueScreenYMaximum));
-			SmokeCloudLogic::SpawnImmediateCloud(Runtime,
-				SmokeCloud,
-				EnemyActor,
-				AdjustedScreenX,
-				AdjustedScreenY,
-				0,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::BattleDialogueAdvanceDialogueScreenXMinimumStep2,
-					RandomRanges::BattleDialogueAdvanceDialogueScreenXMaximumStep2),
-				LayoutRules::BattleDialogueAdvanceDialogueSpawnImmediateCloudOriginY);
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, SmokeCloud, IntMath::ShiftRight(Index, 2));
-			BattleSpriteLogic::SetRemainingTicks(Runtime, SmokeCloud, IntMath::ShiftRight(Index, 2));
-			BattlefieldLogic::AddChild(Runtime,
-				CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-				SmokeCloud);
-		}
-
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 11);
-		return;
-	}
-	case 11:
-	{
-		const GameValue Arena = CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-		WidgetGroupLogic::RemoveChild(Runtime, Arena, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
-		CombatantLogic::SetDialogueState(
-			Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)), 0);
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 12);
-		return;
-	}
-	case 12:
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
-		return;
-	case 90:
-	{
-		const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
-		const GameValue ScreenX = Behavior::WidgetScreenX(
-			Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)));
-		WidgetLogic::MoveTo(Runtime,
-			Widget,
-			ScreenX,
-			Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
-		const GameValue Battle = Runtime.Field(Self, FieldId::BattleDialogueBattle);
-		CombatLogic::SetWidgetX(Runtime, Battle, Runtime.Field(Self, FieldId::BattleDialogueWidget));
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 91);
-		return;
-	}
-	case 91:
-	{
-		const GameValue FindSummon = BattlefieldLogic::FindSummon(
-			Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)));
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, FindSummon);
-		const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, FindSummon);
-
-		if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenX)
-		{
-			if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) > ScreenX)
-			{
-				WidgetLogic::MoveBy(Runtime,
-					Runtime.Field(Self, FieldId::BattleDialogueWidget),
-					AttackRules::BattleDialogueAdvanceDialogueDeltaXStep3,
-					0);
-
-				if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) < ScreenX)
+				else
 				{
-					const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
-					WidgetLogic::MoveTo(Runtime,
-						Widget,
-						ScreenX,
-						Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)));
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						0,
+						AttackRules::BattleDialogueAdvanceDialogueDeltaYStep2);
+
+					if (Behavior::WidgetScreenY(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > Index2)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							Behavior::WidgetScreenX(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
+							Index2);
+					}
 				}
 			}
-			else
-			{
-				WidgetLogic::MoveBy(Runtime,
-					Runtime.Field(Self, FieldId::BattleDialogueWidget),
-					AttackRules::BattleDialogueAdvanceDialogueDeltaXStep4,
-					0);
 
+			if (Behavior::WidgetScreenX(Runtime,
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
+			{
+				return;
+			}
+
+			if (Behavior::WidgetScreenY(Runtime,
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != Index2)
+			{
+				return;
+			}
+
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 2);
+			return;
+		}
+		case 2:
+		{
+			GameValue Index = 0;
+
+			while (Index < 32)
+			{
+				const GameValue MonsterSpawn = Runtime.New(Kind::MonsterSpawn);
+				const GameValue EnemyActor = Runtime.Field(Self, FieldId::BattleDialogueEnemyActor);
+				const GameValue SpawnOffsetX = GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::BattleDialogueAdvanceDialogueMinimum,
+					RandomRanges::BattleDialogueAdvanceDialogueMaximum);
+				MonsterSpawnLogic::SpawnRelativeToMonster(Runtime,
+					MonsterSpawn,
+					EnemyActor,
+					SpawnOffsetX,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::BattleDialogueAdvanceDialogueMinimumStep2,
+						RandomRanges::BattleDialogueAdvanceDialogueMaximumStep2));
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, MonsterSpawn, IntMath::ShiftRight(Index, 2));
+				BattleSpriteLogic::SetRemainingTicks(Runtime, MonsterSpawn, IntMath::ShiftRight(Index, 2));
+				BattlefieldLogic::AddChild(Runtime,
+					CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+					MonsterSpawn);
+				Index = IntMath::Add(Index, 1);
+			}
+
+			SceneLogic::StartShake(
+				Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::BattleDialogueAction2, 1);
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 3);
+			CombatantLogic::SetDialogueState(Runtime,
+				CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+				CombatUnits::BasisPoints);
+			Behavior::AnimatedSpriteStartAction(
+				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)), 3);
+			const GameValue Hero = CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+			CombatantLogic::ApplyKnockback(Runtime,
+				Hero,
+				AttackRules::BattleDialogueRecoilSpeed,
+				IntMath::Add(BattleSpriteLogic::FacingAngle(Runtime,
+								 CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
+					180),
+				AttackRules::BattleDialogueRecoilDeceleration);
+			CombatantLogic::ApplyLaunch(Runtime,
+				CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+				AttackRules::BattleDialogueAdvanceDialogueVerticalSpeed,
+				AttackRules::BattleDialogueAdvanceDialogueGravity);
+			return;
+		}
+		case 3:
+		{
+			const GameValue Arena = CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+			WidgetGroupLogic::RemoveChild(Runtime,
+				Arena,
+				BattlefieldLogic::FindSummon(
+					Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+			const GameValue Arena2 = CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+			BattlefieldLogic::AddChild(Runtime, Arena2, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 4);
+			return;
+		}
+		case 4:
+		{
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 5);
+			return;
+		}
+		case 5:
+		{
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
+			return;
+		}
+		case 10:
+		{
+			for (GameValue Index = 0; Index < 32; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue SmokeCloud = Runtime.New(Kind::SmokeCloud);
+				const GameValue EnemyActor = Runtime.Field(Self, FieldId::BattleDialogueEnemyActor);
+				const GameValue ScreenX =
+					Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::BattleDialogueAdvanceDialogueScreenXMinimum,
+						RandomRanges::BattleDialogueAdvanceDialogueScreenXMaximum));
+				const GameValue ScreenY =
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
+				const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::BattleDialogueAdvanceDialogueScreenYMinimum,
+						RandomRanges::BattleDialogueAdvanceDialogueScreenYMaximum));
+				SmokeCloudLogic::SpawnImmediateCloud(Runtime,
+					SmokeCloud,
+					EnemyActor,
+					AdjustedScreenX,
+					AdjustedScreenY,
+					0,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::BattleDialogueAdvanceDialogueScreenXMinimumStep2,
+						RandomRanges::BattleDialogueAdvanceDialogueScreenXMaximumStep2),
+					LayoutRules::BattleDialogueAdvanceDialogueSpawnImmediateCloudOriginY);
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, SmokeCloud, IntMath::ShiftRight(Index, 2));
+				BattleSpriteLogic::SetRemainingTicks(Runtime, SmokeCloud, IntMath::ShiftRight(Index, 2));
+				BattlefieldLogic::AddChild(Runtime,
+					CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+					SmokeCloud);
+			}
+
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 11);
+			return;
+		}
+		case 11:
+		{
+			const GameValue Arena = CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+			WidgetGroupLogic::RemoveChild(Runtime, Arena, Runtime.Field(Self, FieldId::BattleDialogueEnemyActor));
+			CombatantLogic::SetDialogueState(
+				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)), 0);
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 12);
+			return;
+		}
+		case 12:
+		{
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
+			return;
+		}
+		case 90:
+		{
+			const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
+			const GameValue ScreenX = Behavior::WidgetScreenX(
+				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)));
+			WidgetLogic::MoveTo(Runtime,
+				Widget,
+				ScreenX,
+				Behavior::WidgetScreenY(
+					Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+			const GameValue Battle = Runtime.Field(Self, FieldId::BattleDialogueBattle);
+			CombatLogic::SetWidgetX(Runtime, Battle, Runtime.Field(Self, FieldId::BattleDialogueWidget));
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 91);
+			return;
+		}
+		case 91:
+		{
+			const GameValue FindSummon = BattlefieldLogic::FindSummon(
+				Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)));
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, FindSummon);
+			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, FindSummon);
+
+			if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenX)
+			{
 				if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) > ScreenX)
 				{
-					const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
-					WidgetLogic::MoveTo(Runtime,
-						Widget,
-						ScreenX,
-						Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)));
+					WidgetLogic::MoveBy(Runtime,
+						Runtime.Field(Self, FieldId::BattleDialogueWidget),
+						AttackRules::BattleDialogueAdvanceDialogueDeltaXStep3,
+						0);
+
+					if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) < ScreenX)
+					{
+						const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
+						WidgetLogic::MoveTo(Runtime,
+							Widget,
+							ScreenX,
+							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)));
+					}
 				}
-			}
-		}
-
-		if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenY)
-		{
-			if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) > ScreenY)
-			{
-				WidgetLogic::MoveBy(Runtime,
-					Runtime.Field(Self, FieldId::BattleDialogueWidget),
-					0,
-					AttackRules::BattleDialogueAdvanceDialogueDeltaYStep3);
-
-				if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) < ScreenY)
+				else
 				{
-					const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
-					WidgetLogic::MoveTo(Runtime,
-						Widget,
-						Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)),
-						ScreenY);
+					WidgetLogic::MoveBy(Runtime,
+						Runtime.Field(Self, FieldId::BattleDialogueWidget),
+						AttackRules::BattleDialogueAdvanceDialogueDeltaXStep4,
+						0);
+
+					if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) > ScreenX)
+					{
+						const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
+						WidgetLogic::MoveTo(Runtime,
+							Widget,
+							ScreenX,
+							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)));
+					}
 				}
 			}
-			else
-			{
-				WidgetLogic::MoveBy(Runtime,
-					Runtime.Field(Self, FieldId::BattleDialogueWidget),
-					0,
-					AttackRules::BattleDialogueAdvanceDialogueDeltaYStep4);
 
+			if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenY)
+			{
 				if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) > ScreenY)
 				{
-					const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
-					WidgetLogic::MoveTo(Runtime,
-						Widget,
-						Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)),
-						ScreenY);
+					WidgetLogic::MoveBy(Runtime,
+						Runtime.Field(Self, FieldId::BattleDialogueWidget),
+						0,
+						AttackRules::BattleDialogueAdvanceDialogueDeltaYStep3);
+
+					if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) < ScreenY)
+					{
+						const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
+						WidgetLogic::MoveTo(Runtime,
+							Widget,
+							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)),
+							ScreenY);
+					}
 				}
-			}
-		}
-
-		if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenX)
-		{
-			return;
-		}
-
-		if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenY)
-		{
-			return;
-		}
-
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 92);
-		return;
-	}
-	case 92:
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
-		return;
-	case 100:
-	{
-		const GameValue FindSummon = BattlefieldLogic::FindSummon(
-			Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)));
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, FindSummon);
-		const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, FindSummon);
-
-		if (Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
-		{
-			if (Behavior::WidgetScreenX(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > ScreenX)
-			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					AttackRules::BattleDialogueAdvanceDialogueDeltaXStep3,
-					0);
-
-				if (Behavior::WidgetScreenX(Runtime,
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) < ScreenX)
+				else
 				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						ScreenX,
-						Behavior::WidgetScreenY(Runtime,
-							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+					WidgetLogic::MoveBy(Runtime,
+						Runtime.Field(Self, FieldId::BattleDialogueWidget),
+						0,
+						AttackRules::BattleDialogueAdvanceDialogueDeltaYStep4);
+
+					if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) > ScreenY)
+					{
+						const GameValue Widget = Runtime.Field(Self, FieldId::BattleDialogueWidget);
+						WidgetLogic::MoveTo(Runtime,
+							Widget,
+							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)),
+							ScreenY);
+					}
 				}
 			}
-			else
-			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					AttackRules::BattleDialogueAdvanceDialogueDeltaXStep4,
-					0);
 
+			if (Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenX)
+			{
+				return;
+			}
+
+			if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::BattleDialogueWidget)) != ScreenY)
+			{
+				return;
+			}
+
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 92);
+			return;
+		}
+		case 92:
+		{
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
+			return;
+		}
+		case 100:
+		{
+			const GameValue FindSummon = BattlefieldLogic::FindSummon(
+				Runtime, CombatLogic::GetArena(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)));
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, FindSummon);
+			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, FindSummon);
+
+			if (Behavior::WidgetScreenX(Runtime,
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
+			{
 				if (Behavior::WidgetScreenX(Runtime,
 						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > ScreenX)
 				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						ScreenX,
-						Behavior::WidgetScreenY(Runtime,
-							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						AttackRules::BattleDialogueAdvanceDialogueDeltaXStep3,
+						0);
+
+					if (Behavior::WidgetScreenX(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) <
+						ScreenX)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							ScreenX,
+							Behavior::WidgetScreenY(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+					}
 				}
-			}
-		}
-
-		if (Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenY)
-		{
-			if (Behavior::WidgetScreenY(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > ScreenY)
-			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					0,
-					AttackRules::BattleDialogueAdvanceDialogueDeltaYStep3);
-
-				if (Behavior::WidgetScreenY(Runtime,
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) < ScreenY)
+				else
 				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						Behavior::WidgetScreenX(
-							Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
-						ScreenY);
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						AttackRules::BattleDialogueAdvanceDialogueDeltaXStep4,
+						0);
+
+					if (Behavior::WidgetScreenX(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) >
+						ScreenX)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							ScreenX,
+							Behavior::WidgetScreenY(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))));
+					}
 				}
 			}
-			else
-			{
-				HeroActorLogic::Move(Runtime,
-					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
-					0,
-					AttackRules::BattleDialogueAdvanceDialogueDeltaYStep4);
 
+			if (Behavior::WidgetScreenY(Runtime,
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenY)
+			{
 				if (Behavior::WidgetScreenY(Runtime,
 						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) > ScreenY)
 				{
-					const GameValue Hero =
-						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
-					WidgetLogic::MoveTo(Runtime,
-						Hero,
-						Behavior::WidgetScreenX(
-							Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
-						ScreenY);
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						0,
+						AttackRules::BattleDialogueAdvanceDialogueDeltaYStep3);
+
+					if (Behavior::WidgetScreenY(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) <
+						ScreenY)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							Behavior::WidgetScreenX(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
+							ScreenY);
+					}
+				}
+				else
+				{
+					HeroActorLogic::Move(Runtime,
+						CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle)),
+						0,
+						AttackRules::BattleDialogueAdvanceDialogueDeltaYStep4);
+
+					if (Behavior::WidgetScreenY(Runtime,
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) >
+						ScreenY)
+					{
+						const GameValue Hero =
+							CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle));
+						WidgetLogic::MoveTo(Runtime,
+							Hero,
+							Behavior::WidgetScreenX(Runtime,
+								CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))),
+							ScreenY);
+					}
 				}
 			}
-		}
 
-		if (Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
+			if (Behavior::WidgetScreenX(Runtime,
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenX)
+			{
+				return;
+			}
+
+			if (Behavior::WidgetScreenY(Runtime,
+					CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenY)
+			{
+				return;
+			}
+
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 101);
+			return;
+		}
+		case 101:
+		{
+			QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		if (Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, Runtime.Field(Self, FieldId::BattleDialogueBattle))) != ScreenY)
-		{
-			return;
-		}
-
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 101);
-		return;
-	}
-	case 101:
-		QuestDialogueLogic::SetDialogueIndex(Runtime, Self, 0);
-		return;
-	default:
-		return;
 	}
 }
 
@@ -691,19 +709,27 @@ bool DungeonMapLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Eve
 
 	switch (int(EventType))
 	{
-	case 1:
-		switch (int(ButtonMask))
+		case 1:
 		{
-		case 65536:
-			Behavior::PanelStartClosing(Runtime, Self);
-			break;
-		default:
+			switch (int(ButtonMask))
+			{
+				case 65536:
+				{
+					Behavior::PanelStartClosing(Runtime, Self);
+					break;
+				}
+				default:
+				{
+					break;
+				}
+			}
+
 			break;
 		}
-
-		break;
-	default:
-		break;
+		default:
+		{
+			break;
+		}
 	}
 
 	return SlidingPanelLogic::HandleInput(Runtime, Self, EventType, ButtonMask);
@@ -1203,74 +1229,53 @@ bool StageResultsLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue E
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		switch (int(ButtonMask))
-		{
 		case 1:
-		case 2048:
 		{
-			const GameValue ParentGroup =
-				WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+			const int ButtonCode = int(ButtonMask);
 
-			if (ParentGroup == Runtime.Field(Self, FieldId::StageResultsRightPanel))
+			if (ButtonCode == 1 || ButtonCode == 2048)
 			{
-				const GameValue LeftPanel = Runtime.Field(Self, FieldId::StageResultsLeftPanel);
-				Behavior::WidgetGroupAddChild(Runtime, LeftPanel, Runtime.Field(Self, FieldId::StageResultsSelection));
-				StageResultsLogic::AddCursorFlash(
-					Runtime, Self, Runtime.Field(Self, FieldId::StageResultsSelectedReward));
-				return false;
-			}
+				const GameValue ParentGroup =
+					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
 
-			const GameValue ParentGroup2 =
-				WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+				if (ParentGroup == Runtime.Field(Self, FieldId::StageResultsRightPanel))
+				{
+					const GameValue LeftPanel = Runtime.Field(Self, FieldId::StageResultsLeftPanel);
+					Behavior::WidgetGroupAddChild(
+						Runtime, LeftPanel, Runtime.Field(Self, FieldId::StageResultsSelection));
+					StageResultsLogic::AddCursorFlash(
+						Runtime, Self, Runtime.Field(Self, FieldId::StageResultsSelectedReward));
+					return false;
+				}
 
-			if (ParentGroup2 != Runtime.Field(Self, FieldId::StageResultsCursorPanel))
-			{
-				return false;
-			}
+				const GameValue ParentGroup2 =
+					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
 
-			const GameValue RightPanel = Runtime.Field(Self, FieldId::StageResultsRightPanel);
-			Behavior::WidgetGroupAddChild(Runtime, RightPanel, Runtime.Field(Self, FieldId::StageResultsSelection));
-			StageResultsLogic::AddCursorFlash(Runtime, Self, 1);
-			return false;
-		}
-		case 2:
-		case 131072:
-		{
-			const GameValue ParentGroup =
-				WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+				if (ParentGroup2 != Runtime.Field(Self, FieldId::StageResultsCursorPanel))
+				{
+					return false;
+				}
 
-			if (ParentGroup == Runtime.Field(Self, FieldId::StageResultsLeftPanel))
-			{
 				const GameValue RightPanel = Runtime.Field(Self, FieldId::StageResultsRightPanel);
 				Behavior::WidgetGroupAddChild(Runtime, RightPanel, Runtime.Field(Self, FieldId::StageResultsSelection));
-				StageResultsLogic::AddCursorFlash(
-					Runtime, Self, Runtime.Field(Self, FieldId::StageResultsSelectedReward));
+				StageResultsLogic::AddCursorFlash(Runtime, Self, 1);
 				return false;
 			}
-
-			const GameValue ParentGroup2 =
-				WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
-
-			if (ParentGroup2 != Runtime.Field(Self, FieldId::StageResultsRightPanel))
+			else if (ButtonCode == 2 || ButtonCode == 131072)
 			{
-				return false;
-			}
+				const GameValue ParentGroup =
+					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
 
-			const GameValue CursorPanel = Runtime.Field(Self, FieldId::StageResultsCursorPanel);
-			Behavior::WidgetGroupAddChild(Runtime, CursorPanel, Runtime.Field(Self, FieldId::StageResultsSelection));
-			StageResultsLogic::AddCursorFlash(Runtime, Self, 0);
-			return false;
-		}
-		case 4:
-		case 8192:
-		{
-			const GameValue ParentGroup =
-				WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+				if (ParentGroup == Runtime.Field(Self, FieldId::StageResultsLeftPanel))
+				{
+					const GameValue RightPanel = Runtime.Field(Self, FieldId::StageResultsRightPanel);
+					Behavior::WidgetGroupAddChild(
+						Runtime, RightPanel, Runtime.Field(Self, FieldId::StageResultsSelection));
+					StageResultsLogic::AddCursorFlash(
+						Runtime, Self, Runtime.Field(Self, FieldId::StageResultsSelectedReward));
+					return false;
+				}
 
-			if (ParentGroup != Runtime.Field(Self, FieldId::StageResultsLeftPanel))
-			{
 				const GameValue ParentGroup2 =
 					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
 
@@ -1278,148 +1283,170 @@ bool StageResultsLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue E
 				{
 					return false;
 				}
-			}
 
-			if (Runtime.Field(Self, FieldId::StageResultsSelectedReward) <= 0)
-			{
-				StageResultsLogic::AddCursorFlash(Runtime, Self, 3);
-				return false;
-			}
-
-			StageResultsLogic::AddCursorFlash(
-				Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::StageResultsSelectedReward), 1));
-			return false;
-		}
-		case 8:
-		case 32768:
-		{
-			const GameValue ParentGroup =
-				WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
-
-			if (ParentGroup != Runtime.Field(Self, FieldId::StageResultsLeftPanel))
-			{
-				const GameValue ParentGroup2 =
-					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
-
-				if (ParentGroup2 != Runtime.Field(Self, FieldId::StageResultsRightPanel))
-				{
-					return false;
-				}
-			}
-
-			if (Runtime.Field(Self, FieldId::StageResultsSelectedReward) >= 3)
-			{
+				const GameValue CursorPanel = Runtime.Field(Self, FieldId::StageResultsCursorPanel);
+				Behavior::WidgetGroupAddChild(
+					Runtime, CursorPanel, Runtime.Field(Self, FieldId::StageResultsSelection));
 				StageResultsLogic::AddCursorFlash(Runtime, Self, 0);
 				return false;
 			}
-
-			StageResultsLogic::AddCursorFlash(
-				Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::StageResultsSelectedReward), 1));
-			return false;
-		}
-		case 16:
-		case 32:
-		case 16384:
-		{
-			const GameValue ParentGroup =
-				WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
-
-			if (ParentGroup == Runtime.Field(Self, FieldId::StageResultsLeftPanel))
+			else if (ButtonCode == 4 || ButtonCode == 8192)
 			{
-				if (Runtime.Field(Self, FieldId::StageResultsSelectionActive) == 0)
-				{
-					const GameValue LeftRewards = Runtime.Field(Self, FieldId::StageResultsLeftRewards);
+				const GameValue ParentGroup =
+					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
 
-					if (LootMessageLogic::CheckEquipmentB(Runtime,
-							Runtime.At(LeftRewards, Runtime.Field(Self, FieldId::StageResultsSelectedReward))) != 0)
+				if (ParentGroup != Runtime.Field(Self, FieldId::StageResultsLeftPanel))
+				{
+					const GameValue ParentGroup2 =
+						WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+
+					if (ParentGroup2 != Runtime.Field(Self, FieldId::StageResultsRightPanel))
+					{
+						return false;
+					}
+				}
+
+				if (Runtime.Field(Self, FieldId::StageResultsSelectedReward) <= 0)
+				{
+					StageResultsLogic::AddCursorFlash(Runtime, Self, 3);
+					return false;
+				}
+
+				StageResultsLogic::AddCursorFlash(
+					Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::StageResultsSelectedReward), 1));
+				return false;
+			}
+			else if (ButtonCode == 8 || ButtonCode == 32768)
+			{
+				const GameValue ParentGroup =
+					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+
+				if (ParentGroup != Runtime.Field(Self, FieldId::StageResultsLeftPanel))
+				{
+					const GameValue ParentGroup2 =
+						WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+
+					if (ParentGroup2 != Runtime.Field(Self, FieldId::StageResultsRightPanel))
+					{
+						return false;
+					}
+				}
+
+				if (Runtime.Field(Self, FieldId::StageResultsSelectedReward) >= 3)
+				{
+					StageResultsLogic::AddCursorFlash(Runtime, Self, 0);
+					return false;
+				}
+
+				StageResultsLogic::AddCursorFlash(
+					Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::StageResultsSelectedReward), 1));
+				return false;
+			}
+			else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+			{
+				const GameValue ParentGroup =
+					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+
+				if (ParentGroup == Runtime.Field(Self, FieldId::StageResultsLeftPanel))
+				{
+					if (Runtime.Field(Self, FieldId::StageResultsSelectionActive) == 0)
+					{
+						const GameValue LeftRewards = Runtime.Field(Self, FieldId::StageResultsLeftRewards);
+
+						if (LootMessageLogic::CheckEquipmentB(Runtime,
+								Runtime.At(LeftRewards, Runtime.Field(Self, FieldId::StageResultsSelectedReward))) != 0)
+						{
+							return false;
+						}
+
+						const GameValue LeftRewards2 = Runtime.Field(Self, FieldId::StageResultsLeftRewards);
+						LootMessageLogic::AddNotification(Runtime,
+							Runtime.At(LeftRewards2, Runtime.Field(Self, FieldId::StageResultsSelectedReward)));
+						Runtime.Field(Self, FieldId::StageResultsSelectionActive) = 1;
+						const GameValue Selection = Runtime.Field(Self, FieldId::StageResultsSelection);
+						const GameValue LeftRewards3 = Runtime.Field(Self, FieldId::StageResultsLeftRewards);
+						WidgetLogic::SetBoundsFromRectangle(Runtime,
+							Selection,
+							LootMessageLogic::CreateBounds(Runtime,
+								Runtime.At(LeftRewards3, Runtime.Field(Self, FieldId::StageResultsSelectedReward))));
+						return false;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue Notification = Runtime.New(Kind::Notification);
+					NotificationLogic::ShowMessage(
+						Runtime, Notification, Runtime.Intern(GameText::StageResultsHandleInputLine1));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+				}
+				else
+				{
+					const GameValue ParentGroup2 =
+						WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+
+					if (ParentGroup2 == Runtime.Field(Self, FieldId::StageResultsRightPanel))
+					{
+						if (Runtime.Field(Self, FieldId::StageResultsConfirmed) != 0)
+						{
+							const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue Notification = Runtime.New(Kind::Notification);
+							NotificationLogic::ShowMessage(
+								Runtime, Notification, Runtime.Intern(GameText::StageResultsHandleInputLine2));
+							Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+							return false;
+						}
+
+						const GameValue RightRewards = Runtime.Field(Self, FieldId::StageResultsRightRewards);
+
+						if (LootMessageLogic::CheckEquipmentB(Runtime,
+								Runtime.At(RightRewards, Runtime.Field(Self, FieldId::StageResultsSelectedReward))) !=
+							0)
+						{
+							return false;
+						}
+
+						const GameValue RightRewards2 = Runtime.Field(Self, FieldId::StageResultsRightRewards);
+						LootMessageLogic::AddNotification(Runtime,
+							Runtime.At(RightRewards2, Runtime.Field(Self, FieldId::StageResultsSelectedReward)));
+						Runtime.Field(Self, FieldId::StageResultsConfirmed) = 1;
+						const GameValue Selection = Runtime.Field(Self, FieldId::StageResultsSelection);
+						const GameValue RightRewards3 = Runtime.Field(Self, FieldId::StageResultsRightRewards);
+						WidgetLogic::SetBoundsFromRectangle(Runtime,
+							Selection,
+							LootMessageLogic::CreateBounds(Runtime,
+								Runtime.At(RightRewards3, Runtime.Field(Self, FieldId::StageResultsSelectedReward))));
+						return false;
+					}
+
+					const GameValue ParentGroup3 =
+						WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
+
+					if (ParentGroup3 != Runtime.Field(Self, FieldId::StageResultsCursorPanel))
 					{
 						return false;
 					}
 
-					const GameValue LeftRewards2 = Runtime.Field(Self, FieldId::StageResultsLeftRewards);
-					LootMessageLogic::AddNotification(
-						Runtime, Runtime.At(LeftRewards2, Runtime.Field(Self, FieldId::StageResultsSelectedReward)));
-					Runtime.Field(Self, FieldId::StageResultsSelectionActive) = 1;
-					const GameValue Selection = Runtime.Field(Self, FieldId::StageResultsSelection);
-					const GameValue LeftRewards3 = Runtime.Field(Self, FieldId::StageResultsLeftRewards);
-					WidgetLogic::SetBoundsFromRectangle(Runtime,
-						Selection,
-						LootMessageLogic::CreateBounds(Runtime,
-							Runtime.At(LeftRewards3, Runtime.Field(Self, FieldId::StageResultsSelectedReward))));
-					return false;
+					StageResultsLogic::SetPhase(Runtime, Self);
+					const GameValue Progress = SaveGameLogic::ReadProgress(Runtime);
+					const GameValue MapWidth =
+						DungeonLogic::GetMapWidth(Runtime, Runtime.Field(Self, FieldId::StageResultsDungeon));
+					ProgressDataLogic::RecordCompletion(Runtime,
+						Progress,
+						MapWidth,
+						DungeonLogic::GetMapHeight(Runtime, Runtime.Field(Self, FieldId::StageResultsDungeon)));
+					CombatLogic::ReturnToWorldMap(Runtime, Runtime.Field(Self, FieldId::StageResultsDungeon));
 				}
 
-				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-				const GameValue Notification = Runtime.New(Kind::Notification);
-				NotificationLogic::ShowMessage(
-					Runtime, Notification, Runtime.Intern(GameText::StageResultsHandleInputLine1));
-				Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+				return false;
 			}
 			else
 			{
-				const GameValue ParentGroup2 =
-					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
-
-				if (ParentGroup2 == Runtime.Field(Self, FieldId::StageResultsRightPanel))
-				{
-					if (Runtime.Field(Self, FieldId::StageResultsConfirmed) != 0)
-					{
-						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-						const GameValue Notification = Runtime.New(Kind::Notification);
-						NotificationLogic::ShowMessage(
-							Runtime, Notification, Runtime.Intern(GameText::StageResultsHandleInputLine2));
-						Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
-						return false;
-					}
-
-					const GameValue RightRewards = Runtime.Field(Self, FieldId::StageResultsRightRewards);
-
-					if (LootMessageLogic::CheckEquipmentB(Runtime,
-							Runtime.At(RightRewards, Runtime.Field(Self, FieldId::StageResultsSelectedReward))) != 0)
-					{
-						return false;
-					}
-
-					const GameValue RightRewards2 = Runtime.Field(Self, FieldId::StageResultsRightRewards);
-					LootMessageLogic::AddNotification(
-						Runtime, Runtime.At(RightRewards2, Runtime.Field(Self, FieldId::StageResultsSelectedReward)));
-					Runtime.Field(Self, FieldId::StageResultsConfirmed) = 1;
-					const GameValue Selection = Runtime.Field(Self, FieldId::StageResultsSelection);
-					const GameValue RightRewards3 = Runtime.Field(Self, FieldId::StageResultsRightRewards);
-					WidgetLogic::SetBoundsFromRectangle(Runtime,
-						Selection,
-						LootMessageLogic::CreateBounds(Runtime,
-							Runtime.At(RightRewards3, Runtime.Field(Self, FieldId::StageResultsSelectedReward))));
-					return false;
-				}
-
-				const GameValue ParentGroup3 =
-					WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::StageResultsSelection));
-
-				if (ParentGroup3 != Runtime.Field(Self, FieldId::StageResultsCursorPanel))
-				{
-					return false;
-				}
-
-				StageResultsLogic::SetPhase(Runtime, Self);
-				const GameValue Progress = SaveGameLogic::ReadProgress(Runtime);
-				const GameValue MapWidth =
-					DungeonLogic::GetMapWidth(Runtime, Runtime.Field(Self, FieldId::StageResultsDungeon));
-				ProgressDataLogic::RecordCompletion(Runtime,
-					Progress,
-					MapWidth,
-					DungeonLogic::GetMapHeight(Runtime, Runtime.Field(Self, FieldId::StageResultsDungeon)));
-				CombatLogic::ReturnToWorldMap(Runtime, Runtime.Field(Self, FieldId::StageResultsDungeon));
+				return false;
 			}
-
-			return false;
 		}
 		default:
+		{
 			return false;
 		}
-	}
-	default:
-		return false;
 	}
 }
 
@@ -1854,225 +1881,236 @@ void StageResultsLogic::ShowResults(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::StageResultsCurrentAction)))
 	{
-	case -1:
-	{
-		if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsBackgroundPanel)) < 0)
+		case -1:
 		{
-			const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-			const GameValue ScreenY =
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsBackgroundPanel));
-			WidgetLogic::MoveTo(Runtime,
-				BackgroundPanel3,
-				0,
-				GameRandomLogic::Minimum(Runtime,
+			if (Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsBackgroundPanel)) < 0)
+			{
+				const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+				const GameValue ScreenY =
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsBackgroundPanel));
+				WidgetLogic::MoveTo(Runtime,
+					BackgroundPanel3,
 					0,
-					IntMath::Add(ScreenY,
-						IntMath::ShiftRight(
-							WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsBackgroundPanel)),
-							2))));
+					GameRandomLogic::Minimum(Runtime,
+						0,
+						IntMath::Add(ScreenY,
+							IntMath::ShiftRight(
+								WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsBackgroundPanel)),
+								2))));
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 0;
 			return;
 		}
-
-		Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 0;
-		return;
-	}
-	case 0:
-	{
-		if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 0) < 10)
+		case 0:
 		{
-			const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
-			Runtime.At(ResultValues, 0) = IntMath::Add(Runtime.At(ResultValues, 0), 1);
-			const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 0);
-			const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+			if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 0) < 10)
+			{
+				const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
+				Runtime.At(ResultValues, 0) = IntMath::Add(Runtime.At(ResultValues, 0), 1);
+				const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 0);
+				const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
 
-			const GameValue Builder =
-				Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::StageResultsShowResultsLine1));
-			const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 0);
-			const GameValue Builder2 = Runtime.AppendNumber(Builder,
-				GameRandomLogic::Scale(
-					Runtime, ResultAmount, 10, Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 0)));
-			LabelLogic::SetText(Runtime,
-				Label,
-				Runtime.FinishText(Runtime.AppendText(Builder2, Runtime.Intern(GameText::SpacedPercent))));
+				const GameValue Builder =
+					Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::StageResultsShowResultsLine1));
+				const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 0);
+				const GameValue Builder2 = Runtime.AppendNumber(Builder,
+					GameRandomLogic::Scale(Runtime,
+						ResultAmount,
+						10,
+						Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 0)));
+				LabelLogic::SetText(Runtime,
+					Label,
+					Runtime.FinishText(Runtime.AppendText(Builder2, Runtime.Intern(GameText::SpacedPercent))));
+				return;
+			}
+
+			const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 0));
+			const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel4, Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 1));
+			Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 1;
 			return;
 		}
-
-		const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 0));
-		const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel4, Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 1));
-		Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 1;
-		return;
-	}
-	case 1:
-	{
-		if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 1) < 10)
+		case 1:
 		{
-			const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
-			Runtime.At(ResultValues, 1) = IntMath::Add(Runtime.At(ResultValues, 1), 1);
-			const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 1);
-			const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+			if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 1) < 10)
+			{
+				const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
+				Runtime.At(ResultValues, 1) = IntMath::Add(Runtime.At(ResultValues, 1), 1);
+				const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 1);
+				const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
 
-			const GameValue Builder =
-				Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::RankHistoryOnAttachLine3));
-			const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 1);
-			const GameValue Builder2 = Runtime.AppendNumber(Builder,
-				GameRandomLogic::Scale(
-					Runtime, ResultAmount, 10, Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 1)));
-			LabelLogic::SetText(Runtime,
-				Label,
-				Runtime.FinishText(
-					Runtime.AppendText(Builder2, Runtime.Intern(GameText::StageResultsShowResultsLine2))));
+				const GameValue Builder =
+					Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::RankHistoryOnAttachLine3));
+				const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 1);
+				const GameValue Builder2 = Runtime.AppendNumber(Builder,
+					GameRandomLogic::Scale(Runtime,
+						ResultAmount,
+						10,
+						Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 1)));
+				LabelLogic::SetText(Runtime,
+					Label,
+					Runtime.FinishText(
+						Runtime.AppendText(Builder2, Runtime.Intern(GameText::StageResultsShowResultsLine2))));
+				return;
+			}
+
+			const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 1));
+			const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel4, Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 2));
+			Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 2;
 			return;
 		}
-
-		const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 1));
-		const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel4, Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 2));
-		Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 2;
-		return;
-	}
-	case 2:
-	{
-		if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 2) < 10)
+		case 2:
 		{
-			const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
-			Runtime.At(ResultValues, 2) = IntMath::Add(Runtime.At(ResultValues, 2), 1);
-			const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 2);
-			const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+			if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 2) < 10)
+			{
+				const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
+				Runtime.At(ResultValues, 2) = IntMath::Add(Runtime.At(ResultValues, 2), 1);
+				const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 2);
+				const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
 
-			const GameValue Builder =
-				Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::StageResultsShowResultsLine3));
-			const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 2);
-			const GameValue Builder2 = Runtime.AppendNumber(Builder,
-				GameRandomLogic::Scale(
-					Runtime, ResultAmount, 10, Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 2)));
-			LabelLogic::SetText(Runtime,
-				Label,
-				Runtime.FinishText(
-					Runtime.AppendText(Builder2, Runtime.Intern(GameText::StageResultsShowResultsLine4))));
+				const GameValue Builder =
+					Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::StageResultsShowResultsLine3));
+				const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 2);
+				const GameValue Builder2 = Runtime.AppendNumber(Builder,
+					GameRandomLogic::Scale(Runtime,
+						ResultAmount,
+						10,
+						Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 2)));
+				LabelLogic::SetText(Runtime,
+					Label,
+					Runtime.FinishText(
+						Runtime.AppendText(Builder2, Runtime.Intern(GameText::StageResultsShowResultsLine4))));
+				return;
+			}
+
+			const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 2));
+			const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel4, Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 3));
+			Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 3;
 			return;
 		}
-
-		const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 2));
-		const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel4, Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 3));
-		Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 3;
-		return;
-	}
-	case 3:
-	{
-		if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 3) < 10)
+		case 3:
 		{
-			const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
-			Runtime.At(ResultValues, 3) = IntMath::Add(Runtime.At(ResultValues, 3), 1);
-			const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 3);
-			const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+			if (Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 3) < 10)
+			{
+				const GameValue ResultValues = Runtime.Field(Self, FieldId::StageResultsResultValues);
+				Runtime.At(ResultValues, 3) = IntMath::Add(Runtime.At(ResultValues, 3), 1);
+				const GameValue Label = Runtime.At(Runtime.Field(Self, FieldId::StageResultsLabels), 3);
+				const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
 
-			const GameValue Builder =
-				Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::StageResultsShowResultsLine5));
-			const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 3);
-			const GameValue Builder2 = Runtime.AppendNumber(Builder,
-				GameRandomLogic::Scale(
-					Runtime, ResultAmount, 10, Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 3)));
-			LabelLogic::SetText(Runtime,
-				Label,
-				Runtime.FinishText(
-					Runtime.AppendText(Builder2, Runtime.Intern(GameText::StageResultsShowResultsLine6))));
+				const GameValue Builder =
+					Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::StageResultsShowResultsLine5));
+				const GameValue ResultAmount = Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultValues), 3);
+				const GameValue Builder2 = Runtime.AppendNumber(Builder,
+					GameRandomLogic::Scale(Runtime,
+						ResultAmount,
+						10,
+						Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardValues), 3)));
+				LabelLogic::SetText(Runtime,
+					Label,
+					Runtime.FinishText(
+						Runtime.AppendText(Builder2, Runtime.Intern(GameText::StageResultsShowResultsLine6))));
+				return;
+			}
+
+			const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 3));
+			Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 4;
+			const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel4, Runtime.Field(Self, FieldId::StageResultsCursorAnimation));
+			GameValue Index = 0;
+
+			while (Index < 3)
+			{
+				const GameValue BackgroundPanel = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+				Behavior::WidgetGroupAddChild(Runtime,
+					BackgroundPanel,
+					Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardAnimations), Index));
+				Index = IntMath::Add(Index, 1);
+			}
+
+			const GameValue BackgroundPanel2 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
+			Behavior::WidgetGroupAddChild(
+				Runtime, BackgroundPanel2, Runtime.Field(Self, FieldId::StageResultsMainAnimation));
 			return;
 		}
-
-		const GameValue BackgroundPanel3 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel3, Runtime.At(Runtime.Field(Self, FieldId::StageResultsResultAnimations), 3));
-		Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 4;
-		const GameValue BackgroundPanel4 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel4, Runtime.Field(Self, FieldId::StageResultsCursorAnimation));
-		GameValue Index = 0;
-
-		while (Index < 3)
+		case 4:
 		{
-			const GameValue BackgroundPanel = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-			Behavior::WidgetGroupAddChild(Runtime,
-				BackgroundPanel,
-				Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardAnimations), Index));
-			Index = IntMath::Add(Index, 1);
-		}
-
-		const GameValue BackgroundPanel2 = Runtime.Field(Self, FieldId::StageResultsBackgroundPanel);
-		Behavior::WidgetGroupAddChild(
-			Runtime, BackgroundPanel2, Runtime.Field(Self, FieldId::StageResultsMainAnimation));
-		return;
-	}
-	case 4:
-	{
-		const GameValue ScreenY =
-			Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel));
-		const GameValue Height = WidgetLogic::Height(Runtime, Self);
-
-		if (ScreenY > IntMath::Subtract(
-						  Height, WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel))))
-		{
-			const GameValue RewardPanel = Runtime.Field(Self, FieldId::StageResultsRewardPanel);
-			const GameValue Height2 = WidgetLogic::Height(Runtime, Self);
-			const GameValue AdjustedHeight = IntMath::Subtract(
-				Height2, WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel)));
-			const GameValue WidgetScreenY2 =
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel));
-			WidgetLogic::MoveTo(Runtime,
-				RewardPanel,
-				0,
-				std::max<GameValue>(AdjustedHeight,
-					IntMath::Subtract(WidgetScreenY2,
-						IntMath::ShiftRight(
-							WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel)), 2))));
-			return;
-		}
-
-		Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 5;
-		return;
-	}
-	case 5:
-	{
-		for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
-		{
-			const GameValue RewardAnimation =
-				Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardAnimations), Index);
-			const GameValue ScreenX =
-				Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::StageResultsCursorAnimation));
-			const GameValue AnimationOffset = Runtime.Field(Self, FieldId::StageResultsAnimationOffset);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
-				IntMath::ShiftRight(
-					IntMath::Multiply(32,
-						GameRandomLogic::Cosine(Runtime, IntMath::Add(AnimationOffset, IntMath::Multiply(Index, 120)))),
-					10));
 			const GameValue ScreenY =
-				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsCursorAnimation));
-			const GameValue AnimationOffset2 = Runtime.Field(Self, FieldId::StageResultsAnimationOffset);
-			WidgetLogic::MoveTo(Runtime,
-				RewardAnimation,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY,
-					IntMath::ShiftRight(IntMath::Multiply(32,
-											GameRandomLogic::Sine(Runtime,
-												IntMath::Add(AnimationOffset2, IntMath::Multiply(Index, 120)))),
-						10)));
-		}
+				Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel));
+			const GameValue Height = WidgetLogic::Height(Runtime, Self);
 
-		Runtime.Field(Self, FieldId::StageResultsAnimationOffset) =
-			IntMath::Add(Runtime.Field(Self, FieldId::StageResultsAnimationOffset), 10);
-		return;
-	}
-	default:
-		return;
+			if (ScreenY > IntMath::Subtract(Height,
+							  WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel))))
+			{
+				const GameValue RewardPanel = Runtime.Field(Self, FieldId::StageResultsRewardPanel);
+				const GameValue Height2 = WidgetLogic::Height(Runtime, Self);
+				const GameValue AdjustedHeight = IntMath::Subtract(
+					Height2, WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel)));
+				const GameValue WidgetScreenY2 =
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel));
+				WidgetLogic::MoveTo(Runtime,
+					RewardPanel,
+					0,
+					std::max<GameValue>(AdjustedHeight,
+						IntMath::Subtract(WidgetScreenY2,
+							IntMath::ShiftRight(
+								WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::StageResultsRewardPanel)),
+								2))));
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::StageResultsCurrentAction) = 5;
+			return;
+		}
+		case 5:
+		{
+			for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue RewardAnimation =
+					Runtime.At(Runtime.Field(Self, FieldId::StageResultsRewardAnimations), Index);
+				const GameValue ScreenX =
+					Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::StageResultsCursorAnimation));
+				const GameValue AnimationOffset = Runtime.Field(Self, FieldId::StageResultsAnimationOffset);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
+					IntMath::ShiftRight(IntMath::Multiply(32,
+											GameRandomLogic::Cosine(
+												Runtime, IntMath::Add(AnimationOffset, IntMath::Multiply(Index, 120)))),
+						10));
+				const GameValue ScreenY =
+					Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::StageResultsCursorAnimation));
+				const GameValue AnimationOffset2 = Runtime.Field(Self, FieldId::StageResultsAnimationOffset);
+				WidgetLogic::MoveTo(Runtime,
+					RewardAnimation,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY,
+						IntMath::ShiftRight(IntMath::Multiply(32,
+												GameRandomLogic::Sine(Runtime,
+													IntMath::Add(AnimationOffset2, IntMath::Multiply(Index, 120)))),
+							10)));
+			}
+
+			Runtime.Field(Self, FieldId::StageResultsAnimationOffset) =
+				IntMath::Add(Runtime.Field(Self, FieldId::StageResultsAnimationOffset), 10);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }

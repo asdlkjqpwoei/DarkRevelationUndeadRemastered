@@ -80,58 +80,80 @@ void Desktop::CheckMenu(Engine& Session, int Frame)
 	{
 		switch (Frame)
 		{
-		case 540:
-		{
-			CheckMenuLayer(Session, Kind::Backpack);
-			SendMessageW(Window, WM_KEYDOWN, '2', 0);
-			SendMessageW(Window, WM_KEYUP, '2', 0);
-			const HWND Editor = GetDlgItem(Window, TrainerDialog);
-			SetDlgItemInt(Editor, GoldEdit, 80531, FALSE);
-			SendDlgItemMessageW(Editor, SetBalance, BM_CLICK, 0, 0);
-			MSG Hide{GetDlgItem(Editor, GoldEdit), WM_KEYDOWN, VK_ESCAPE, 0};
-			ProcessMessage(Hide);
-
-			if (Panel.Open() || Paused || SaveGameLogic::Gold(Session) != 80531)
+			case 540:
 			{
-				throw std::runtime_error("Backpack gold edit or 2 key focus");
-			}
+				CheckMenuLayer(Session, Kind::Backpack);
+				SendMessageW(Window, WM_KEYDOWN, '2', 0);
+				SendMessageW(Window, WM_KEYUP, '2', 0);
+				const HWND Editor = GetDlgItem(Window, TrainerDialog);
+				SetDlgItemInt(Editor, GoldEdit, 80531, FALSE);
+				SendDlgItemMessageW(Editor, SetBalance, BM_CLICK, 0, 0);
+				MSG Hide{GetDlgItem(Editor, GoldEdit), WM_KEYDOWN, VK_ESCAPE, 0};
+				ProcessMessage(Hide);
 
-			CheckMenuLayer(Session, Kind::Backpack);
-			break;
-		}
-		case 578:
-			CheckMenuLayer(Session, Kind::GameMenu, 1);
-			break;
-		case 625:
-			CheckMenuLayer(Session, Kind::SkillsPanel);
-			break;
-		case 660:
-			CheckMenuLayer(Session, Kind::GameMenu, 2);
-			break;
-		case 710:
-			CheckMenuLayer(Session, Kind::StatisticsPanel);
-			break;
-		case 742:
-			CheckMenuLayer(Session, Kind::GameMenu, 3);
-			break;
-		case 800:
-			CheckMenuLayer(Session, Kind::SystemMenu);
-			break;
-		case 837:
-			CheckMenuLayer(Session, Kind::GameMenu, 4);
-			break;
-		case 895:
-			CheckMenuLayer(Session, Kind::HeroStatus);
-			break;
-		case 928:
-			CheckMenuLayer(Session, Kind::GameMenu, 0);
-			break;
-		case 1006:
-			CheckMenuLayer(Session, Kind::TownController);
-			Log(L"PASS all five submenu returns, tab selections and resume");
-			break;
-		default:
-			break;
+				if (Panel.Open() || Paused || SaveGameLogic::Gold(Session) != 80531)
+				{
+					throw std::runtime_error("Backpack gold edit or 2 key focus");
+				}
+
+				CheckMenuLayer(Session, Kind::Backpack);
+				break;
+			}
+			case 578:
+			{
+				CheckMenuLayer(Session, Kind::GameMenu, 1);
+				break;
+			}
+			case 625:
+			{
+				CheckMenuLayer(Session, Kind::SkillsPanel);
+				break;
+			}
+			case 660:
+			{
+				CheckMenuLayer(Session, Kind::GameMenu, 2);
+				break;
+			}
+			case 710:
+			{
+				CheckMenuLayer(Session, Kind::StatisticsPanel);
+				break;
+			}
+			case 742:
+			{
+				CheckMenuLayer(Session, Kind::GameMenu, 3);
+				break;
+			}
+			case 800:
+			{
+				CheckMenuLayer(Session, Kind::SystemMenu);
+				break;
+			}
+			case 837:
+			{
+				CheckMenuLayer(Session, Kind::GameMenu, 4);
+				break;
+			}
+			case 895:
+			{
+				CheckMenuLayer(Session, Kind::HeroStatus);
+				break;
+			}
+			case 928:
+			{
+				CheckMenuLayer(Session, Kind::GameMenu, 0);
+				break;
+			}
+			case 1006:
+			{
+				CheckMenuLayer(Session, Kind::TownController);
+				Log(L"PASS all five submenu returns, tab selections and resume");
+				break;
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 

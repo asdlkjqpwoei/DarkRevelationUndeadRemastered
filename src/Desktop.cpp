@@ -63,7 +63,7 @@ static HFONT PanelFont(int Height, int Weight)
 		GameText::SystemTypeface);
 }
 
-// Encoded record names can add over 200 characters to a valid working directory.
+// Encoded record names can add over 200 characters to the directory path.
 static Path StorageDirectory(const Path& Folder)
 {
 	const Wide Normal = std::filesystem::absolute(Folder).lexically_normal().wstring();
@@ -81,31 +81,43 @@ static Path StorageDirectory(const Path& Folder)
 	return L"\\\\?\\" + Normal;
 }
 
-Desktop::Desktop(bool Automated) : Test(Automated)
+static Path DataDirectory(bool Automated)
+{
+	if (Automated)
+	{
+		return StorageDirectory(std::filesystem::current_path() /
+			(Wide(Game.Project) + L"-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" +
+				std::to_wstring(GetTickCount64())));
+	}
+
+	Wide Module(MAX_PATH, L'\0');
+
+	for (;;)
+	{
+		const DWORD Count = GetModuleFileNameW(nullptr, Module.data(), static_cast<DWORD>(Module.size()));
+
+		if (!Count)
+		{
+			throw std::runtime_error(Diagnostic::ExecutablePathUnavailable);
+		}
+
+		if (Count < Module.size())
+		{
+			Module.resize(Count);
+			return StorageDirectory(Path(Module).parent_path());
+		}
+
+		Module.resize(Module.size() * 2);
+	}
+}
+
+Desktop::Desktop(bool Automated) : Test(Automated), Directory(DataDirectory(Automated))
 {
 	if (Test)
 	{
-		Directory = std::filesystem::current_path() /
-			(Wide(Game.Project) + L"-Test-" + std::to_wstring(GetCurrentProcessId()) + L"-" +
-				std::to_wstring(GetTickCount64()));
-	}
-	else
-	{
-		const DWORD Capacity = GetEnvironmentVariableW(L"LOCALAPPDATA", nullptr, 0);
-		Wide Local(Capacity, L'\0');
-		const DWORD Count = GetEnvironmentVariableW(L"LOCALAPPDATA", Local.data(), Capacity);
-
-		if (!Count || Count >= Capacity)
-		{
-			throw std::runtime_error(Diagnostic::LocalappdataUnavailable);
-		}
-
-		Local.resize(Count);
-		Directory = Path(Local) / L"MidletPorts" / Game.Project;
+		std::filesystem::create_directories(Directory);
 	}
 
-	Directory = StorageDirectory(Directory);
-	std::filesystem::create_directories(Directory);
 	Trace.open(Directory / L"Runtime.log", std::ios::binary | std::ios::trunc);
 	Gdiplus::GdiplusStartupInput Options;
 
@@ -238,6 +250,17 @@ int Desktop::Run(const Wide& Command)
 
 		if (Command == L"--test")
 		{
+			const Path GameDirectory = DataDirectory(false);
+			Wide Program(GameDirectory.native().size() + MAX_PATH, L'\0');
+			DWORD Capacity = static_cast<DWORD>(Program.size());
+
+			if (!QueryFullProcessImageNameW(GetCurrentProcess(), 0, Program.data(), &Capacity) ||
+				!std::filesystem::equivalent(GameDirectory, StorageDirectory(Path(Program.c_str()).parent_path())) ||
+				std::filesystem::equivalent(GameDirectory, Directory))
+			{
+				throw std::runtime_error(Diagnostic::StorageDirectoryMismatch);
+			}
+
 			Session.Exercise();
 			OpenWindow(false);
 			TestControls();
@@ -566,55 +589,8 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 		return DefWindowProcW(Handle, Event, W, L);
 	}
 
-	switch (Event)
+	if (Event == WM_SYSKEYDOWN || Event == WM_SYSKEYUP)
 	{
-	case WM_SETCURSOR:
-		if (Owner->Panel.Open() && reinterpret_cast<HWND>(W) != Handle)
-		{
-			return FALSE;
-		}
-
-		if (LOWORD(L) == HTCLIENT)
-		{
-			SetCursor(Owner->Panel.Open() ? LoadCursorW(nullptr, IDC_ARROW) : nullptr);
-			return TRUE;
-		}
-
-		return DefWindowProcW(Handle, Event, W, L);
-	case WM_GETMINMAXINFO:
-		reinterpret_cast<MINMAXINFO*>(L)->ptMinTrackSize = {256, 360};
-		return 0;
-	case WM_CLOSE:
-		Owner->Closed = true;
-		return 0;
-	case WM_SIZE:
-		Owner->Layout();
-		return 0;
-	case WM_ERASEBKGND:
-		return 1;
-	case WM_PAINT:
-	{
-		PAINTSTRUCT State{};
-		HDC Context = BeginPaint(Handle, &State);
-		Owner->Draw(Context);
-		EndPaint(Handle, &State);
-		return 0;
-	}
-	case WM_KILLFOCUS:
-		Owner->HeldSources.clear();
-		Owner->BackButton = {};
-		Owner->Trigger = {};
-		Owner->Pressed.clear();
-		Owner->Pulses.clear();
-
-		if (!Owner->Paused)
-		{
-			Owner->TogglePause();
-		}
-
-		return 0;
-	case WM_SYSKEYDOWN:
-	case WM_SYSKEYUP:
 		if (W != VK_F10 || (L & (1LL << 29)))
 		{
 			return DefWindowProcW(Handle, Event, W, L);
@@ -622,8 +598,9 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 
 		Owner->Route(int(W), Event == WM_SYSKEYDOWN);
 		return 0;
-	case WM_KEYDOWN:
-	case WM_KEYUP:
+	}
+	else if (Event == WM_KEYDOWN || Event == WM_KEYUP)
+	{
 		if (Event == WM_KEYDOWN && (L & (1LL << 30)))
 		{
 			return 0;
@@ -631,21 +608,15 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 
 		Owner->Route(int(W), Event == WM_KEYDOWN);
 		return 0;
-	case WM_MOUSEMOVE:
-		if (Owner->MouseLocation != L)
-		{
-			Owner->MouseLocation = L;
-			Owner->ControllerHints = false;
-		}
-
-		return 0;
-	case WM_LBUTTONDOWN:
-	case WM_RBUTTONDOWN:
+	}
+	else if (Event == WM_LBUTTONDOWN || Event == WM_RBUTTONDOWN)
+	{
 		SetCapture(Handle);
 		Owner->Queue(Event == WM_LBUTTONDOWN ? 300 : 301, Event == WM_LBUTTONDOWN ? Confirm : Back, true);
 		return 0;
-	case WM_LBUTTONUP:
-	case WM_RBUTTONUP:
+	}
+	else if (Event == WM_LBUTTONUP || Event == WM_RBUTTONUP)
+	{
 		Owner->Queue(Event == WM_LBUTTONUP ? 300 : 301, 0, false);
 
 		if (!Owner->Pressed.contains(300) && !Owner->Pressed.contains(301) && GetCapture() == Handle)
@@ -654,12 +625,87 @@ LRESULT CALLBACK Desktop::WindowProc(HWND Handle, UINT Event, WPARAM W, LPARAM L
 		}
 
 		return 0;
-	case WM_CAPTURECHANGED:
-		Owner->Queue(300, 0, false);
-		Owner->Queue(301, 0, false);
-		return 0;
-	default:
-		return DefWindowProcW(Handle, Event, W, L);
+	}
+
+	switch (Event)
+	{
+		case WM_SETCURSOR:
+		{
+			if (Owner->Panel.Open() && reinterpret_cast<HWND>(W) != Handle)
+			{
+				return FALSE;
+			}
+
+			if (LOWORD(L) == HTCLIENT)
+			{
+				SetCursor(Owner->Panel.Open() ? LoadCursorW(nullptr, IDC_ARROW) : nullptr);
+				return TRUE;
+			}
+
+			return DefWindowProcW(Handle, Event, W, L);
+		}
+		case WM_GETMINMAXINFO:
+		{
+			reinterpret_cast<MINMAXINFO*>(L)->ptMinTrackSize = {256, 360};
+			return 0;
+		}
+		case WM_CLOSE:
+		{
+			Owner->Closed = true;
+			return 0;
+		}
+		case WM_SIZE:
+		{
+			Owner->Layout();
+			return 0;
+		}
+		case WM_ERASEBKGND:
+		{
+			return 1;
+		}
+		case WM_PAINT:
+		{
+			PAINTSTRUCT State{};
+			HDC Context = BeginPaint(Handle, &State);
+			Owner->Draw(Context);
+			EndPaint(Handle, &State);
+			return 0;
+		}
+		case WM_KILLFOCUS:
+		{
+			Owner->HeldSources.clear();
+			Owner->BackButton = {};
+			Owner->Trigger = {};
+			Owner->Pressed.clear();
+			Owner->Pulses.clear();
+
+			if (!Owner->Paused)
+			{
+				Owner->TogglePause();
+			}
+
+			return 0;
+		}
+		case WM_MOUSEMOVE:
+		{
+			if (Owner->MouseLocation != L)
+			{
+				Owner->MouseLocation = L;
+				Owner->ControllerHints = false;
+			}
+
+			return 0;
+		}
+		case WM_CAPTURECHANGED:
+		{
+			Owner->Queue(300, 0, false);
+			Owner->Queue(301, 0, false);
+			return 0;
+		}
+		default:
+		{
+			return DefWindowProcW(Handle, Event, W, L);
+		}
 	}
 }
 

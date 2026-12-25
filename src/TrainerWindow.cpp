@@ -254,91 +254,114 @@ INT_PTR CALLBACK TrainerWindow::TrainerProc(HWND Handle, UINT Event, WPARAM Para
 		return FALSE;
 	}
 
-	switch (Event)
-	{
-	case WM_MOUSEWHEEL:
-	{
-		const int Axis = (GET_KEYSTATE_WPARAM(Param) & MK_SHIFT) ? SB_HORZ : SB_VERT;
-		Owner->Scroll(Axis, GetScrollPos(Handle, Axis) - GET_WHEEL_DELTA_WPARAM(Param) * 48 / WHEEL_DELTA);
-		return TRUE;
-	}
-	case WM_HSCROLL:
-	case WM_VSCROLL:
+	if (Event == WM_HSCROLL || Event == WM_VSCROLL)
 	{
 		const int Axis = Event == WM_HSCROLL ? SB_HORZ : SB_VERT;
 		SCROLLINFO Bar{sizeof(SCROLLINFO), SIF_ALL};
 		GetScrollInfo(Handle, Axis, &Bar);
 		int Target = Bar.nPos;
+
 		switch (LOWORD(Param))
 		{
-		case SB_LINEUP:
-			Target -= 20;
-			break;
-		case SB_LINEDOWN:
-			Target += 20;
-			break;
-		case SB_PAGEUP:
-			Target -= int(Bar.nPage);
-			break;
-		case SB_PAGEDOWN:
-			Target += int(Bar.nPage);
-			break;
-		case SB_THUMBTRACK:
-		case SB_THUMBPOSITION:
-			Target = Bar.nTrackPos;
-			break;
-		default:
-			return FALSE;
+			case SB_LINEUP:
+			{
+				Target -= 20;
+				break;
+			}
+			case SB_LINEDOWN:
+			{
+				Target += 20;
+				break;
+			}
+			case SB_PAGEUP:
+			{
+				Target -= int(Bar.nPage);
+				break;
+			}
+			case SB_PAGEDOWN:
+			{
+				Target += int(Bar.nPage);
+				break;
+			}
+			case SB_THUMBTRACK:
+			{
+				Target = Bar.nTrackPos;
+				break;
+			}
+			case SB_THUMBPOSITION:
+			{
+				Target = Bar.nTrackPos;
+				break;
+			}
+			default:
+			{
+				return FALSE;
+			}
 		}
 
 		Owner->Scroll(Axis, Target);
 		return TRUE;
 	}
-	case WM_ERASEBKGND:
-	{
-		HDC Draw = reinterpret_cast<HDC>(Param);
-		const int Offset = GetScrollPos(Handle, SB_VERT);
-		RECT Client{};
-		GetClientRect(Handle, &Client);
-		FillRect(Draw, &Client, GetSysColorBrush(COLOR_BTNFACE));
-		RECT Units{0, 0, 256, 31};
-		MapDialogRect(Handle, &Units);
-		const RECT Strip{0, -Offset, Client.right, Units.bottom - Offset};
-		SetDCBrushColor(Draw, RGB(46, 32, 32));
-		FillRect(Draw, &Strip, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
-		return TRUE;
-	}
-	case WM_COMMAND:
-		Owner->Command(LOWORD(Param), HIWORD(Param));
-		return TRUE;
-	case WM_CTLCOLORSTATIC:
-	{
-		const int Id = GetDlgCtrlID(reinterpret_cast<HWND>(Data));
 
-		if (Id == TrainerHeading || Id == HeroCaption)
+	switch (Event)
+	{
+		case WM_MOUSEWHEEL:
+		{
+			const int Axis = (GET_KEYSTATE_WPARAM(Param) & MK_SHIFT) ? SB_HORZ : SB_VERT;
+			Owner->Scroll(Axis, GetScrollPos(Handle, Axis) - GET_WHEEL_DELTA_WPARAM(Param) * 48 / WHEEL_DELTA);
+			return TRUE;
+		}
+		case WM_ERASEBKGND:
 		{
 			HDC Draw = reinterpret_cast<HDC>(Param);
-			SetTextColor(Draw, Id == TrainerHeading ? RGB(255, 204, 126) : RGB(255, 245, 229));
-			SetBkColor(Draw, RGB(46, 32, 32));
+			const int Offset = GetScrollPos(Handle, SB_VERT);
+			RECT Client{};
+			GetClientRect(Handle, &Client);
+			FillRect(Draw, &Client, GetSysColorBrush(COLOR_BTNFACE));
+			RECT Units{0, 0, 256, 31};
+			MapDialogRect(Handle, &Units);
+			const RECT Strip{0, -Offset, Client.right, Units.bottom - Offset};
 			SetDCBrushColor(Draw, RGB(46, 32, 32));
-			return reinterpret_cast<INT_PTR>(GetStockObject(DC_BRUSH));
+			FillRect(Draw, &Strip, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+			return TRUE;
 		}
-
-		if (Id == GoldCaption || Id == StatusCaption || (Id >= BattleSection && Id <= AffixSection))
+		case WM_COMMAND:
 		{
-			HDC Draw = reinterpret_cast<HDC>(Param);
-			SetTextColor(Draw, Id == StatusCaption ? RGB(38, 83, 100) : RGB(126, 60, 24));
-			SetBkColor(Draw, GetSysColor(COLOR_BTNFACE));
-			return reinterpret_cast<INT_PTR>(GetSysColorBrush(COLOR_BTNFACE));
+			Owner->Command(LOWORD(Param), HIWORD(Param));
+			return TRUE;
 		}
+		case WM_CTLCOLORSTATIC:
+		{
+			const int Id = GetDlgCtrlID(reinterpret_cast<HWND>(Data));
 
-		return FALSE;
-	}
-	case WM_CLOSE:
-		Owner->Closing = true;
-		return TRUE;
-	default:
-		return FALSE;
+			if (Id == TrainerHeading || Id == HeroCaption)
+			{
+				HDC Draw = reinterpret_cast<HDC>(Param);
+				SetTextColor(Draw, Id == TrainerHeading ? RGB(255, 204, 126) : RGB(255, 245, 229));
+				SetBkColor(Draw, RGB(46, 32, 32));
+				SetDCBrushColor(Draw, RGB(46, 32, 32));
+				return reinterpret_cast<INT_PTR>(GetStockObject(DC_BRUSH));
+			}
+
+			if (Id == GoldCaption || Id == StatusCaption || (Id >= BattleSection && Id <= AffixSection))
+			{
+				HDC Draw = reinterpret_cast<HDC>(Param);
+				SetTextColor(Draw, Id == StatusCaption ? RGB(38, 83, 100) : RGB(126, 60, 24));
+				SetBkColor(Draw, GetSysColor(COLOR_BTNFACE));
+				return reinterpret_cast<INT_PTR>(GetSysColorBrush(COLOR_BTNFACE));
+			}
+
+			return FALSE;
+		}
+		case WM_CLOSE:
+		{
+			Owner->Closing = true;
+			return TRUE;
+		}
+		default:
+		{
+			return FALSE;
+		}
 	}
 }
 
@@ -675,10 +698,9 @@ void TrainerWindow::Command(int Id, int Notice)
 	}
 
 	TrainerCommand Request;
-	switch (Id)
+
+	if (Id == ApplySettings || Id == ResetSettings)
 	{
-	case ApplySettings:
-	case ResetSettings:
 		Request.Action = TrainerAction::Options;
 
 		if (Id != ResetSettings)
@@ -690,12 +712,9 @@ void TrainerWindow::Command(int Id, int Notice)
 				Number(Window, MovementEdit),
 				Number(Window, CastEdit)};
 		}
-
-		break;
-	case IncreaseAbility:
-	case DecreaseAbility:
-	case IncreasePoints:
-	case DecreasePoints:
+	}
+	else if (Id == IncreaseAbility || Id == DecreaseAbility || Id == IncreasePoints || Id == DecreasePoints)
+	{
 		Request.Action =
 			Id == IncreasePoints || Id == DecreasePoints ? TrainerAction::Points : TrainerAction::AbilityPoints;
 		Request.Amount = Number(Window, Request.Action == TrainerAction::Points ? PointEdit : AbilityEdit);
@@ -710,11 +729,8 @@ void TrainerWindow::Command(int Id, int Notice)
 		{
 			Request.Amount = -Request.Amount;
 		}
-
-		break;
-	case IncreaseGold:
-	case DecreaseGold:
-	case SetBalance:
+	}
+	else if (Id == IncreaseGold || Id == DecreaseGold || Id == SetBalance)
 	{
 		const int Amount = GoldInput(Window);
 
@@ -726,55 +742,16 @@ void TrainerWindow::Command(int Id, int Notice)
 
 		Request.Action = Id == SetBalance ? TrainerAction::SetGold : TrainerAction::AdjustGold;
 		Request.Amount = Id == DecreaseGold ? -Amount : Amount;
-		break;
 	}
-	case RaiseLevel:
-		Request.Action = TrainerAction::Level;
-		break;
-	case GiveItem:
-		Request.Action = TrainerAction::Give;
-		Request.Definition = Selected(Window, CatalogList);
-		break;
-	case RestoreHero:
-		Request.Action = TrainerAction::ResetHeroBase;
-		break;
-	case SetHeroValues:
-		Request.Action = TrainerAction::SetHeroBase;
-
-		for (int Index = 0; Index < 4; ++Index)
-		{
-			Request.HeroBase.Attributes[Index] = Number(Window, PowerBase + Index);
-		}
-
-		for (size_t Index = 0; Index < Request.HeroBase.Overrides.size(); ++Index)
-		{
-			if (!ReadHeroValue(Window, HeroHealthBaseEdit + int(Index), Request.HeroBase.Overrides[Index]))
-			{
-				return;
-			}
-		}
-
-		if (!ReadHeroValue(Window, RecoveryEdit, Request.HeroBase.Recovery))
-		{
-			return;
-		}
-
-		break;
-	case RestoreAllEquipment:
-		Request.Action = TrainerAction::ResetAllEquipment;
-		break;
-	case RestoreAllSkills:
-		Request.Action = TrainerAction::ResetAllSkills;
-		break;
-	case ApplyTemplate:
-	case RestoreTemplate:
+	else if (Id == ApplyTemplate || Id == RestoreTemplate)
+	{
 		Request.Action = Id == ApplyTemplate ? TrainerAction::SetEquipment : TrainerAction::ResetEquipment;
 		Request.Definition = Selected(Window, CatalogList);
 		Request.Equipment = {
 			Number(Window, TemplateBase), Number(Window, TemplateLevel), Number(Window, TemplatePrice, 10000000)};
-		break;
-	case ApplySkill:
-	case RestoreSkill:
+	}
+	else if (Id == ApplySkill || Id == RestoreSkill)
+	{
 		Request.Action = Id == ApplySkill ? TrainerAction::SetSkill : TrainerAction::ResetSkill;
 		Request.Definition = Selected(Window, SkillsList);
 		Request.Rank = Number(Window, LearnedEdit);
@@ -794,12 +771,9 @@ void TrainerWindow::Command(int Id, int Notice)
 		Request.Skill.Cost = Number(Window, SkillCost);
 		Request.Skill.Growth = Number(Window, SkillGrowthEdit);
 		Request.Effects = {Number(Window, EffectA), Number(Window, EffectB)};
-		break;
-	case ApplyDetails:
-	case ApplySetEffect:
-	case RestoreSetEffect:
-	case ApplyRoll:
-	case ApplyAttributes:
+	}
+	else if (Id == ApplyDetails || Id == ApplySetEffect || Id == RestoreSetEffect || Id == ApplyRoll ||
+		Id == ApplyAttributes)
 	{
 		const int Item = Selected(Window, InventoryList);
 
@@ -821,31 +795,84 @@ void TrainerWindow::Command(int Id, int Notice)
 			{
 				Request.Details.Appraisal[Index] = Number(Window, AppraisalPower + Index, 127);
 			}
-
-			break;
 		}
-
-		if (Id == ApplySetEffect || Id == RestoreSetEffect)
+		else if (Id == ApplySetEffect || Id == RestoreSetEffect)
 		{
 			Request.Action = Id == ApplySetEffect ? TrainerAction::SetBonus : TrainerAction::ResetBonus;
 			Request.SetEffect.Index = Selected(Window, SetEffectList);
 			Request.SetEffect.Amount =
 				IsWindowEnabled(GetDlgItem(Window, SetMagnitude)) ? Number(Window, SetMagnitude) : 0;
-			break;
 		}
-
-		Request.Action = Id == ApplyRoll ? TrainerAction::SetRoll : TrainerAction::Edit;
-		Request.Roll = Number(Window, RollEdit);
-
-		for (int Row = 0; Row < 3; ++Row)
+		else
 		{
-			Request.Attributes[Row] = {Selected(Window, AttributeFirst + Row), Number(Window, AmountFirst + Row)};
-		}
+			Request.Action = Id == ApplyRoll ? TrainerAction::SetRoll : TrainerAction::Edit;
+			Request.Roll = Number(Window, RollEdit);
 
-		break;
+			for (int Row = 0; Row < 3; ++Row)
+			{
+				Request.Attributes[Row] = {Selected(Window, AttributeFirst + Row), Number(Window, AmountFirst + Row)};
+			}
+		}
 	}
-	default:
-		return;
+	else
+	{
+		switch (Id)
+		{
+			case RaiseLevel:
+			{
+				Request.Action = TrainerAction::Level;
+				break;
+			}
+			case GiveItem:
+			{
+				Request.Action = TrainerAction::Give;
+				Request.Definition = Selected(Window, CatalogList);
+				break;
+			}
+			case RestoreHero:
+			{
+				Request.Action = TrainerAction::ResetHeroBase;
+				break;
+			}
+			case SetHeroValues:
+			{
+				Request.Action = TrainerAction::SetHeroBase;
+
+				for (int Index = 0; Index < 4; ++Index)
+				{
+					Request.HeroBase.Attributes[Index] = Number(Window, PowerBase + Index);
+				}
+
+				for (size_t Index = 0; Index < Request.HeroBase.Overrides.size(); ++Index)
+				{
+					if (!ReadHeroValue(Window, HeroHealthBaseEdit + int(Index), Request.HeroBase.Overrides[Index]))
+					{
+						return;
+					}
+				}
+
+				if (!ReadHeroValue(Window, RecoveryEdit, Request.HeroBase.Recovery))
+				{
+					return;
+				}
+
+				break;
+			}
+			case RestoreAllEquipment:
+			{
+				Request.Action = TrainerAction::ResetAllEquipment;
+				break;
+			}
+			case RestoreAllSkills:
+			{
+				Request.Action = TrainerAction::ResetAllSkills;
+				break;
+			}
+			default:
+			{
+				return;
+			}
+		}
 	}
 
 	Submit(Request);

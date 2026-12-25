@@ -28,19 +28,27 @@ bool AudioPanelLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Eve
 
 	switch (int(EventType))
 	{
-	case 1:
-		switch (int(ButtonMask))
+		case 1:
 		{
-		case 64:
-			WidgetLogic::SetVisible(Runtime, Self, 0);
-			return false;
-		default:
+			switch (int(ButtonMask))
+			{
+				case 64:
+				{
+					WidgetLogic::SetVisible(Runtime, Self, 0);
+					return false;
+				}
+				default:
+				{
+					break;
+				}
+			}
+
 			break;
 		}
-
-		break;
-	default:
-		break;
+		default:
+		{
+			break;
+		}
 	}
 
 	return WidgetGroupLogic::HandleInput(Runtime, Self, EventType, ButtonMask);
@@ -556,70 +564,62 @@ bool HeroStatusLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Eve
 	{
 		switch (int(EventType))
 		{
-		case 1:
-		{
-			switch (int(ButtonMask))
-			{
 			case 1:
-			case 2048:
-				if (Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute) > 0)
-				{
-					HeroStatusLogic::AddCursorFlash(
-						Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute), 1));
-				}
-
-				break;
-			case 2:
-			case 131072:
 			{
-				const GameValue SelectedAttribute = Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute);
+				const int ButtonCode = int(ButtonMask);
 
-				if (SelectedAttribute <
-					IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::HeroStatusHeroStatLines)), 1))
+				if (ButtonCode == 1 || ButtonCode == 2048)
 				{
-					HeroStatusLogic::AddCursorFlash(
-						Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute), 1));
+					if (Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute) > 0)
+					{
+						HeroStatusLogic::AddCursorFlash(Runtime,
+							Self,
+							IntMath::Subtract(Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute), 1));
+					}
 				}
-
-				break;
-			}
-			case 16:
-			case 32:
-			case 16384:
-			{
-				const GameValue CurrentHero = SaveGameLogic::CurrentHero(Runtime);
-
-				if (HeroStatsLogic::HandleInput(
-						Runtime, CurrentHero, Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute), 1) != 0)
+				else if (ButtonCode == 2 || ButtonCode == 131072)
 				{
-					HeroStatsLogic::Recalculate(Runtime, SaveGameLogic::CurrentHero(Runtime));
-					const GameValue HeroStatLines = Runtime.Field(Self, FieldId::HeroStatusHeroStatLines);
-					const GameValue SelectedAttributeEntry =
-						Runtime.At(HeroStatLines, Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute));
-					HeroStatLineLogic::SetHeroStats(
-						Runtime, SelectedAttributeEntry, SaveGameLogic::CurrentHero(Runtime));
-					const GameValue UpgradeStats = Runtime.Field(Self, FieldId::HeroStatusUpgradeStats);
-					UpgradeStatsLogic::SetHero(Runtime, UpgradeStats, SaveGameLogic::CurrentHero(Runtime));
-					const GameValue HeroLevelBar = Runtime.Field(Self, FieldId::HeroStatusHeroLevelBar);
-					HeroLevelBarLogic::SetHero(Runtime, HeroLevelBar, SaveGameLogic::CurrentHero(Runtime));
-					const GameValue ParentGroup =
-						WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::HeroStatusSelectionBorder));
-					const GameValue CursorFlash = Runtime.New(Kind::CursorFlash);
-					CursorFlashLogic::BuildCursorFlash(
-						Runtime, CursorFlash, Runtime.Field(Self, FieldId::HeroStatusSelectionBorder));
-					Behavior::WidgetGroupAddChild(Runtime, ParentGroup, CursorFlash);
+					const GameValue SelectedAttribute = Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute);
+
+					if (SelectedAttribute <
+						IntMath::Subtract(Runtime.Length(Runtime.Field(Self, FieldId::HeroStatusHeroStatLines)), 1))
+					{
+						HeroStatusLogic::AddCursorFlash(
+							Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute), 1));
+					}
+				}
+				else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+				{
+					const GameValue CurrentHero = SaveGameLogic::CurrentHero(Runtime);
+
+					if (HeroStatsLogic::HandleInput(
+							Runtime, CurrentHero, Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute), 1) != 0)
+					{
+						HeroStatsLogic::Recalculate(Runtime, SaveGameLogic::CurrentHero(Runtime));
+						const GameValue HeroStatLines = Runtime.Field(Self, FieldId::HeroStatusHeroStatLines);
+						const GameValue SelectedAttributeEntry =
+							Runtime.At(HeroStatLines, Runtime.Field(Self, FieldId::HeroStatusSelectedAttribute));
+						HeroStatLineLogic::SetHeroStats(
+							Runtime, SelectedAttributeEntry, SaveGameLogic::CurrentHero(Runtime));
+						const GameValue UpgradeStats = Runtime.Field(Self, FieldId::HeroStatusUpgradeStats);
+						UpgradeStatsLogic::SetHero(Runtime, UpgradeStats, SaveGameLogic::CurrentHero(Runtime));
+						const GameValue HeroLevelBar = Runtime.Field(Self, FieldId::HeroStatusHeroLevelBar);
+						HeroLevelBarLogic::SetHero(Runtime, HeroLevelBar, SaveGameLogic::CurrentHero(Runtime));
+						const GameValue ParentGroup =
+							WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::HeroStatusSelectionBorder));
+						const GameValue CursorFlash = Runtime.New(Kind::CursorFlash);
+						CursorFlashLogic::BuildCursorFlash(
+							Runtime, CursorFlash, Runtime.Field(Self, FieldId::HeroStatusSelectionBorder));
+						Behavior::WidgetGroupAddChild(Runtime, ParentGroup, CursorFlash);
+					}
 				}
 
 				break;
 			}
 			default:
+			{
 				break;
 			}
-
-			break;
-		}
-		default:
-			break;
 		}
 	}
 
@@ -1223,221 +1223,226 @@ bool SkillsPanelLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Ev
 	{
 		switch (int(EventType))
 		{
-		case 1:
-		{
-			switch (int(ButtonMask))
-			{
 			case 1:
-			case 2048:
-				if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) == 9)
-				{
-					SkillsPanelLogic::AddCursorFlash(Runtime, Self, 5);
-				}
-				else
-				{
-					if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3) <= 0)
-					{
-						return false;
-					}
+			{
+				const int ButtonCode = int(ButtonMask);
 
-					SkillsPanelLogic::AddCursorFlash(
-						Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 1));
-				}
-
-				return false;
-			case 2:
-			case 131072:
-				if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) == 9)
+				if (ButtonCode == 1 || ButtonCode == 2048)
 				{
-					return false;
-				}
-				else
-				{
-					if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 2 &&
-						Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 5 &&
-						Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 8)
+					if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) == 9)
 					{
-						if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3) >= 2)
-						{
-							return false;
-						}
-						else
-						{
-							SkillsPanelLogic::AddCursorFlash(
-								Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 1));
-							return false;
-						}
+						SkillsPanelLogic::AddCursorFlash(Runtime, Self, 5);
 					}
 					else
 					{
-						SkillsPanelLogic::AddCursorFlash(Runtime, Self, 9);
-						return false;
-					}
-				}
-
-				break;
-			case 4:
-			case 8192:
-				if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 9)
-				{
-					if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) < 3)
-					{
-						return false;
-					}
-
-					SkillsPanelLogic::AddCursorFlash(
-						Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3));
-				}
-				else
-				{
-					SkillsPanelLogic::AddCursorFlash(Runtime, Self, 2);
-				}
-
-				return false;
-			case 8:
-			case 32768:
-				if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 9)
-				{
-					if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) >= 6)
-					{
-						return false;
-					}
-
-					SkillsPanelLogic::AddCursorFlash(
-						Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3));
-				}
-				else
-				{
-					SkillsPanelLogic::AddCursorFlash(Runtime, Self, 8);
-				}
-
-				return false;
-			case 16:
-			case 32:
-			case 16384:
-			{
-				if (HeroSkillLogic::GetLevel(Runtime,
-						SaveGameLogic::ReadSlotSkill(Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill))) <=
-					0)
-				{
-					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue SkillActions = Runtime.New(Kind::SkillActions);
-					const GameValue CurrentSkillDescription =
-						Runtime.At(Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 0);
-					const GameValue ScreenX =
-						Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-					const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
-						Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-					const GameValue ScreenY =
-						Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-					const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-						Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-					SkillActionsLogic::BuildSkillActions(Runtime,
-						SkillActions,
-						Self,
-						CurrentSkillDescription,
-						AdjustedScreenX,
-						AdjustedScreenY,
-						SaveGameLogic::ReadSlotSkill(Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, SkillActions);
-				}
-				else
-				{
-					const GameValue SkillLabels = Runtime.Field(Self, FieldId::SkillsPanelSkillLabels);
-
-					if (HeroSkillLogic::HasShortcutFlag(Runtime,
-							SkillLabelLogic::GetSkill(Runtime,
-								Runtime.At(SkillLabels, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)))) != 0)
-					{
-						const GameValue SkillLabels2 = Runtime.Field(Self, FieldId::SkillsPanelSkillLabels);
-
-						if (SaveGameLogic::FindSkillShortcut(Runtime,
-								SkillLabelLogic::GetSkill(Runtime,
-									Runtime.At(SkillLabels2, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)))) ==
-							-1)
+						if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3) <= 0)
 						{
-							const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-							const GameValue SkillActions = Runtime.New(Kind::SkillActions);
-							const GameValue CurrentSkillDescription =
-								Runtime.At(Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 2);
-							const GameValue ScreenX = Behavior::WidgetScreenX(
-								Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-							const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
-								Behavior::WidgetScreenX(
-									Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-							const GameValue ScreenY = Behavior::WidgetScreenY(
-								Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-							const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-								Behavior::WidgetScreenY(
-									Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-							SkillActionsLogic::BuildSkillActions(Runtime,
-								SkillActions,
-								Self,
-								CurrentSkillDescription,
-								AdjustedScreenX,
-								AdjustedScreenY,
-								SaveGameLogic::ReadSlotSkill(
-									Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
-							Behavior::WidgetGroupAddChild(Runtime, ParentScene, SkillActions);
 							return false;
 						}
 
-						const GameValue WidgetParentScene3 = Behavior::WidgetParentScene(Runtime, Self);
-						const GameValue SkillActions2 = Runtime.New(Kind::SkillActions);
-						const GameValue SkillDescription =
-							Runtime.At(Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 3);
-						const GameValue WidgetScreenX2 =
-							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-						const GameValue AdjustedScreenX2 = IntMath::Add(WidgetScreenX2,
-							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-						const GameValue WidgetScreenY2 =
-							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-						const GameValue AdjustedScreenY2 = IntMath::Add(WidgetScreenY2,
-							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-						SkillActionsLogic::BuildSkillActions(Runtime,
-							SkillActions2,
-							Self,
-							SkillDescription,
-							AdjustedScreenX2,
-							AdjustedScreenY2,
-							SaveGameLogic::ReadSlotSkill(
-								Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
-						Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene3, SkillActions2);
-						return false;
+						SkillsPanelLogic::AddCursorFlash(
+							Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 1));
 					}
 
-					const GameValue WidgetParentScene4 = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue SkillActions3 = Runtime.New(Kind::SkillActions);
-					const GameValue SkillDescription2 =
-						Runtime.At(Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 1);
-					const GameValue WidgetScreenX3 =
-						Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-					const GameValue AdjustedScreenX3 = IntMath::Add(WidgetScreenX3,
-						Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-					const GameValue WidgetScreenY3 =
-						Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
-					const GameValue AdjustedScreenY3 = IntMath::Add(WidgetScreenY3,
-						Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
-					SkillActionsLogic::BuildSkillActions(Runtime,
-						SkillActions3,
-						Self,
-						SkillDescription2,
-						AdjustedScreenX3,
-						AdjustedScreenY3,
-						SaveGameLogic::ReadSlotSkill(Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
-					Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene4, SkillActions3);
+					return false;
+				}
+				else if (ButtonCode == 2 || ButtonCode == 131072)
+				{
+					if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) == 9)
+					{
+						return false;
+					}
+					else
+					{
+						if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 2 &&
+							Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 5 &&
+							Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 8)
+						{
+							if (Runtime.Remainder(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3) >= 2)
+							{
+								return false;
+							}
+							else
+							{
+								SkillsPanelLogic::AddCursorFlash(Runtime,
+									Self,
+									IntMath::Add(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 1));
+								return false;
+							}
+						}
+						else
+						{
+							SkillsPanelLogic::AddCursorFlash(Runtime, Self, 9);
+							return false;
+						}
+					}
+				}
+				else if (ButtonCode == 4 || ButtonCode == 8192)
+				{
+					if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 9)
+					{
+						if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) < 3)
+						{
+							return false;
+						}
+
+						SkillsPanelLogic::AddCursorFlash(
+							Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3));
+					}
+					else
+					{
+						SkillsPanelLogic::AddCursorFlash(Runtime, Self, 2);
+					}
+
+					return false;
+				}
+				else if (ButtonCode == 8 || ButtonCode == 32768)
+				{
+					if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) != 9)
+					{
+						if (Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill) >= 6)
+						{
+							return false;
+						}
+
+						SkillsPanelLogic::AddCursorFlash(
+							Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill), 3));
+					}
+					else
+					{
+						SkillsPanelLogic::AddCursorFlash(Runtime, Self, 8);
+					}
+
+					return false;
+				}
+				else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+				{
+					if (HeroSkillLogic::GetLevel(Runtime,
+							SaveGameLogic::ReadSlotSkill(
+								Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill))) <= 0)
+					{
+						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+						const GameValue SkillActions = Runtime.New(Kind::SkillActions);
+						const GameValue CurrentSkillDescription =
+							Runtime.At(Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 0);
+						const GameValue ScreenX =
+							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+						const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
+							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+						const GameValue ScreenY =
+							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+						const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
+							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+						SkillActionsLogic::BuildSkillActions(Runtime,
+							SkillActions,
+							Self,
+							CurrentSkillDescription,
+							AdjustedScreenX,
+							AdjustedScreenY,
+							SaveGameLogic::ReadSlotSkill(
+								Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
+						Behavior::WidgetGroupAddChild(Runtime, ParentScene, SkillActions);
+					}
+					else
+					{
+						const GameValue SkillLabels = Runtime.Field(Self, FieldId::SkillsPanelSkillLabels);
+
+						if (HeroSkillLogic::HasShortcutFlag(Runtime,
+								SkillLabelLogic::GetSkill(Runtime,
+									Runtime.At(SkillLabels, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)))) !=
+							0)
+						{
+							const GameValue SkillLabels2 = Runtime.Field(Self, FieldId::SkillsPanelSkillLabels);
+
+							if (SaveGameLogic::FindSkillShortcut(Runtime,
+									SkillLabelLogic::GetSkill(Runtime,
+										Runtime.At(SkillLabels2,
+											Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)))) == -1)
+							{
+								const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+								const GameValue SkillActions = Runtime.New(Kind::SkillActions);
+								const GameValue CurrentSkillDescription = Runtime.At(
+									Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 2);
+								const GameValue ScreenX = Behavior::WidgetScreenX(
+									Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+								const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
+									Behavior::WidgetScreenX(
+										Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+								const GameValue ScreenY = Behavior::WidgetScreenY(
+									Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+								const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
+									Behavior::WidgetScreenY(
+										Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+								SkillActionsLogic::BuildSkillActions(Runtime,
+									SkillActions,
+									Self,
+									CurrentSkillDescription,
+									AdjustedScreenX,
+									AdjustedScreenY,
+									SaveGameLogic::ReadSlotSkill(
+										Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
+								Behavior::WidgetGroupAddChild(Runtime, ParentScene, SkillActions);
+								return false;
+							}
+
+							const GameValue WidgetParentScene3 = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue SkillActions2 = Runtime.New(Kind::SkillActions);
+							const GameValue SkillDescription =
+								Runtime.At(Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 3);
+							const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(
+								Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+							const GameValue AdjustedScreenX2 = IntMath::Add(WidgetScreenX2,
+								Behavior::WidgetScreenX(
+									Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+							const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(
+								Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+							const GameValue AdjustedScreenY2 = IntMath::Add(WidgetScreenY2,
+								Behavior::WidgetScreenY(
+									Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+							SkillActionsLogic::BuildSkillActions(Runtime,
+								SkillActions2,
+								Self,
+								SkillDescription,
+								AdjustedScreenX2,
+								AdjustedScreenY2,
+								SaveGameLogic::ReadSlotSkill(
+									Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
+							Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene3, SkillActions2);
+							return false;
+						}
+
+						const GameValue WidgetParentScene4 = Behavior::WidgetParentScene(Runtime, Self);
+						const GameValue SkillActions3 = Runtime.New(Kind::SkillActions);
+						const GameValue SkillDescription2 =
+							Runtime.At(Runtime.Static(Kind::SkillsPanel, Shared::SkillsPanelSkillDescriptions), 1);
+						const GameValue WidgetScreenX3 =
+							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+						const GameValue AdjustedScreenX3 = IntMath::Add(WidgetScreenX3,
+							Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+						const GameValue WidgetScreenY3 =
+							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionBorder));
+						const GameValue AdjustedScreenY3 = IntMath::Add(WidgetScreenY3,
+							Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::SkillsPanelSelectionPanel)));
+						SkillActionsLogic::BuildSkillActions(Runtime,
+							SkillActions3,
+							Self,
+							SkillDescription2,
+							AdjustedScreenX3,
+							AdjustedScreenY3,
+							SaveGameLogic::ReadSlotSkill(
+								Runtime, Runtime.Field(Self, FieldId::SkillsPanelCurrentSkill)));
+						Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene4, SkillActions3);
+					}
+
+					return false;
 				}
 
-				return false;
-			}
-			default:
 				break;
 			}
-
-			break;
-		}
-		default:
-			break;
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -1796,19 +1801,27 @@ bool SlidingPanelLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue E
 	{
 		switch (int(EventType))
 		{
-		case 1:
-			switch (int(ButtonMask))
+			case 1:
 			{
-			case 64:
-				Behavior::PanelStartClosing(Runtime, Self);
-				break;
-			default:
+				switch (int(ButtonMask))
+				{
+					case 64:
+					{
+						Behavior::PanelStartClosing(Runtime, Self);
+						break;
+					}
+					default:
+					{
+						break;
+					}
+				}
+
 				break;
 			}
-
-			break;
-		default:
-			break;
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -1821,54 +1834,56 @@ void SlidingPanelLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	switch (int(PanelLogic::Phase(Runtime, Self)))
 	{
-	case 0:
-	{
-		if (Behavior::WidgetScreenY(Runtime, Self) >= 0)
+		case 0:
+		{
+			if (Behavior::WidgetScreenY(Runtime, Self) >= 0)
+			{
+				return;
+			}
+
+			const GameValue SlideStep = IntMath::ShiftRight(WidgetLogic::Height(Runtime, Self), 2);
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+			WidgetLogic::MoveTo(Runtime,
+				Self,
+				ScreenX,
+				std::min<GameValue>(0, IntMath::Add(Behavior::WidgetScreenY(Runtime, Self), SlideStep)));
+
+			if (Behavior::WidgetScreenY(Runtime, Self) < 0)
+			{
+				return;
+			}
+
+			PanelLogic::Activate(Runtime, Self, 1);
+			return;
+		}
+		case 2:
+		{
+			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+
+			if (ScreenY <= IntMath::Subtract(0, GameLoopLogic::ScreenHeight(Runtime, GameLoopLogic::Instance(Runtime))))
+			{
+				return;
+			}
+
+			const GameValue SlideStep = IntMath::ShiftRight(WidgetLogic::Height(Runtime, Self), 2);
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+			WidgetLogic::MoveTo(
+				Runtime, Self, ScreenX, IntMath::Subtract(Behavior::WidgetScreenY(Runtime, Self), SlideStep));
+			const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
+
+			if (WidgetScreenY2 >
+				IntMath::Subtract(0, GameLoopLogic::ScreenHeight(Runtime, GameLoopLogic::Instance(Runtime))))
+			{
+				return;
+			}
+
+			WidgetLogic::SetVisible(Runtime, Self, 0);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		const GameValue SlideStep = IntMath::ShiftRight(WidgetLogic::Height(Runtime, Self), 2);
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-		WidgetLogic::MoveTo(Runtime,
-			Self,
-			ScreenX,
-			std::min<GameValue>(0, IntMath::Add(Behavior::WidgetScreenY(Runtime, Self), SlideStep)));
-
-		if (Behavior::WidgetScreenY(Runtime, Self) < 0)
-		{
-			return;
-		}
-
-		PanelLogic::Activate(Runtime, Self, 1);
-		return;
-	}
-	case 2:
-	{
-		const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-
-		if (ScreenY <= IntMath::Subtract(0, GameLoopLogic::ScreenHeight(Runtime, GameLoopLogic::Instance(Runtime))))
-		{
-			return;
-		}
-
-		const GameValue SlideStep = IntMath::ShiftRight(WidgetLogic::Height(Runtime, Self), 2);
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-		WidgetLogic::MoveTo(
-			Runtime, Self, ScreenX, IntMath::Subtract(Behavior::WidgetScreenY(Runtime, Self), SlideStep));
-		const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
-
-		if (WidgetScreenY2 >
-			IntMath::Subtract(0, GameLoopLogic::ScreenHeight(Runtime, GameLoopLogic::Instance(Runtime))))
-		{
-			return;
-		}
-
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		return;
-	}
-	default:
-		return;
 	}
 }
 

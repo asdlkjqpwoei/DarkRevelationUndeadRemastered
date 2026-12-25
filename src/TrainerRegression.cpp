@@ -136,6 +136,7 @@ static void VerifyControls(Engine& Session, GameValue Combat, GameValue Original
 	const GameValue Count = WidgetGroupLogic::ChildCount(Session, Room);
 	Behavior::AnimatedSpriteStartAction(Session, Hero, 2);
 	int Ticks = 0;
+
 	while (Session.Field(Hero, FieldId::AnimatedSpriteAction) == 2 && Ticks < 20)
 	{
 		BattleSpriteLogic::Tick(Session, Hero);
@@ -182,6 +183,7 @@ static void VerifyControls(Engine& Session, GameValue Combat, GameValue Original
 	Session.ManageHero(*Page, Setting);
 	Behavior::AnimatedSpriteStartAction(Session, Hero, 2);
 	int Normal = 0;
+
 	while (Session.Field(Hero, FieldId::AnimatedSpriteAction) == 2 && Normal < 60)
 	{
 		BattleSpriteLogic::Tick(Session, Hero);

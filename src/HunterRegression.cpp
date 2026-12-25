@@ -93,58 +93,72 @@ static GameValue LaunchShot(Engine& Session, GameValue Hero, GameValue Room, int
 	BattleSpriteLogic::FaceDirection(Session, Hero, Facing);
 	GameValue Shot = 0;
 
-	switch (Skill)
+	if (Skill == 10 || Skill == 11 || Skill == 12)
 	{
-	case 2:
-		Shot = Session.New(Kind::BladeWave);
-		BladeWaveLogic::SpawnBladeWave(Session, Shot, Hero, Origin, 100, Facing);
-		break;
-	case 10:
-	case 11:
-	case 12:
 		Shot = Session.New(Kind::ArrowAttack);
 		ArrowAttackLogic::LaunchHunterArrow(Session, Shot, Hero, Origin, 100, 28, Facing, 23);
 		ArrowAttackLogic::SetHitOptions(Session, Shot, Skill == 10, Skill == 11, Skill == 12);
-		break;
-	case 16:
-		Shot = Session.New(Kind::BladeAttack);
-		BladeAttackLogic::SpawnBladeAttack(Session, Shot, Hero, Origin, 100, Facing);
-		break;
-	case 19:
-		Shot = Session.New(Kind::FireAttack);
-		FireAttackLogic::SpawnFireAttack(Session, Shot, Hero, Origin, 100, 80, Facing);
-		break;
-	case 20:
-	{
-		const GameValue First = WidgetGroupLogic::ChildCount(Session, Room);
-		Session.Field(Hero, FieldId::ManaHeroCastStep) = Session.Effect(SkillEffects::FireballShots) - 1;
-		Session.Field(Hero, FieldId::AnimatedSpriteAction) = 5;
-		ManaHeroLogic::OnFrameChanged(Session, Hero, 2);
-		Behavior::AnimatedSpriteStartAction(Session, Hero, 0);
-		Shot = WidgetGroupLogic::ChildAt(Session, Room, First);
-		Session.Check(Shot, Kind::FireSpell);
-		return Shot;
 	}
-	case 24:
-		Shot = Session.New(Kind::IceShard);
-		IceShardLogic::SpawnIceShard(Session, Shot, Hero, Origin, 100, Facing);
-		break;
-	case 26:
-		Shot = Session.New(Kind::IceProjectile);
-		IceProjectileLogic::SpawnIceProjectile(Session, Shot, Hero, Origin, 100, 90);
-		break;
-	case 29:
+	else
 	{
-		const GameValue First = WidgetGroupLogic::ChildCount(Session, Room);
-		Session.Field(Hero, FieldId::AnimatedSpriteAction) = 11;
-		ManaHeroLogic::OnFrameChanged(Session, Hero, 9);
-		Behavior::AnimatedSpriteStartAction(Session, Hero, 0);
-		Shot = WidgetGroupLogic::ChildAt(Session, Room, First);
-		Session.Check(Shot, Kind::MeteorSpell);
-		return Shot;
-	}
-	default:
-		throw std::runtime_error("Unexpected ranged skill");
+		switch (Skill)
+		{
+			case 2:
+			{
+				Shot = Session.New(Kind::BladeWave);
+				BladeWaveLogic::SpawnBladeWave(Session, Shot, Hero, Origin, 100, Facing);
+				break;
+			}
+			case 16:
+			{
+				Shot = Session.New(Kind::BladeAttack);
+				BladeAttackLogic::SpawnBladeAttack(Session, Shot, Hero, Origin, 100, Facing);
+				break;
+			}
+			case 19:
+			{
+				Shot = Session.New(Kind::FireAttack);
+				FireAttackLogic::SpawnFireAttack(Session, Shot, Hero, Origin, 100, 80, Facing);
+				break;
+			}
+			case 20:
+			{
+				const GameValue First = WidgetGroupLogic::ChildCount(Session, Room);
+				Session.Field(Hero, FieldId::ManaHeroCastStep) = Session.Effect(SkillEffects::FireballShots) - 1;
+				Session.Field(Hero, FieldId::AnimatedSpriteAction) = 5;
+				ManaHeroLogic::OnFrameChanged(Session, Hero, 2);
+				Behavior::AnimatedSpriteStartAction(Session, Hero, 0);
+				Shot = WidgetGroupLogic::ChildAt(Session, Room, First);
+				Session.Check(Shot, Kind::FireSpell);
+				return Shot;
+			}
+			case 24:
+			{
+				Shot = Session.New(Kind::IceShard);
+				IceShardLogic::SpawnIceShard(Session, Shot, Hero, Origin, 100, Facing);
+				break;
+			}
+			case 26:
+			{
+				Shot = Session.New(Kind::IceProjectile);
+				IceProjectileLogic::SpawnIceProjectile(Session, Shot, Hero, Origin, 100, 90);
+				break;
+			}
+			case 29:
+			{
+				const GameValue First = WidgetGroupLogic::ChildCount(Session, Room);
+				Session.Field(Hero, FieldId::AnimatedSpriteAction) = 11;
+				ManaHeroLogic::OnFrameChanged(Session, Hero, 9);
+				Behavior::AnimatedSpriteStartAction(Session, Hero, 0);
+				Shot = WidgetGroupLogic::ChildAt(Session, Room, First);
+				Session.Check(Shot, Kind::MeteorSpell);
+				return Shot;
+			}
+			default:
+			{
+				throw std::runtime_error("Unexpected ranged skill");
+			}
+		}
 	}
 
 	Behavior::WidgetGroupAddChild(Session, Room, Shot);

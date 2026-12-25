@@ -636,32 +636,36 @@ void DungeonTilesLogic::MoveRoom(Engine& Runtime, GameValue Self, GameValue Exit
 
 	switch (int(ExitDirection))
 	{
-	case 0:
-	{
-		const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
-		Runtime.Field(CurrentCell, FieldId::PointY) = IntMath::Subtract(Runtime.Field(CurrentCell, FieldId::PointY), 1);
-		return;
-	}
-	case 1:
-	{
-		const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
-		Runtime.Field(CurrentCell, FieldId::PointY) = IntMath::Add(Runtime.Field(CurrentCell, FieldId::PointY), 1);
-		return;
-	}
-	case 2:
-	{
-		const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
-		Runtime.Field(CurrentCell, FieldId::PointX) = IntMath::Subtract(Runtime.Field(CurrentCell, FieldId::PointX), 1);
-		return;
-	}
-	case 3:
-	{
-		const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
-		Runtime.Field(CurrentCell, FieldId::PointX) = IntMath::Add(Runtime.Field(CurrentCell, FieldId::PointX), 1);
-		return;
-	}
-	default:
-		return;
+		case 0:
+		{
+			const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
+			Runtime.Field(CurrentCell, FieldId::PointY) =
+				IntMath::Subtract(Runtime.Field(CurrentCell, FieldId::PointY), 1);
+			return;
+		}
+		case 1:
+		{
+			const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
+			Runtime.Field(CurrentCell, FieldId::PointY) = IntMath::Add(Runtime.Field(CurrentCell, FieldId::PointY), 1);
+			return;
+		}
+		case 2:
+		{
+			const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
+			Runtime.Field(CurrentCell, FieldId::PointX) =
+				IntMath::Subtract(Runtime.Field(CurrentCell, FieldId::PointX), 1);
+			return;
+		}
+		case 3:
+		{
+			const GameValue CurrentCell = Runtime.Field(Self, FieldId::DungeonTilesCurrentCell);
+			Runtime.Field(CurrentCell, FieldId::PointX) = IntMath::Add(Runtime.Field(CurrentCell, FieldId::PointX), 1);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -756,28 +760,21 @@ void ExitGateLogic::InitializeExitGateState(Engine& Runtime,
 			Runtime, Arena, Runtime.At(Runtime.Field(Self, FieldId::ExitGateBattleSprites), Index));
 	}
 
-	switch (int(Orientation))
-	{
-	case 0:
-	case 1:
+	const int OrientationCode = int(Orientation);
+
+	if (OrientationCode == 0 || OrientationCode == 1)
 	{
 		const GameValue BattleSpriteEntry = Runtime.At(Runtime.Field(Self, FieldId::ExitGateBattleSprites), 0);
 		WidgetLogic::MoveTo(Runtime, BattleSpriteEntry, IntMath::Subtract(AnchorX, OffsetX), AnchorY);
 		const GameValue BattleSprite3 = Runtime.At(Runtime.Field(Self, FieldId::ExitGateBattleSprites), 1);
 		WidgetLogic::MoveTo(Runtime, BattleSprite3, IntMath::Add(AnchorX, OffsetX), AnchorY);
-		break;
 	}
-	case 2:
-	case 3:
+	else if (OrientationCode == 2 || OrientationCode == 3)
 	{
 		const GameValue BattleSpriteEntry = Runtime.At(Runtime.Field(Self, FieldId::ExitGateBattleSprites), 0);
 		WidgetLogic::MoveTo(Runtime, BattleSpriteEntry, AnchorX, IntMath::Subtract(AnchorY, OffsetY));
 		const GameValue BattleSprite3 = Runtime.At(Runtime.Field(Self, FieldId::ExitGateBattleSprites), 1);
 		WidgetLogic::MoveTo(Runtime, BattleSprite3, AnchorX, IntMath::Add(AnchorY, OffsetY));
-		break;
-	}
-	default:
-		break;
 	}
 
 	Runtime.Field(Self, FieldId::ExitGateOpening) = Enabled;

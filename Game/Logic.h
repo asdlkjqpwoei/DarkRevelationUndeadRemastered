@@ -190,7 +190,7 @@ class ChoiceListLogic
 		static void NextChoice(Engine& Runtime, GameValue List);
 		static void PreviousChoice(Engine& Runtime, GameValue List);
 		static GameValue SelectedIndex(Engine& Runtime, GameValue Self);
-		static void SelectIndex(Engine& Runtime, GameValue Self, GameValue ectIndex);
+		static void SelectIndex(Engine& Runtime, GameValue Self, GameValue NewIndex);
 		static void SelectionChanged(
 			Engine& Runtime, GameValue Self, GameValue PreviousSelection, GameValue CurrentSelection);
 };
@@ -711,7 +711,7 @@ class GameMenuLogic
 		static void OnAttach(Engine& Runtime, GameValue Self, GameValue WidgetGroup);
 		static void OnDetach(Engine& Runtime, GameValue Self, GameValue WidgetGroup);
 		static void OpenMenuAtTab(Engine& Runtime, GameValue Self, GameValue IncomingWidget, GameValue SelectedTab);
-		static void SelectTab(Engine& Runtime, GameValue Self, GameValue ectTab);
+		static void SelectTab(Engine& Runtime, GameValue Self, GameValue TabIndex);
 		static void Tick(Engine& Runtime, GameValue Self);
 };
 
@@ -3090,7 +3090,7 @@ class PotionButtonLogic
 		static void CycleShortcut(Engine& Runtime, GameValue Self);
 		static void DrawContent(Engine& Runtime, GameValue Self, GameValue Context);
 		static void Initialize(Engine& Runtime);
-		static void SelectShortcut(Engine& Runtime, GameValue Self, GameValue ectShortcut);
+		static void SelectShortcut(Engine& Runtime, GameValue Self, GameValue ShortcutIndex);
 };
 
 class TargetMarkerLogic

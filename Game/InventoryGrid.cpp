@@ -32,34 +32,37 @@ InventoryGrid::InventoryGrid(Engine& InRuntime, GameValue InPanel)
 
 bool InventoryGrid::HandleButton(GameValue Button, GameValue Actions)
 {
-	switch (Button)
+	if (Button == 1 || Button == 2048)
 	{
-	case 1:
-	case 2048:
 		MoveUp();
 		return true;
-	case 2:
-	case 131072:
+	}
+	else if (Button == 2 || Button == 131072)
+	{
 		MoveDown();
 		return true;
-	case 4:
-	case 8192:
+	}
+	else if (Button == 4 || Button == 8192)
+	{
 		MoveLeft();
 		return true;
-	case 8:
-	case 32768:
+	}
+	else if (Button == 8 || Button == 32768)
+	{
 		MoveRight();
 		return true;
-	case 16:
-	case 32:
-	case 16384:
+	}
+	else if (Button == 16 || Button == 32 || Button == 16384)
+	{
 		if (Actions)
 		{
 			Activate(Actions);
 		}
 
 		return true;
-	case 64:
+	}
+	else if (Button == 64)
+	{
 		if (!Backpack)
 		{
 			Behavior::PanelStartClosing(Runtime, Panel);
@@ -67,7 +70,9 @@ bool InventoryGrid::HandleButton(GameValue Button, GameValue Actions)
 		}
 
 		return false;
-	default:
+	}
+	else
+	{
 		return false;
 	}
 }

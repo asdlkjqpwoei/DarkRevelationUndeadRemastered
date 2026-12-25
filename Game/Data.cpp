@@ -447,18 +447,22 @@ void GaugeSegmentLogic::SetDigits(Engine& Runtime, GameValue Self, GameValue Tex
 
 		switch (int(Character))
 		{
-		case 37:
-			Runtime.At(Runtime.Field(Self, FieldId::GaugeSegmentDigits), Index) = int8_t(10);
-			break;
-		case 43:
-			Runtime.At(Runtime.Field(Self, FieldId::GaugeSegmentDigits), Index) = int8_t(11);
-			break;
-		default:
-		{
-			const GameValue Digits = Runtime.Field(Self, FieldId::GaugeSegmentDigits);
-			Runtime.At(Digits, Index) = int8_t(IntMath::Subtract(Character, 48));
-			break;
-		}
+			case 37:
+			{
+				Runtime.At(Runtime.Field(Self, FieldId::GaugeSegmentDigits), Index) = int8_t(10);
+				break;
+			}
+			case 43:
+			{
+				Runtime.At(Runtime.Field(Self, FieldId::GaugeSegmentDigits), Index) = int8_t(11);
+				break;
+			}
+			default:
+			{
+				const GameValue Digits = Runtime.Field(Self, FieldId::GaugeSegmentDigits);
+				Runtime.At(Digits, Index) = int8_t(IntMath::Subtract(Character, 48));
+				break;
+			}
 		}
 	}
 }

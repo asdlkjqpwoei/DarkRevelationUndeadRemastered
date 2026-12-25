@@ -70,11 +70,15 @@ bool RankHistoryLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Ev
 
 	switch (int(ButtonMask))
 	{
-	case 64:
-		Behavior::PanelStartClosing(Runtime, Self);
-		return false;
-	default:
-		return false;
+		case 64:
+		{
+			Behavior::PanelStartClosing(Runtime, Self);
+			return false;
+		}
+		default:
+		{
+			return false;
+		}
 	}
 }
 
@@ -301,121 +305,124 @@ bool ChapterDialogueLogic::HandleInput(Engine& Runtime, GameValue Self, GameValu
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		switch (int(ButtonMask))
+		case 1:
 		{
-		case 16:
-		case 32:
-		case 16384:
-		{
-			if (Runtime.Field(Self, FieldId::ChapterDialogueParagraph) == 0)
-			{
-				return false;
-			}
+			const int ButtonCode = int(ButtonMask);
 
-			if (ParagraphLogic::Finished(Runtime, Runtime.Field(Self, FieldId::ChapterDialogueParagraph)) != 0)
+			if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
 			{
-				if (Behavior::WidgetIsVisible(Runtime, Self) != 0)
+				if (Runtime.Field(Self, FieldId::ChapterDialogueParagraph) == 0)
 				{
-					switch (int(Runtime.Field(Self, FieldId::ChapterDialogueLineIndex)))
-					{
-					case 0:
-					case 1:
-					case 2:
-					case 3:
-					case 4:
-					case 5:
-					case 7:
-					case 8:
-					case 9:
-					case 10:
-					case 11:
-					{
-						const GameValue NextLineIndex =
-							IntMath::Add(Runtime.Field(Self, FieldId::ChapterDialogueLineIndex), 1);
-						Runtime.Field(Self, FieldId::ChapterDialogueLineIndex) = NextLineIndex;
-						const GameValue Speaker = Runtime.At(
-							Runtime.Static(Kind::ChapterDialogue, Shared::ChapterDialogueSpeakers), NextLineIndex);
-						const GameValue Picture = Runtime.Field(Self, FieldId::ChapterDialoguePicture);
-						const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+					return false;
+				}
 
-						const GameValue Builder = Runtime.AppendText(TextBuilder,
-							Runtime.At(Runtime.Static(Kind::QuestDialogue, Shared::QuestDialogueResponses), Speaker));
-						PictureLogic::SetImage(Runtime,
-							Picture,
-							AssetLoaderLogic::LoadImageResource(Runtime,
-								Runtime.FinishText(
-									Runtime.AppendText(Builder, Runtime.Intern(GameResource::ImageExtension)))));
-						PictureLogic::ResizeToImage(Runtime, Runtime.Field(Self, FieldId::ChapterDialoguePicture));
-						const GameValue Paragraph = Runtime.Field(Self, FieldId::ChapterDialogueParagraph);
-						ParagraphLogic::SetText(Runtime,
-							Paragraph,
-							Runtime.At(
-								Runtime.Static(Kind::ChapterDialogue, Shared::ChapterDialogueLines), NextLineIndex));
-						return false;
-					}
-					case 6:
-						SaveGameLogic::SetTownProgress(Runtime, 1);
-						WidgetLogic::SetVisible(Runtime, Self, 0);
-						return false;
-					case 12:
-						SaveGameLogic::SetTownProgress(Runtime, 2);
-						WidgetLogic::SetVisible(Runtime, Self, 0);
-						return false;
-					case 13:
+				if (ParagraphLogic::Finished(Runtime, Runtime.Field(Self, FieldId::ChapterDialogueParagraph)) != 0)
+				{
+					if (Behavior::WidgetIsVisible(Runtime, Self) != 0)
 					{
-						SaveGameLogic::SetTownProgress(Runtime, 3);
-						const GameValue BuildStartingWeapon = EquipmentLogic::BuildStartingWeapon(
-							Runtime, HeroStatsLogic::HeroClass(Runtime, SaveGameLogic::CurrentHero(Runtime)));
+						const int LineIndex = int(Runtime.Field(Self, FieldId::ChapterDialogueLineIndex));
 
-						SaveGameLogic::AddToBag(Runtime, BuildStartingWeapon);
-						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-						const GameValue Notification = Runtime.New(Kind::Notification);
-						const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+						if (LineIndex == 0 || LineIndex == 1 || LineIndex == 2 || LineIndex == 3 || LineIndex == 4 ||
+							LineIndex == 5 || LineIndex == 7 || LineIndex == 8 || LineIndex == 9 || LineIndex == 10 ||
+							LineIndex == 11)
+						{
+							const GameValue NextLineIndex =
+								IntMath::Add(Runtime.Field(Self, FieldId::ChapterDialogueLineIndex), 1);
+							Runtime.Field(Self, FieldId::ChapterDialogueLineIndex) = NextLineIndex;
+							const GameValue Speaker = Runtime.At(
+								Runtime.Static(Kind::ChapterDialogue, Shared::ChapterDialogueSpeakers), NextLineIndex);
+							const GameValue Picture = Runtime.Field(Self, FieldId::ChapterDialoguePicture);
+							const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
 
-						const GameValue Builder =
-							Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::RewardReceived));
-						NotificationLogic::ShowMessage(Runtime,
-							Notification,
-							Runtime.FinishText(
-								Runtime.AppendText(Builder, EquipmentLogic::ItemName(Runtime, BuildStartingWeapon))));
-						Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
-						WidgetLogic::SetVisible(Runtime, Self, 0);
-						return false;
-					}
-					case 14:
-					{
-						SaveGameLogic::SetTownProgress(Runtime, 4);
-						SaveGameLogic::AddGold(Runtime, QuestRewards::ChapterGold);
-						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-						const GameValue Notification = Runtime.New(Kind::Notification);
-						NotificationLogic::ShowMessage(Runtime,
-							Notification,
-							Runtime.String(GameText::RewardReceived + std::to_wstring(QuestRewards::ChapterGold) +
-								GameText::RewardGoldUnit));
-						Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
-						WidgetLogic::SetVisible(Runtime, Self, 0);
-						break;
-					}
-					default:
-						break;
+							const GameValue Builder = Runtime.AppendText(TextBuilder,
+								Runtime.At(
+									Runtime.Static(Kind::QuestDialogue, Shared::QuestDialogueResponses), Speaker));
+							PictureLogic::SetImage(Runtime,
+								Picture,
+								AssetLoaderLogic::LoadImageResource(Runtime,
+									Runtime.FinishText(
+										Runtime.AppendText(Builder, Runtime.Intern(GameResource::ImageExtension)))));
+							PictureLogic::ResizeToImage(Runtime, Runtime.Field(Self, FieldId::ChapterDialoguePicture));
+							const GameValue Paragraph = Runtime.Field(Self, FieldId::ChapterDialogueParagraph);
+							ParagraphLogic::SetText(Runtime,
+								Paragraph,
+								Runtime.At(Runtime.Static(Kind::ChapterDialogue, Shared::ChapterDialogueLines),
+									NextLineIndex));
+							return false;
+						}
+
+						switch (LineIndex)
+						{
+							case 6:
+							{
+								SaveGameLogic::SetTownProgress(Runtime, 1);
+								WidgetLogic::SetVisible(Runtime, Self, 0);
+								return false;
+							}
+							case 12:
+							{
+								SaveGameLogic::SetTownProgress(Runtime, 2);
+								WidgetLogic::SetVisible(Runtime, Self, 0);
+								return false;
+							}
+							case 13:
+							{
+								SaveGameLogic::SetTownProgress(Runtime, 3);
+								const GameValue BuildStartingWeapon = EquipmentLogic::BuildStartingWeapon(
+									Runtime, HeroStatsLogic::HeroClass(Runtime, SaveGameLogic::CurrentHero(Runtime)));
+
+								SaveGameLogic::AddToBag(Runtime, BuildStartingWeapon);
+								const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+								const GameValue Notification = Runtime.New(Kind::Notification);
+								const GameValue TextBuilder = Runtime.New(Kind::StringBuffer);
+
+								const GameValue Builder =
+									Runtime.AppendText(TextBuilder, Runtime.Intern(GameText::RewardReceived));
+								NotificationLogic::ShowMessage(Runtime,
+									Notification,
+									Runtime.FinishText(Runtime.AppendText(
+										Builder, EquipmentLogic::ItemName(Runtime, BuildStartingWeapon))));
+								Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+								WidgetLogic::SetVisible(Runtime, Self, 0);
+								return false;
+							}
+							case 14:
+							{
+								SaveGameLogic::SetTownProgress(Runtime, 4);
+								SaveGameLogic::AddGold(Runtime, QuestRewards::ChapterGold);
+								const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+								const GameValue Notification = Runtime.New(Kind::Notification);
+								NotificationLogic::ShowMessage(Runtime,
+									Notification,
+									Runtime.String(GameText::RewardReceived +
+										std::to_wstring(QuestRewards::ChapterGold) + GameText::RewardGoldUnit));
+								Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+								WidgetLogic::SetVisible(Runtime, Self, 0);
+								break;
+							}
+							default:
+							{
+								break;
+							}
+						}
 					}
 				}
+				else
+				{
+					ParagraphLogic::Reveal(Runtime, Runtime.Field(Self, FieldId::ChapterDialogueParagraph));
+				}
+
+				return false;
 			}
 			else
 			{
-				ParagraphLogic::Reveal(Runtime, Runtime.Field(Self, FieldId::ChapterDialogueParagraph));
+				return false;
 			}
-
-			return false;
 		}
 		default:
+		{
 			return false;
 		}
-	}
-	default:
-		return false;
 	}
 }
 
@@ -582,95 +589,108 @@ bool EquipmentSlotsLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		switch (int(ButtonMask))
-		{
 		case 1:
-		case 2048:
-			break;
-		case 2:
-		case 131072:
+		{
+			const int ButtonCode = int(ButtonMask);
+
+			if (ButtonCode == 2 || ButtonCode == 131072)
+			{
+				if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu)) != 0)
+				{
+					ChoiceListLogic::NextChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu));
+					return false;
+				}
+				else
+				{
+					ChoiceListLogic::NextChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
+					return false;
+				}
+			}
+			else if (ButtonCode == 4 || ButtonCode == 8192)
+			{
+				if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices)) == 0)
+				{
+					return false;
+				}
+				else
+				{
+					PanelChoicesLogic::SelectNext(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
+					return false;
+				}
+			}
+			else if (ButtonCode == 8 || ButtonCode == 32768)
+			{
+				if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices)) != 0)
+				{
+					PanelChoicesLogic::SelectPrevious(
+						Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
+				}
+			}
+			else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+			{
+				if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu)) == 0)
+				{
+					return false;
+				}
+				else
+				{
+					Behavior::WidgetSetEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu), 0);
+					PanelChoicesLogic::SetEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices), 1);
+					return false;
+				}
+			}
+			else
+			{
+				switch (ButtonCode)
+				{
+					case 1:
+					{
+						break;
+					}
+					case 2048:
+					{
+						break;
+					}
+					case 64:
+					{
+						if (Behavior::WidgetIsEnabled(
+								Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices)) != 0)
+						{
+							PanelChoicesLogic::SetEnabled(
+								Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices), 0);
+							Behavior::WidgetSetEnabled(
+								Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu), 1);
+							const GameValue ItemIcon = Runtime.Field(Self, FieldId::EquipmentSlotsItemIcon);
+							ItemIconLogic::SetEquipment(
+								Runtime, ItemIcon, Runtime.Static(Kind::Equipment, Shared::EmptyEquipmentSlot));
+						}
+						else
+						{
+							Behavior::PanelStartClosing(Runtime, Self);
+						}
+
+						return false;
+					}
+					default:
+					{
+						return false;
+					}
+				}
+			}
+
 			if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu)) != 0)
 			{
-				ChoiceListLogic::NextChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu));
-				return false;
-			}
-			else
-			{
-				ChoiceListLogic::NextChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
+				ChoiceListLogic::PreviousChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu));
 				return false;
 			}
 
-			break;
-		case 4:
-		case 8192:
-			if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices)) == 0)
-			{
-				return false;
-			}
-			else
-			{
-				PanelChoicesLogic::SelectNext(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
-				return false;
-			}
-
-			break;
-		case 8:
-		case 32768:
-			if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices)) != 0)
-			{
-				PanelChoicesLogic::SelectPrevious(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
-			}
-
-			break;
-		case 16:
-		case 32:
-		case 16384:
-			if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu)) == 0)
-			{
-				return false;
-			}
-			else
-			{
-				Behavior::WidgetSetEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu), 0);
-				PanelChoicesLogic::SetEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices), 1);
-				return false;
-			}
-
-			break;
-		case 64:
-		{
-			if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices)) != 0)
-			{
-				PanelChoicesLogic::SetEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices), 0);
-				Behavior::WidgetSetEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu), 1);
-				const GameValue ItemIcon = Runtime.Field(Self, FieldId::EquipmentSlotsItemIcon);
-				ItemIconLogic::SetEquipment(
-					Runtime, ItemIcon, Runtime.Static(Kind::Equipment, Shared::EmptyEquipmentSlot));
-			}
-			else
-			{
-				Behavior::PanelStartClosing(Runtime, Self);
-			}
-
+			ChoiceListLogic::PreviousChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
 			return false;
 		}
 		default:
-			return false;
-		}
-
-		if (Behavior::WidgetIsEnabled(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu)) != 0)
 		{
-			ChoiceListLogic::PreviousChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsChoiceMenu));
 			return false;
 		}
-
-		ChoiceListLogic::PreviousChoice(Runtime, Runtime.Field(Self, FieldId::EquipmentSlotsPanelChoices));
-		return false;
-	}
-	default:
-		return false;
 	}
 }
 
@@ -869,25 +889,13 @@ void QuestDialogueLogic::ApplyQuestReward(Engine& Runtime, GameValue Self, GameV
 
 	WidgetGroupLogic::ClearChildren(Runtime, Self);
 
-	switch (int(Quest))
+	const int QuestId = int(Quest);
+
+	if (QuestId == 0 || QuestId == 4 || QuestId == 7 || QuestId == 19 || QuestId == 26 || QuestId == 30 ||
+		QuestId == 37 || QuestId == 42 || QuestId == 51 || QuestId == 56 || QuestId == 62 || QuestId == 65 ||
+		QuestId == 72)
 	{
-	case 0:
-	case 4:
-	case 7:
-	case 19:
-	case 26:
-	case 30:
-	case 37:
-	case 42:
-	case 51:
-	case 56:
-	case 62:
-	case 65:
-	case 72:
 		ProgressDataLogic::AdvanceChapter(Runtime, SaveGameLogic::ReadProgress(Runtime));
-		break;
-	default:
-		break;
 	}
 
 	// A capped balance can receive less than the configured gold reward.
@@ -896,13 +904,9 @@ void QuestDialogueLogic::ApplyQuestReward(Engine& Runtime, GameValue Self, GameV
 	GameValue GoldFactor = -1;
 	Wide ItemLabel;
 
-	switch (int(Quest))
-	{
-	case 2:
-		SkillPoints = QuestRewards::Chapter2SkillPoint;
-		break;
-	case 6:
-	case 42:
+	const int CurrentQuestId = int(Quest);
+
+	if (CurrentQuestId == 6 || CurrentQuestId == 42)
 	{
 		constexpr int FirstEquipment[] = {QuestRewards::Chapter6KnightEquipment,
 			QuestRewards::Chapter6HunterEquipment,
@@ -926,43 +930,71 @@ void QuestDialogueLogic::ApplyQuestReward(Engine& Runtime, GameValue Self, GameV
 		{
 			ItemLabel = GameText::RewardReceived + Runtime.ToString(EquipmentLogic::ItemName(Runtime, Equipment));
 		}
-
-		break;
 	}
-	case 18:
-		SkillPoints = QuestRewards::Chapter18SkillPoint;
-		GoldFactor = QuestRewards::Chapter18GoldFactor;
-		break;
-	case 26:
-		GoldFactor = QuestRewards::Chapter26Gold;
-		break;
-	case 30:
-		AttributePoints = QuestRewards::Chapter30AttributePoints;
-		break;
-	case 36:
-		SkillPoints = QuestRewards::Chapter36SkillPoint;
-		GoldFactor = QuestRewards::Chapter36GoldFactor;
-		break;
-	case 51:
-		SkillPoints = QuestRewards::Chapter51SkillPoint;
-		GoldFactor = QuestRewards::Chapter51GoldFactor;
-		break;
-	case 56:
-		GoldFactor = QuestRewards::Chapter56GoldFactor;
-		break;
-	case 62:
-		SkillPoints = QuestRewards::Chapter62SkillPoint;
-		GoldFactor = QuestRewards::Chapter62GoldFactor;
-		break;
-	case 65:
-		AttributePoints = QuestRewards::Chapter65AttributePoints;
-		break;
-	case 72:
-		SkillPoints = QuestRewards::Chapter72SkillPoint;
-		GoldFactor = QuestRewards::Chapter72GoldFactor;
-		break;
-	default:
-		break;
+	else
+	{
+		switch (CurrentQuestId)
+		{
+			case 2:
+			{
+				SkillPoints = QuestRewards::Chapter2SkillPoint;
+				break;
+			}
+			case 18:
+			{
+				SkillPoints = QuestRewards::Chapter18SkillPoint;
+				GoldFactor = QuestRewards::Chapter18GoldFactor;
+				break;
+			}
+			case 26:
+			{
+				GoldFactor = QuestRewards::Chapter26Gold;
+				break;
+			}
+			case 30:
+			{
+				AttributePoints = QuestRewards::Chapter30AttributePoints;
+				break;
+			}
+			case 36:
+			{
+				SkillPoints = QuestRewards::Chapter36SkillPoint;
+				GoldFactor = QuestRewards::Chapter36GoldFactor;
+				break;
+			}
+			case 51:
+			{
+				SkillPoints = QuestRewards::Chapter51SkillPoint;
+				GoldFactor = QuestRewards::Chapter51GoldFactor;
+				break;
+			}
+			case 56:
+			{
+				GoldFactor = QuestRewards::Chapter56GoldFactor;
+				break;
+			}
+			case 62:
+			{
+				SkillPoints = QuestRewards::Chapter62SkillPoint;
+				GoldFactor = QuestRewards::Chapter62GoldFactor;
+				break;
+			}
+			case 65:
+			{
+				AttributePoints = QuestRewards::Chapter65AttributePoints;
+				break;
+			}
+			case 72:
+			{
+				SkillPoints = QuestRewards::Chapter72SkillPoint;
+				GoldFactor = QuestRewards::Chapter72GoldFactor;
+				break;
+			}
+			default:
+			{
+				break;
+			}
+		}
 	}
 
 	std::vector<Wide> Rewards;
@@ -1088,43 +1120,48 @@ bool QuestDialogueLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue 
 
 	switch (int(EventType))
 	{
-	case 1:
-		switch (int(ButtonMask))
+		case 1:
 		{
-		case 16:
-		case 32:
-		case 16384:
-			if (Runtime.Field(Self, FieldId::QuestDialogueParagraph) == 0)
-			{
-				return false;
-			}
+			const int ButtonCode = int(ButtonMask);
 
-			if (ParagraphLogic::Finished(Runtime, Runtime.Field(Self, FieldId::QuestDialogueParagraph)) != 0)
+			if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
 			{
-				if (Runtime.Field(Runtime.Field(Self, FieldId::QuestDialogueStoryDefinition),
-						FieldId::StoryDefinitionAdvanceType) > 0)
+				if (Runtime.Field(Self, FieldId::QuestDialogueParagraph) == 0)
 				{
-					Behavior::QuestDialogueLoadDialogue(Runtime,
-						Self,
-						Runtime.Field(Runtime.Field(Self, FieldId::QuestDialogueStoryDefinition),
-							FieldId::StoryDefinitionAdvanceType));
 					return false;
 				}
 
-				Behavior::QuestDialogueApplyQuestReward(
-					Runtime, Self, Runtime.Field(Self, FieldId::QuestDialogueDialogueStep));
+				if (ParagraphLogic::Finished(Runtime, Runtime.Field(Self, FieldId::QuestDialogueParagraph)) != 0)
+				{
+					if (Runtime.Field(Runtime.Field(Self, FieldId::QuestDialogueStoryDefinition),
+							FieldId::StoryDefinitionAdvanceType) > 0)
+					{
+						Behavior::QuestDialogueLoadDialogue(Runtime,
+							Self,
+							Runtime.Field(Runtime.Field(Self, FieldId::QuestDialogueStoryDefinition),
+								FieldId::StoryDefinitionAdvanceType));
+						return false;
+					}
+
+					Behavior::QuestDialogueApplyQuestReward(
+						Runtime, Self, Runtime.Field(Self, FieldId::QuestDialogueDialogueStep));
+				}
+				else
+				{
+					ParagraphLogic::Reveal(Runtime, Runtime.Field(Self, FieldId::QuestDialogueParagraph));
+				}
+
+				return false;
 			}
 			else
 			{
-				ParagraphLogic::Reveal(Runtime, Runtime.Field(Self, FieldId::QuestDialogueParagraph));
+				return false;
 			}
-
-			return false;
+		}
 		default:
+		{
 			return false;
 		}
-	default:
-		return false;
 	}
 }
 
@@ -1342,37 +1379,45 @@ void QuestDialogueLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	switch (int(PanelLogic::Phase(Runtime, Self)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::QuestDialogueTextProgress) < Timing::DialogueSlideDistance)
+		case 0:
 		{
-			Runtime.Field(Self, FieldId::QuestDialogueTextProgress) =
-				IntMath::Add(Runtime.Field(Self, FieldId::QuestDialogueTextProgress), Timing::DialogueSlideStep);
+			if (Runtime.Field(Self, FieldId::QuestDialogueTextProgress) < Timing::DialogueSlideDistance)
+			{
+				Runtime.Field(Self, FieldId::QuestDialogueTextProgress) =
+					IntMath::Add(Runtime.Field(Self, FieldId::QuestDialogueTextProgress), Timing::DialogueSlideStep);
+				return;
+			}
+
+			PanelLogic::Activate(Runtime, Self, 1);
 			return;
 		}
-
-		PanelLogic::Activate(Runtime, Self, 1);
-		return;
-	case 1:
-		if (Runtime.Field(Self, FieldId::QuestDialogueDialogueIndex) == 0)
+		case 1:
 		{
-			WidgetGroupLogic::OnTick(Runtime, Self);
+			if (Runtime.Field(Self, FieldId::QuestDialogueDialogueIndex) == 0)
+			{
+				WidgetGroupLogic::OnTick(Runtime, Self);
+				return;
+			}
+
+			Behavior::QuestDialogueOnDialogueFinished(Runtime, Self);
 			return;
 		}
-
-		Behavior::QuestDialogueOnDialogueFinished(Runtime, Self);
-		return;
-	case 2:
-		if (Runtime.Field(Self, FieldId::QuestDialogueTextProgress) > 0)
+		case 2:
 		{
-			Runtime.Field(Self, FieldId::QuestDialogueTextProgress) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::QuestDialogueTextProgress), Timing::DialogueSlideStep);
+			if (Runtime.Field(Self, FieldId::QuestDialogueTextProgress) > 0)
+			{
+				Runtime.Field(Self, FieldId::QuestDialogueTextProgress) = IntMath::Subtract(
+					Runtime.Field(Self, FieldId::QuestDialogueTextProgress), Timing::DialogueSlideStep);
+				return;
+			}
+
+			WidgetLogic::SetVisible(Runtime, Self, 0);
 			return;
 		}
-
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		return;
-	default:
-		return;
+		default:
+		{
+			return;
+		}
 	}
 }
 

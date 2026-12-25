@@ -281,19 +281,15 @@ bool ChoiceListLogic::HandleInput(Engine& Runtime, GameValue List, GameValue Eve
 
 	if (EventType == 1)
 	{
-		switch (ButtonMask)
+		if (ButtonMask == 1 || ButtonMask == 2048)
 		{
-		case 1:
-		case 2048:
 			ChoiceListLogic::PreviousChoice(Runtime, List);
-			break;
-		case 2:
-		case 131072:
+		}
+		else if (ButtonMask == 2 || ButtonMask == 131072)
+		{
 			ChoiceListLogic::NextChoice(Runtime, List);
-			break;
-		case 16:
-		case 32:
-		case 16384:
+		}
+		else if (ButtonMask == 16 || ButtonMask == 32 || ButtonMask == 16384)
 		{
 			GameValue ChildCount = WidgetGroupLogic::ChildCount(Runtime, List);
 			GameValue Index = Runtime.Field(List, FieldId::ChoiceListSelectedIndex);
@@ -304,9 +300,6 @@ bool ChoiceListLogic::HandleInput(Engine& Runtime, GameValue List, GameValue Eve
 				GameValue Choice = Runtime.ObjectDescription(ChildAt);
 				Behavior::ChoiceListActivate(Runtime, List, Choice);
 			}
-
-			break;
-		}
 		}
 	}
 
@@ -342,7 +335,7 @@ GameValue ChoiceListLogic::SelectedIndex(Engine& Runtime, GameValue Self)
 	return Runtime.Field(Self, FieldId::ChoiceListSelectedIndex);
 }
 
-void ChoiceListLogic::SelectIndex(Engine& Runtime, GameValue Self, GameValue ectIndex)
+void ChoiceListLogic::SelectIndex(Engine& Runtime, GameValue Self, GameValue NewIndex)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
@@ -352,7 +345,7 @@ void ChoiceListLogic::SelectIndex(Engine& Runtime, GameValue Self, GameValue ect
 	}
 
 	const GameValue SelectedIndex = Runtime.Field(Self, FieldId::ChoiceListSelectedIndex);
-	Runtime.Field(Self, FieldId::ChoiceListSelectedIndex) = ectIndex;
+	Runtime.Field(Self, FieldId::ChoiceListSelectedIndex) = NewIndex;
 
 	if (Runtime.Field(Self, FieldId::ChoiceListSelectedIndex) == SelectedIndex)
 	{
@@ -530,24 +523,32 @@ bool ChoiceMenuLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Eve
 	{
 		switch (int(EventType))
 		{
-		case 1:
-			switch (int(ButtonMask))
+			case 1:
 			{
-			case 64:
-				if (Behavior::WidgetIsEnabled(Runtime, Self) != 0 &&
-					Runtime.Field(Self, FieldId::ChoiceMenuChoicePending) != 0)
+				switch (int(ButtonMask))
 				{
-					ChoiceMenuLogic::Dismiss(Runtime, Self);
+					case 64:
+					{
+						if (Behavior::WidgetIsEnabled(Runtime, Self) != 0 &&
+							Runtime.Field(Self, FieldId::ChoiceMenuChoicePending) != 0)
+						{
+							ChoiceMenuLogic::Dismiss(Runtime, Self);
+						}
+
+						break;
+					}
+					default:
+					{
+						break;
+					}
 				}
 
 				break;
+			}
 			default:
+			{
 				break;
 			}
-
-			break;
-		default:
-			break;
 		}
 	}
 
@@ -585,21 +586,26 @@ bool EquipmentChangeLogic::HandleInput(Engine& Runtime, GameValue Self, GameValu
 	{
 		switch (int(EventType))
 		{
-		case 1:
-			switch (int(ButtonMask))
+			case 1:
 			{
-			case 16:
-			case 32:
-			case 16384:
-				Behavior::PanelStartClosing(Runtime, Self);
-				return false;
-			default:
-				return false;
-			}
+				const int ButtonCode = int(ButtonMask);
 
-			break;
-		default:
-			break;
+				if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+				{
+					Behavior::PanelStartClosing(Runtime, Self);
+					return false;
+				}
+				else
+				{
+					return false;
+				}
+
+				break;
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -672,58 +678,78 @@ bool GameMenuLogic::HandleInput(Engine& Runtime, GameValue Menu, GameValue Event
 
 	const GameValue Tab = Runtime.Field(Menu, FieldId::GameMenuSelectedTab);
 
-	switch (ButtonMask)
-	{
-	case 4:
-	case 8192:
-	case 8:
-	case 32768:
+	if (ButtonMask == 4 || ButtonMask == 8192 || ButtonMask == 8 || ButtonMask == 32768)
 	{
 		const GameValue Count = Runtime.Length(Runtime.Static(Kind::GameMenu, Shared::GameMenuTabNames));
 		const GameValue Step = ButtonMask == 4 || ButtonMask == 8192 ? -1 : 1;
 		GameMenuLogic::SelectTab(Runtime, Menu, (Tab + Count + Step) % Count);
 		return false;
 	}
-	case 64:
-		Behavior::PanelStartClosing(Runtime, Menu);
-		return false;
-	case 16:
-	case 32:
-	case 16384:
-		break;
-	default:
-		return false;
+
+	switch (ButtonMask)
+	{
+		case 64:
+		{
+			Behavior::PanelStartClosing(Runtime, Menu);
+			return false;
+		}
+		case 16:
+		{
+			break;
+		}
+		case 32:
+		{
+			break;
+		}
+		case 16384:
+		{
+			break;
+		}
+		default:
+		{
+			return false;
+		}
 	}
 
 	switch (Tab)
 	{
-	case 0:
-		MenuFlow::Open(Runtime, Menu, Kind::HeroStatus, HeroStatusLogic::BuildHeroStatus);
-		break;
-	case 1:
-		MenuFlow::Open(Runtime, Menu, Kind::Backpack, BackpackLogic::BuildBackpack);
-		break;
-	case 2:
-		MenuFlow::Open(Runtime, Menu, Kind::SkillsPanel, SkillsPanelLogic::BuildSkillsPanel);
-		break;
-	case 3:
-		MenuFlow::Open(Runtime, Menu, Kind::StatisticsPanel, StatisticsPanelLogic::BuildStatisticsPanel);
-		break;
-	case 4:
-	{
-		if (Runtime.Field(Menu, FieldId::GameMenuWidget))
+		case 0:
 		{
-			MenuFlow::Notify(Runtime, Menu, GameText::GameMenuHandleInputLine1);
+			MenuFlow::Open(Runtime, Menu, Kind::HeroStatus, HeroStatusLogic::BuildHeroStatus);
+			break;
+		}
+		case 1:
+		{
+			MenuFlow::Open(Runtime, Menu, Kind::Backpack, BackpackLogic::BuildBackpack);
+			break;
+		}
+		case 2:
+		{
+			MenuFlow::Open(Runtime, Menu, Kind::SkillsPanel, SkillsPanelLogic::BuildSkillsPanel);
+			break;
+		}
+		case 3:
+		{
+			MenuFlow::Open(Runtime, Menu, Kind::StatisticsPanel, StatisticsPanelLogic::BuildStatisticsPanel);
+			break;
+		}
+		case 4:
+		{
+			if (Runtime.Field(Menu, FieldId::GameMenuWidget))
+			{
+				MenuFlow::Notify(Runtime, Menu, GameText::GameMenuHandleInputLine1);
+				return false;
+			}
+
+			const GameValue System = Runtime.New(Kind::SystemMenu);
+			SystemMenuLogic::BuildSystemMenu(Runtime, System, Runtime.Field(Menu, FieldId::GameMenuInputEnabled));
+			MenuFlow::Attach(Runtime, Menu, System);
+			break;
+		}
+		default:
+		{
 			return false;
 		}
-
-		const GameValue System = Runtime.New(Kind::SystemMenu);
-		SystemMenuLogic::BuildSystemMenu(Runtime, System, Runtime.Field(Menu, FieldId::GameMenuInputEnabled));
-		MenuFlow::Attach(Runtime, Menu, System);
-		break;
-	}
-	default:
-		return false;
 	}
 
 	// Only the top panel receives ticks. Leave the selected tab alive beneath its child.
@@ -851,11 +877,11 @@ void GameMenuLogic::OpenMenuAtTab(Engine& Runtime, GameValue Self, GameValue Inc
 	Runtime.Field(Self, FieldId::GameMenuSelectedAction) = SelectedTab;
 }
 
-void GameMenuLogic::SelectTab(Engine& Runtime, GameValue Self, GameValue ectTab)
+void GameMenuLogic::SelectTab(Engine& Runtime, GameValue Self, GameValue TabIndex)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	Runtime.Field(Self, FieldId::GameMenuSelectedTab) = ectTab;
+	Runtime.Field(Self, FieldId::GameMenuSelectedTab) = TabIndex;
 	const GameValue SelectionBorder = Runtime.Field(Self, FieldId::GameMenuSelectionBorder);
 	const GameValue Pictures = Runtime.Field(Self, FieldId::GameMenuPictures);
 	const GameValue AdjustedSelectedTab = IntMath::Subtract(
@@ -884,48 +910,60 @@ void GameMenuLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(PanelLogic::Phase(Runtime, Self)))
 	{
-	case 0:
-	{
-		if (Runtime.Field(Self, FieldId::GameMenuAnimationStep) < 4)
+		case 0:
 		{
-			Runtime.Field(Self, FieldId::GameMenuAnimationStep) =
-				IntMath::Add(Runtime.Field(Self, FieldId::GameMenuAnimationStep), 1);
-			WidgetLogic::MoveBy(
-				Runtime, Runtime.Field(Self, FieldId::GameMenuPanelBorder), 0, AttackRules::GameMenuTickDeltaY);
-			WidgetLogic::MoveBy(
-				Runtime, Runtime.Field(Self, FieldId::GameMenuWidgetGroup), 0, AttackRules::GameMenuTickDeltaYStep2);
+			if (Runtime.Field(Self, FieldId::GameMenuAnimationStep) < 4)
+			{
+				Runtime.Field(Self, FieldId::GameMenuAnimationStep) =
+					IntMath::Add(Runtime.Field(Self, FieldId::GameMenuAnimationStep), 1);
+				WidgetLogic::MoveBy(
+					Runtime, Runtime.Field(Self, FieldId::GameMenuPanelBorder), 0, AttackRules::GameMenuTickDeltaY);
+				WidgetLogic::MoveBy(Runtime,
+					Runtime.Field(Self, FieldId::GameMenuWidgetGroup),
+					0,
+					AttackRules::GameMenuTickDeltaYStep2);
+				return;
+			}
+
+			PanelLogic::Activate(Runtime, Self, 1);
+			const GameValue Text = Runtime.Intern(GameText::BackpackCreateLine1);
+			PanelLogic::SetHints(Runtime, Self, Text, Runtime.Intern(GameText::RankHistoryOnAttachLine4));
 			return;
 		}
-
-		PanelLogic::Activate(Runtime, Self, 1);
-		const GameValue Text = Runtime.Intern(GameText::BackpackCreateLine1);
-		PanelLogic::SetHints(Runtime, Self, Text, Runtime.Intern(GameText::RankHistoryOnAttachLine4));
-		return;
-	}
-	case 1:
-		if (!Behavior::WidgetIsDrawEnabled(Runtime, Self))
+		case 1:
 		{
-			WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
-		}
+			if (!Behavior::WidgetIsDrawEnabled(Runtime, Self))
+			{
+				WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
+			}
 
-		WidgetGroupLogic::Tick(Runtime, Self);
-		return;
-	case 2:
-		if (Runtime.Field(Self, FieldId::GameMenuAnimationStep) > 0)
-		{
-			Runtime.Field(Self, FieldId::GameMenuAnimationStep) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::GameMenuAnimationStep), 1);
-			WidgetLogic::MoveBy(
-				Runtime, Runtime.Field(Self, FieldId::GameMenuPanelBorder), 0, AttackRules::GameMenuTickDeltaYStep3);
-			WidgetLogic::MoveBy(
-				Runtime, Runtime.Field(Self, FieldId::GameMenuWidgetGroup), 0, AttackRules::GameMenuTickDeltaYStep4);
+			WidgetGroupLogic::Tick(Runtime, Self);
 			return;
 		}
+		case 2:
+		{
+			if (Runtime.Field(Self, FieldId::GameMenuAnimationStep) > 0)
+			{
+				Runtime.Field(Self, FieldId::GameMenuAnimationStep) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::GameMenuAnimationStep), 1);
+				WidgetLogic::MoveBy(Runtime,
+					Runtime.Field(Self, FieldId::GameMenuPanelBorder),
+					0,
+					AttackRules::GameMenuTickDeltaYStep3);
+				WidgetLogic::MoveBy(Runtime,
+					Runtime.Field(Self, FieldId::GameMenuWidgetGroup),
+					0,
+					AttackRules::GameMenuTickDeltaYStep4);
+				return;
+			}
 
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		return;
-	default:
-		return;
+			WidgetLogic::SetVisible(Runtime, Self, 0);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1027,23 +1065,20 @@ bool HeroSelectLogic::HandleInput(Engine& Runtime, GameValue Selection, GameValu
 
 	if (EventType == 1)
 	{
-		switch (ButtonMask)
+		if (ButtonMask == 64)
 		{
-		case 64:
 			MenuFlow::ChangeScene(Runtime, Selection, Kind::TitleScene, TitleSceneLogic::PrepareTitleScene);
 			Behavior::PanelStartClosing(Runtime, Selection);
-			break;
-		case 4:
-		case 8192:
+		}
+		else if (ButtonMask == 4 || ButtonMask == 8192)
+		{
 			MenuFlow::CycleHero(Runtime, Selection, -1);
-			break;
-		case 8:
-		case 32768:
+		}
+		else if (ButtonMask == 8 || ButtonMask == 32768)
+		{
 			MenuFlow::CycleHero(Runtime, Selection, 1);
-			break;
-		case 16:
-		case 32:
-		case 16384:
+		}
+		else if (ButtonMask == 16 || ButtonMask == 32 || ButtonMask == 16384)
 		{
 			GameValue Slot = Runtime.Field(Selection, FieldId::HeroSelectSlot);
 			SaveGameLogic::SelectSlot(Runtime, Slot);
@@ -1057,9 +1092,6 @@ bool HeroSelectLogic::HandleInput(Engine& Runtime, GameValue Selection, GameValu
 				SaveGameLogic::SetDifficulty(Runtime, 0);
 				MenuFlow::ChangeScene(Runtime, Selection, Kind::Prologue, PrologueLogic::PreparePrologue);
 			}
-
-			break;
-		}
 		}
 	}
 
@@ -1522,29 +1554,35 @@ bool PauseDialogLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Ev
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		switch (int(ButtonMask))
+		case 1:
 		{
-		case 32:
-			WidgetLogic::SetVisible(Runtime, Self, 0);
-			return false;
-		case 64:
-		{
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-			const GameValue TitleScene = Runtime.New(Kind::TitleScene);
-			TitleSceneLogic::PrepareTitleScene(Runtime, TitleScene);
-			SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TitleScene);
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
-			return false;
+			switch (int(ButtonMask))
+			{
+				case 32:
+				{
+					WidgetLogic::SetVisible(Runtime, Self, 0);
+					return false;
+				}
+				case 64:
+				{
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+					const GameValue TitleScene = Runtime.New(Kind::TitleScene);
+					TitleSceneLogic::PrepareTitleScene(Runtime, TitleScene);
+					SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TitleScene);
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+					return false;
+				}
+				default:
+				{
+					return false;
+				}
+			}
 		}
 		default:
+		{
 			return false;
 		}
-	}
-	default:
-		return false;
 	}
 }
 
@@ -1764,113 +1802,111 @@ bool TitleMenuLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Even
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		if (WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::TitleMenuSplash)) != 0)
+		case 1:
 		{
-			WidgetLogic::SetVisible(Runtime, Runtime.Field(Self, FieldId::TitleMenuSplash), 0);
-			Behavior::WidgetGroupAddChild(Runtime, Self, Runtime.Field(Self, FieldId::TitleMenuBanner));
-			Behavior::WidgetGroupAddChild(Runtime, Self, Runtime.Field(Self, FieldId::TitleMenuPreviousArrow));
-			Behavior::WidgetGroupAddChild(Runtime, Self, Runtime.Field(Self, FieldId::TitleMenuNextArrow));
-		}
-		else
-		{
-			switch (int(ButtonMask))
+			if (WidgetLogic::ParentGroup(Runtime, Runtime.Field(Self, FieldId::TitleMenuSplash)) != 0)
 			{
-			case 4:
-			case 8192:
-				if (Runtime.Field(Self, FieldId::TitleMenuSelectedAction) > 0)
+				WidgetLogic::SetVisible(Runtime, Runtime.Field(Self, FieldId::TitleMenuSplash), 0);
+				Behavior::WidgetGroupAddChild(Runtime, Self, Runtime.Field(Self, FieldId::TitleMenuBanner));
+				Behavior::WidgetGroupAddChild(Runtime, Self, Runtime.Field(Self, FieldId::TitleMenuPreviousArrow));
+				Behavior::WidgetGroupAddChild(Runtime, Self, Runtime.Field(Self, FieldId::TitleMenuNextArrow));
+			}
+			else
+			{
+				const int ButtonCode = int(ButtonMask);
+
+				if (ButtonCode == 4 || ButtonCode == 8192)
 				{
-					TitleMenuLogic::SelectAction(
-						Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::TitleMenuSelectedAction), 1));
+					if (Runtime.Field(Self, FieldId::TitleMenuSelectedAction) > 0)
+					{
+						TitleMenuLogic::SelectAction(
+							Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::TitleMenuSelectedAction), 1));
+					}
+					else
+					{
+						TitleMenuLogic::SelectAction(Runtime,
+							Self,
+							IntMath::Subtract(
+								Runtime.Length(Runtime.Static(Kind::TitleMenu, Shared::TitleMenuActionTable)), 1));
+					}
+
+					TitleArrowLogic::Activate(Runtime, Runtime.Field(Self, FieldId::TitleMenuPreviousArrow));
 				}
-				else
+				else if (ButtonCode == 8 || ButtonCode == 32768)
 				{
-					TitleMenuLogic::SelectAction(Runtime,
-						Self,
+					const GameValue SelectedAction = Runtime.Field(Self, FieldId::TitleMenuSelectedAction);
+
+					if (SelectedAction <
 						IntMath::Subtract(
-							Runtime.Length(Runtime.Static(Kind::TitleMenu, Shared::TitleMenuActionTable)), 1));
+							Runtime.Length(Runtime.Static(Kind::TitleMenu, Shared::TitleMenuActionTable)), 1))
+					{
+						TitleMenuLogic::SelectAction(
+							Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::TitleMenuSelectedAction), 1));
+					}
+					else
+					{
+						TitleMenuLogic::SelectAction(Runtime, Self, 0);
+					}
+
+					TitleArrowLogic::Activate(Runtime, Runtime.Field(Self, FieldId::TitleMenuNextArrow));
 				}
-
-				TitleArrowLogic::Activate(Runtime, Runtime.Field(Self, FieldId::TitleMenuPreviousArrow));
-				break;
-			case 8:
-			case 32768:
-			{
-				const GameValue SelectedAction = Runtime.Field(Self, FieldId::TitleMenuSelectedAction);
-
-				if (SelectedAction <
-					IntMath::Subtract(Runtime.Length(Runtime.Static(Kind::TitleMenu, Shared::TitleMenuActionTable)), 1))
+				else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
 				{
-					TitleMenuLogic::SelectAction(
-						Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::TitleMenuSelectedAction), 1));
+					switch (int(Runtime.Field(Self, FieldId::TitleMenuSelectedAction)))
+					{
+						case 0:
+						{
+							const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+							const GameValue HeroScene = Runtime.New(Kind::HeroScene);
+							HeroSceneLogic::PrepareHeroScene(Runtime, HeroScene);
+							SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, HeroScene);
+							Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+							break;
+						}
+						case 1:
+						{
+							const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue HelpPanel = Runtime.New(Kind::HelpPanel);
+							HelpPanelLogic::BuildHelpPanel(Runtime, HelpPanel);
+							Behavior::WidgetGroupAddChild(Runtime, ParentScene, HelpPanel);
+							break;
+						}
+						case 2:
+						{
+							const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue CreditsPanel = Runtime.New(Kind::CreditsPanel);
+							CreditsPanelLogic::BuildCreditsPanel(Runtime, CreditsPanel);
+							Behavior::WidgetGroupAddChild(Runtime, ParentScene, CreditsPanel);
+							break;
+						}
+						case 3:
+						{
+							const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue AudioPanel = Runtime.New(Kind::AudioPanel);
+							AudioPanelLogic::BuildAudioPanel(Runtime, AudioPanel);
+							Behavior::WidgetGroupAddChild(Runtime, ParentScene, AudioPanel);
+							break;
+						}
+						case 4:
+						{
+							GameLoopLogic::RequestExit(Runtime, GameLoopLogic::Instance(Runtime));
+							break;
+						}
+						default:
+						{
+							break;
+						}
+					}
 				}
-				else
-				{
-					TitleMenuLogic::SelectAction(Runtime, Self, 0);
-				}
-
-				TitleArrowLogic::Activate(Runtime, Runtime.Field(Self, FieldId::TitleMenuNextArrow));
-				break;
 			}
-			case 16:
-			case 32:
-			case 16384:
-			{
-				switch (int(Runtime.Field(Self, FieldId::TitleMenuSelectedAction)))
-				{
-				case 0:
-				{
-					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-					const GameValue HeroScene = Runtime.New(Kind::HeroScene);
-					HeroSceneLogic::PrepareHeroScene(Runtime, HeroScene);
-					SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, HeroScene);
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
-					break;
-				}
-				case 1:
-				{
-					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue HelpPanel = Runtime.New(Kind::HelpPanel);
-					HelpPanelLogic::BuildHelpPanel(Runtime, HelpPanel);
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, HelpPanel);
-					break;
-				}
-				case 2:
-				{
-					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue CreditsPanel = Runtime.New(Kind::CreditsPanel);
-					CreditsPanelLogic::BuildCreditsPanel(Runtime, CreditsPanel);
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, CreditsPanel);
-					break;
-				}
-				case 3:
-				{
-					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue AudioPanel = Runtime.New(Kind::AudioPanel);
-					AudioPanelLogic::BuildAudioPanel(Runtime, AudioPanel);
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, AudioPanel);
-					break;
-				}
-				case 4:
-					GameLoopLogic::RequestExit(Runtime, GameLoopLogic::Instance(Runtime));
-					break;
-				default:
-					break;
-				}
 
-				break;
-			}
-			default:
-				break;
-			}
+			break;
 		}
-
-		break;
-	}
-	default:
-		break;
+		default:
+		{
+			break;
+		}
 	}
 
 	return WidgetGroupLogic::HandleInput(Runtime, Self, EventType, ButtonMask);

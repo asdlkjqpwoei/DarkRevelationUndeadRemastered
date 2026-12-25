@@ -54,52 +54,59 @@ bool FloorPickerLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Ev
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		switch (int(ButtonMask))
-		{
 		case 1:
-		case 2048:
-			FloorPickerLogic::SelectFloor(
-				Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 10));
-			return false;
-		case 2:
-		case 131072:
-			FloorPickerLogic::SelectFloor(
-				Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 10));
-			return false;
-		case 4:
-		case 8192:
-			FloorPickerLogic::SelectFloor(
-				Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 1));
-			return false;
-		case 8:
-		case 32768:
-			FloorPickerLogic::SelectFloor(
-				Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 1));
-			return false;
-		case 16:
-		case 32:
-		case 16384:
 		{
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-			const GameValue BattleScene = Runtime.New(Kind::BattleScene);
-			BattleSceneLogic::BeginStageBattle(
-				Runtime, BattleScene, 14, Runtime.Field(Self, FieldId::FloorPickerSelectedFloor));
-			SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, BattleScene);
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
-			return false;
+			const int ButtonCode = int(ButtonMask);
+
+			if (ButtonCode == 1 || ButtonCode == 2048)
+			{
+				FloorPickerLogic::SelectFloor(
+					Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 10));
+				return false;
+			}
+			else if (ButtonCode == 2 || ButtonCode == 131072)
+			{
+				FloorPickerLogic::SelectFloor(
+					Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 10));
+				return false;
+			}
+			else if (ButtonCode == 4 || ButtonCode == 8192)
+			{
+				FloorPickerLogic::SelectFloor(
+					Runtime, Self, IntMath::Subtract(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 1));
+				return false;
+			}
+			else if (ButtonCode == 8 || ButtonCode == 32768)
+			{
+				FloorPickerLogic::SelectFloor(
+					Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::FloorPickerSelectedFloor), 1));
+				return false;
+			}
+			else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+			{
+				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+				const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+				const GameValue BattleScene = Runtime.New(Kind::BattleScene);
+				BattleSceneLogic::BeginStageBattle(
+					Runtime, BattleScene, 14, Runtime.Field(Self, FieldId::FloorPickerSelectedFloor));
+				SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, BattleScene);
+				Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+				return false;
+			}
+			else if (ButtonCode == 64)
+			{
+				Behavior::PanelStartClosing(Runtime, Self);
+				return false;
+			}
+			else
+			{
+				return false;
+			}
 		}
-		case 64:
-			Behavior::PanelStartClosing(Runtime, Self);
-			return false;
 		default:
+		{
 			return false;
 		}
-	}
-	default:
-		return false;
 	}
 }
 
@@ -252,38 +259,40 @@ void FloorPickerLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	switch (int(PanelLogic::Phase(Runtime, Self)))
 	{
-	case 0:
-	{
-		if (Behavior::WidgetScreenX(Runtime, Self) < 0)
+		case 0:
+		{
+			if (Behavior::WidgetScreenX(Runtime, Self) < 0)
+			{
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX =
+					IntMath::Add(ScreenX, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
+				WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
+				return;
+			}
+
+			PanelLogic::Activate(Runtime, Self, 1);
+			return;
+		}
+		case 2:
 		{
 			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX =
-				IntMath::Add(ScreenX, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
-			WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
+
+			if (ScreenX < WidgetLogic::Width(Runtime, Self))
+			{
+				const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX =
+					IntMath::Add(WidgetScreenX2, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
+				WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
+				return;
+			}
+
+			WidgetLogic::SetVisible(Runtime, Self, 0);
 			return;
 		}
-
-		PanelLogic::Activate(Runtime, Self, 1);
-		return;
-	}
-	case 2:
-	{
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-
-		if (ScreenX < WidgetLogic::Width(Runtime, Self))
+		default:
 		{
-			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX =
-				IntMath::Add(WidgetScreenX2, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
-			WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
 			return;
 		}
-
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -552,38 +561,40 @@ void StagePreviewLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	switch (int(PanelLogic::Phase(Runtime, Self)))
 	{
-	case 0:
-	{
-		if (Behavior::WidgetScreenX(Runtime, Self) < 0)
+		case 0:
+		{
+			if (Behavior::WidgetScreenX(Runtime, Self) < 0)
+			{
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX =
+					IntMath::Add(ScreenX, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
+				WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
+				return;
+			}
+
+			PanelLogic::Activate(Runtime, Self, 1);
+			return;
+		}
+		case 2:
 		{
 			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX =
-				IntMath::Add(ScreenX, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
-			WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
+
+			if (ScreenX < WidgetLogic::Width(Runtime, Self))
+			{
+				const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX =
+					IntMath::Add(WidgetScreenX2, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
+				WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
+				return;
+			}
+
+			WidgetLogic::SetVisible(Runtime, Self, 0);
 			return;
 		}
-
-		PanelLogic::Activate(Runtime, Self, 1);
-		return;
-	}
-	case 2:
-	{
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-
-		if (ScreenX < WidgetLogic::Width(Runtime, Self))
+		default:
 		{
-			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX =
-				IntMath::Add(WidgetScreenX2, IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 2));
-			WidgetLogic::MoveTo(Runtime, Self, AdjustedScreenX, Behavior::WidgetScreenY(Runtime, Self));
 			return;
 		}
-
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -724,43 +735,40 @@ bool StageChoicesLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue E
 	{
 		switch (int(EventType))
 		{
-		case 1:
-		{
-			switch (int(ButtonMask))
+			case 1:
 			{
-			case 16:
-			case 32:
-			case 16384:
-			{
-				const GameValue SelectedIndex = ChoiceListLogic::SelectedIndex(Runtime, Self);
-				const GameValue Progress = SaveGameLogic::ReadProgress(Runtime);
+				const int ButtonCode = int(ButtonMask);
 
-				if (SelectedIndex <= ProgressDataLogic::StageProgress(
-										 Runtime, Progress, Runtime.Field(Self, FieldId::StageChoicesCurrentChoice)))
+				if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
 				{
-					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-					const GameValue BattleScene = Runtime.New(Kind::BattleScene);
-					const GameValue CurrentChoice = Runtime.Field(Self, FieldId::StageChoicesCurrentChoice);
-					BattleSceneLogic::BeginStageBattle(
-						Runtime, BattleScene, CurrentChoice, ChoiceListLogic::SelectedIndex(Runtime, Self));
-					SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, BattleScene);
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+					const GameValue SelectedIndex = ChoiceListLogic::SelectedIndex(Runtime, Self);
+					const GameValue Progress = SaveGameLogic::ReadProgress(Runtime);
+
+					if (SelectedIndex <= ProgressDataLogic::StageProgress(Runtime,
+											 Progress,
+											 Runtime.Field(Self, FieldId::StageChoicesCurrentChoice)))
+					{
+						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+						const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+						const GameValue BattleScene = Runtime.New(Kind::BattleScene);
+						const GameValue CurrentChoice = Runtime.Field(Self, FieldId::StageChoicesCurrentChoice);
+						BattleSceneLogic::BeginStageBattle(
+							Runtime, BattleScene, CurrentChoice, ChoiceListLogic::SelectedIndex(Runtime, Self));
+						SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, BattleScene);
+						Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+					}
+				}
+				else if (ButtonCode == 64)
+				{
+					Behavior::PanelStartClosing(Runtime, Runtime.Field(Self, FieldId::StageChoicesPanel));
 				}
 
 				break;
 			}
-			case 64:
-				Behavior::PanelStartClosing(Runtime, Runtime.Field(Self, FieldId::StageChoicesPanel));
-				break;
 			default:
+			{
 				break;
 			}
-
-			break;
-		}
-		default:
-			break;
 		}
 	}
 
@@ -1091,95 +1099,107 @@ bool WorldMapLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue Event
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		switch (int(ButtonMask))
-		{
-		case 64:
-		{
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue GameMenu = Runtime.New(Kind::GameMenu);
-			GameMenuLogic::BuildGameMenu(Runtime, GameMenu, 1);
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
-			return false;
-		}
-		default:
-			return false;
-		}
-	}
-	case 2:
-	{
-		switch (int(ButtonMask))
-		{
 		case 1:
-		case 2048:
-			WidgetLogic::MoveBy(
-				Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute), 0, AttackRules::WorldMapHandleInputDeltaY);
-			return false;
-		case 2:
-		case 131072:
-			WidgetLogic::MoveBy(Runtime,
-				Runtime.Field(Self, FieldId::WorldMapWorldRoute),
-				0,
-				AttackRules::WorldMapHandleInputDeltaYStep2);
-			return false;
-		case 4:
-		case 8192:
-			WidgetLogic::MoveBy(
-				Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute), AttackRules::WorldMapHandleInputDeltaX, 0);
-			return false;
-		case 8:
-		case 32768:
-			WidgetLogic::MoveBy(Runtime,
-				Runtime.Field(Self, FieldId::WorldMapWorldRoute),
-				AttackRules::WorldMapHandleInputDeltaXStep2,
-				0);
-			return false;
-		case 16:
-		case 32:
-		case 16384:
 		{
-			if (WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)) < 0)
+			switch (int(ButtonMask))
 			{
-				return false;
-			}
-
-			if (WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)) == 0)
-			{
-				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-				const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-				const GameValue TownScene = Runtime.New(Kind::TownScene);
-				TownSceneLogic::PrepareTownScene(Runtime, TownScene);
-				SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TownScene);
-				Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
-			}
-			else
-			{
-				if (WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)) == 14)
+				case 64:
 				{
 					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue FloorPicker = Runtime.New(Kind::FloorPicker);
-					FloorPickerLogic::BuildFloorPicker(Runtime, FloorPicker);
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, FloorPicker);
+					const GameValue GameMenu = Runtime.New(Kind::GameMenu);
+					GameMenuLogic::BuildGameMenu(Runtime, GameMenu, 1);
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
+					return false;
+				}
+				default:
+				{
+					return false;
+				}
+			}
+		}
+		case 2:
+		{
+			const int ButtonCode = int(ButtonMask);
+
+			if (ButtonCode == 1 || ButtonCode == 2048)
+			{
+				WidgetLogic::MoveBy(Runtime,
+					Runtime.Field(Self, FieldId::WorldMapWorldRoute),
+					0,
+					AttackRules::WorldMapHandleInputDeltaY);
+				return false;
+			}
+			else if (ButtonCode == 2 || ButtonCode == 131072)
+			{
+				WidgetLogic::MoveBy(Runtime,
+					Runtime.Field(Self, FieldId::WorldMapWorldRoute),
+					0,
+					AttackRules::WorldMapHandleInputDeltaYStep2);
+				return false;
+			}
+			else if (ButtonCode == 4 || ButtonCode == 8192)
+			{
+				WidgetLogic::MoveBy(Runtime,
+					Runtime.Field(Self, FieldId::WorldMapWorldRoute),
+					AttackRules::WorldMapHandleInputDeltaX,
+					0);
+				return false;
+			}
+			else if (ButtonCode == 8 || ButtonCode == 32768)
+			{
+				WidgetLogic::MoveBy(Runtime,
+					Runtime.Field(Self, FieldId::WorldMapWorldRoute),
+					AttackRules::WorldMapHandleInputDeltaXStep2,
+					0);
+				return false;
+			}
+			else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+			{
+				if (WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)) < 0)
+				{
 					return false;
 				}
 
-				const GameValue WidgetParentScene3 = Behavior::WidgetParentScene(Runtime, Self);
-				const GameValue StagePreview = Runtime.New(Kind::StagePreview);
-				StagePreviewLogic::BuildStagePreview(Runtime,
-					StagePreview,
-					WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)));
-				Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene3, StagePreview);
-			}
+				if (WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)) == 0)
+				{
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+					const GameValue TownScene = Runtime.New(Kind::TownScene);
+					TownSceneLogic::PrepareTownScene(Runtime, TownScene);
+					SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TownScene);
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+				}
+				else
+				{
+					if (WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)) ==
+						14)
+					{
+						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+						const GameValue FloorPicker = Runtime.New(Kind::FloorPicker);
+						FloorPickerLogic::BuildFloorPicker(Runtime, FloorPicker);
+						Behavior::WidgetGroupAddChild(Runtime, ParentScene, FloorPicker);
+						return false;
+					}
 
-			return false;
+					const GameValue WidgetParentScene3 = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue StagePreview = Runtime.New(Kind::StagePreview);
+					StagePreviewLogic::BuildStagePreview(Runtime,
+						StagePreview,
+						WorldRouteLogic::GetSelectedStage(Runtime, Runtime.Field(Self, FieldId::WorldMapWorldRoute)));
+					Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene3, StagePreview);
+				}
+
+				return false;
+			}
+			else
+			{
+				return false;
+			}
 		}
 		default:
+		{
 			return false;
 		}
-	}
-	default:
-		return false;
 	}
 }
 

@@ -2,58 +2,6 @@
 #include "Engine.h"
 #include "Symbols.h"
 
-void Engine::AdvanceHeroAnimation(GameValue Actor)
-{
-	const GameValue Action = Field(Actor, FieldId::AnimatedSpriteAction);
-	const bool Combo = Action >= 5 && Action <= 7 && Is(Actor, Kind::RageHero);
-	int Steps = 1;
-
-	if (Action == 1)
-	{
-		const int Bonus = int(Behavior::HeroActorHorizontalBonus(*this, Actor));
-		const int Base = Rendering::WalkingReferenceSpeed + Bonus;
-		const int Speed = int(BattleSpriteLogic::GetMoveSpeed(*this, Actor)) + Bonus;
-		MovementRemainder += Speed * (100 + Assistance.MovementBonus);
-		Steps = MovementRemainder / (100 * Base);
-		MovementRemainder %= 100 * Base;
-	}
-	else if (Action == 2 || Combo)
-	{
-		AttackRemainder += Assistance.AttackBonus;
-		Steps += AttackRemainder / 100;
-		AttackRemainder %= 100;
-	}
-	else if ((Is(Actor, Kind::RageHero) && Action >= 8 && Action <= 15) ||
-		(Is(Actor, Kind::EnergyHero) && Action >= 5 && Action <= 6) ||
-		(Is(Actor, Kind::ManaHero) && Action >= 5 && Action <= 11))
-	{
-		CastRemainder += Assistance.CastBonus;
-		Steps += CastRemainder / 100;
-		CastRemainder %= 100;
-	}
-
-	for (int Index = 0; Index < Steps; ++Index)
-	{
-		const bool Last = Steps > 1 && AnimatedSpriteLogic::IsLastFrame(*this, Actor) != 0;
-		AnimatedSpriteLogic::Tick(*this, Actor);
-		// Preserve the input window for chained strikes and dispatch each frame callback exactly once.
-		if (Index + 1 < Steps &&
-			(Field(Actor, FieldId::AnimatedSpriteAction) != Action ||
-				(!Last && Combo && Action != 7 && AnimatedSpriteLogic::IsLastFrame(*this, Actor))))
-		{
-			break;
-		}
-	}
-}
-
-GameValue Engine::MoveDistance(GameValue Distance, bool Horizontal)
-{
-	int& Fraction = Horizontal ? HorizontalRemainder : VerticalRemainder;
-	const GameValue Extra = Distance * Assistance.MovementBonus + Fraction;
-	Fraction = int(Extra % 100);
-	return Distance + Extra / 100;
-}
-
 static void ReadCatalog(Engine& GameSession, TrainerPage& Page)
 {
 	const GameValue Definitions = GameSession.Static(Kind::GameData, Shared::GameDataEquipmentDefinitions);
@@ -381,80 +329,96 @@ static Wide ApplyEdit(
 {
 	GameValue& Points = Session.Field(Hero, FieldId::HeroStatsSkillPoints);
 	const GameValue Level = Session.Field(Hero, FieldId::HeroStatsLevel);
+
 	switch (Command.Action)
 	{
-	case TrainerAction::AbilityPoints:
-	{
-		GameValue& Remaining = Session.Field(Hero, FieldId::HeroStatsAttributePoints);
-
-		if (!Command.Amount || Remaining + Command.Amount < 0 ||
-			Remaining + Command.Amount >
-				INT16_MAX - Gameplay::AttributePointsPerLevel * (CombatRules::HeroLevelCap - Level))
+		case TrainerAction::AbilityPoints:
 		{
-			return GameText::ApplyEditLine1;
-		}
+			GameValue& Remaining = Session.Field(Hero, FieldId::HeroStatsAttributePoints);
 
-		Remaining += Command.Amount;
-		return GameText::ApplyEditLine2;
-	}
-	case TrainerAction::Points:
-		if (!Command.Amount || Points + Command.Amount < 0 ||
-			Points + Command.Amount > INT16_MAX - Gameplay::SkillPointsPerLevel * (CombatRules::HeroLevelCap - Level))
+			if (!Command.Amount || Remaining + Command.Amount < 0 ||
+				Remaining + Command.Amount >
+					INT16_MAX - Gameplay::AttributePointsPerLevel * (CombatRules::HeroLevelCap - Level))
+			{
+				return GameText::ApplyEditLine1;
+			}
+
+			Remaining += Command.Amount;
+			return GameText::ApplyEditLine2;
+		}
+		case TrainerAction::Points:
 		{
-			return GameText::ApplyEditLine3;
-		}
+			if (!Command.Amount || Points + Command.Amount < 0 ||
+				Points + Command.Amount >
+					INT16_MAX - Gameplay::SkillPointsPerLevel * (CombatRules::HeroLevelCap - Level))
+			{
+				return GameText::ApplyEditLine3;
+			}
 
-		Points += Command.Amount;
-		return GameText::ApplyEditLine4;
-	case TrainerAction::Level:
-		if (Level >= CombatRules::HeroLevelCap || Points >= 32767)
+			Points += Command.Amount;
+			return GameText::ApplyEditLine4;
+		}
+		case TrainerAction::Level:
 		{
-			return GameText::ApplyEditLine5;
-		}
+			if (Level >= CombatRules::HeroLevelCap || Points >= 32767)
+			{
+				return GameText::ApplyEditLine5;
+			}
 
-		if (Actor && Behavior::CombatantHealth(Session, Actor) <= 0)
+			if (Actor && Behavior::CombatantHealth(Session, Actor) <= 0)
+			{
+				return GameText::ApplyEditLine6;
+			}
+
+			Session.Field(Hero, FieldId::HeroStatsExperience) = 0;
+
+			if (Actor)
+			{
+				Behavior::HeroActorAddLevelUpEffect(Session, Actor);
+			}
+			else
+			{
+				HeroStatsLogic::LevelUp(Session, Hero);
+				HeroStatsLogic::Recalculate(Session, Hero);
+			}
+
+			return GameText::ApplyEditLine7;
+		}
+		case TrainerAction::Give:
 		{
-			return GameText::ApplyEditLine6;
+			const int Index = Command.Definition;
+
+			if (Index < 0 || Index >= Page.DefinitionCount || !Page.Definitions[Index].Name[0])
+			{
+				return GameText::ApplyEditLine8;
+			}
+
+			const GameValue Equipment = Session.New(Kind::Equipment);
+			EquipmentLogic::RollEquipmentInstance(Session, Equipment, Index);
+
+			if (!SaveGameLogic::AddToBag(Session, Equipment))
+			{
+				return GameText::ApplyEditLine9;
+			}
+
+			return GameText::ApplyEditLine10 + Wide(Page.Definitions[Index].Name);
 		}
-
-		Session.Field(Hero, FieldId::HeroStatsExperience) = 0;
-
-		if (Actor)
+		case TrainerAction::SetDetails:
 		{
-			Behavior::HeroActorAddLevelUpEffect(Session, Actor);
+			return ChangeAffixes(Session, Page, Command);
 		}
-		else
+		case TrainerAction::SetRoll:
 		{
-			HeroStatsLogic::LevelUp(Session, Hero);
-			HeroStatsLogic::Recalculate(Session, Hero);
+			return ChangeAffixes(Session, Page, Command);
 		}
-
-		return GameText::ApplyEditLine7;
-	case TrainerAction::Give:
-	{
-		const int Index = Command.Definition;
-
-		if (Index < 0 || Index >= Page.DefinitionCount || !Page.Definitions[Index].Name[0])
+		case TrainerAction::Edit:
 		{
-			return GameText::ApplyEditLine8;
+			return ChangeAffixes(Session, Page, Command);
 		}
-
-		const GameValue Equipment = Session.New(Kind::Equipment);
-		EquipmentLogic::RollEquipmentInstance(Session, Equipment, Index);
-
-		if (!SaveGameLogic::AddToBag(Session, Equipment))
+		default:
 		{
-			return GameText::ApplyEditLine9;
+			return GameText::ApplyEditLine11;
 		}
-
-		return GameText::ApplyEditLine10 + Wide(Page.Definitions[Index].Name);
-	}
-	case TrainerAction::SetDetails:
-	case TrainerAction::SetRoll:
-	case TrainerAction::Edit:
-		return ChangeAffixes(Session, Page, Command);
-	default:
-		return GameText::ApplyEditLine11;
 	}
 }
 
@@ -610,4 +574,56 @@ void Engine::ManageHero(TrainerPage& Page, const TrainerCommand& Command)
 	swprintf_s(Page.Hero, GameText::EngineManageHeroLine8, Name, Page.Level, Page.Points, Page.AbilityPoints);
 	wcsncpy_s(Page.Status, Status.c_str(), _TRUNCATE);
 	ReadInventory(*this, Page);
+}
+
+void Engine::AdvanceHeroAnimation(GameValue Actor)
+{
+	const GameValue Action = Field(Actor, FieldId::AnimatedSpriteAction);
+	const bool Combo = Action >= 5 && Action <= 7 && Is(Actor, Kind::RageHero);
+	int Steps = 1;
+
+	if (Action == 1)
+	{
+		const int Bonus = int(Behavior::HeroActorHorizontalBonus(*this, Actor));
+		const int Base = Rendering::WalkingReferenceSpeed + Bonus;
+		const int Speed = int(BattleSpriteLogic::GetMoveSpeed(*this, Actor)) + Bonus;
+		MovementRemainder += Speed * (100 + Assistance.MovementBonus);
+		Steps = MovementRemainder / (100 * Base);
+		MovementRemainder %= 100 * Base;
+	}
+	else if (Action == 2 || Combo)
+	{
+		AttackRemainder += Assistance.AttackBonus;
+		Steps += AttackRemainder / 100;
+		AttackRemainder %= 100;
+	}
+	else if ((Is(Actor, Kind::RageHero) && Action >= 8 && Action <= 15) ||
+		(Is(Actor, Kind::EnergyHero) && Action >= 5 && Action <= 6) ||
+		(Is(Actor, Kind::ManaHero) && Action >= 5 && Action <= 11))
+	{
+		CastRemainder += Assistance.CastBonus;
+		Steps += CastRemainder / 100;
+		CastRemainder %= 100;
+	}
+
+	for (int Index = 0; Index < Steps; ++Index)
+	{
+		const bool Last = Steps > 1 && AnimatedSpriteLogic::IsLastFrame(*this, Actor) != 0;
+		AnimatedSpriteLogic::Tick(*this, Actor);
+		// Preserve the input window for chained strikes and dispatch each frame callback exactly once.
+		if (Index + 1 < Steps &&
+			(Field(Actor, FieldId::AnimatedSpriteAction) != Action ||
+				(!Last && Combo && Action != 7 && AnimatedSpriteLogic::IsLastFrame(*this, Actor))))
+		{
+			break;
+		}
+	}
+}
+
+GameValue Engine::MoveDistance(GameValue Distance, bool Horizontal)
+{
+	int& Fraction = Horizontal ? HorizontalRemainder : VerticalRemainder;
+	const GameValue Extra = Distance * Assistance.MovementBonus + Fraction;
+	Fraction = int(Extra % 100);
+	return Distance + Extra / 100;
 }

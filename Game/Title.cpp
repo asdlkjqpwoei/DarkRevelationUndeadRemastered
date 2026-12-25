@@ -8,46 +8,52 @@ void PanelPainterLogic::Advance(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::PanelPainterFrameIndex)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::PanelPainterLastFrame) < 16)
+		case 0:
 		{
-			Runtime.Field(Self, FieldId::PanelPainterLastFrame) =
-				IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterLastFrame), 2);
+			if (Runtime.Field(Self, FieldId::PanelPainterLastFrame) < 16)
+			{
+				Runtime.Field(Self, FieldId::PanelPainterLastFrame) =
+					IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterLastFrame), 2);
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::PanelPainterFrameIndex) = 1;
 			return;
 		}
-
-		Runtime.Field(Self, FieldId::PanelPainterFrameIndex) = 1;
-		return;
-	case 1:
-	{
-		const GameValue AnimationStep = Runtime.Field(Self, FieldId::PanelPainterAnimationStep);
-
-		if (AnimationStep < Runtime.Field(Self, FieldId::PanelPainterFirstFrame))
+		case 1:
 		{
-			Runtime.Field(Self, FieldId::PanelPainterAnimationStep) =
-				IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterAnimationStep), 1);
-			const GameValue NextFrameTick = IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterFrameTicks), 1);
-			Runtime.Field(Self, FieldId::PanelPainterFrameTicks) =
-				Runtime.Remainder(NextFrameTick, Runtime.Length(Runtime.Field(Self, FieldId::PanelPainterFrames)));
+			const GameValue AnimationStep = Runtime.Field(Self, FieldId::PanelPainterAnimationStep);
+
+			if (AnimationStep < Runtime.Field(Self, FieldId::PanelPainterFirstFrame))
+			{
+				Runtime.Field(Self, FieldId::PanelPainterAnimationStep) =
+					IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterAnimationStep), 1);
+				const GameValue NextFrameTick = IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterFrameTicks), 1);
+				Runtime.Field(Self, FieldId::PanelPainterFrameTicks) =
+					Runtime.Remainder(NextFrameTick, Runtime.Length(Runtime.Field(Self, FieldId::PanelPainterFrames)));
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::PanelPainterFrameIndex) = 2;
+			Runtime.Field(Self, FieldId::PanelPainterLastFrame) = -16;
 			return;
 		}
-
-		Runtime.Field(Self, FieldId::PanelPainterFrameIndex) = 2;
-		Runtime.Field(Self, FieldId::PanelPainterLastFrame) = -16;
-		return;
-	}
-	case 2:
-		if (Runtime.Field(Self, FieldId::PanelPainterLastFrame) < 0)
+		case 2:
 		{
-			Runtime.Field(Self, FieldId::PanelPainterLastFrame) =
-				IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterLastFrame), 2);
+			if (Runtime.Field(Self, FieldId::PanelPainterLastFrame) < 0)
+			{
+				Runtime.Field(Self, FieldId::PanelPainterLastFrame) =
+					IntMath::Add(Runtime.Field(Self, FieldId::PanelPainterLastFrame), 2);
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::PanelPainterFrameIndex) = 3;
 			return;
 		}
-
-		Runtime.Field(Self, FieldId::PanelPainterFrameIndex) = 3;
-		return;
-	default:
-		return;
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -72,32 +78,40 @@ void PanelPainterLogic::DrawContent(Engine& Runtime, GameValue Self, GameValue C
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::PanelPainterFrameIndex)))
-	{
-	case 0:
-	{
-		const GameValue Background = Runtime.Field(Self, FieldId::PanelPainterBackground);
-		DrawingContextLogic::DrawImage(
-			Runtime, Context, Background, X, IntMath::Add(Y, Runtime.Field(Self, FieldId::PanelPainterLastFrame)), 3);
-		return;
-	}
-	case 1:
-	{
-		const GameValue Frames = Runtime.Field(Self, FieldId::PanelPainterFrames);
-		DrawingContextLogic::DrawImage(
-			Runtime, Context, Runtime.At(Frames, Runtime.Field(Self, FieldId::PanelPainterFrameTicks)), X, Y, 3);
-		return;
-	}
-	case 2:
-	case 3:
+	const int FrameIndex = int(Runtime.Field(Self, FieldId::PanelPainterFrameIndex));
+
+	if (FrameIndex == 2 || FrameIndex == 3)
 	{
 		const GameValue Overlay = Runtime.Field(Self, FieldId::PanelPainterOverlay);
 		DrawingContextLogic::DrawImage(
 			Runtime, Context, Overlay, X, IntMath::Add(Y, Runtime.Field(Self, FieldId::PanelPainterLastFrame)), 3);
 		return;
 	}
-	default:
-		return;
+
+	switch (FrameIndex)
+	{
+		case 0:
+		{
+			const GameValue Background = Runtime.Field(Self, FieldId::PanelPainterBackground);
+			DrawingContextLogic::DrawImage(Runtime,
+				Context,
+				Background,
+				X,
+				IntMath::Add(Y, Runtime.Field(Self, FieldId::PanelPainterLastFrame)),
+				3);
+			return;
+		}
+		case 1:
+		{
+			const GameValue Frames = Runtime.Field(Self, FieldId::PanelPainterFrames);
+			DrawingContextLogic::DrawImage(
+				Runtime, Context, Runtime.At(Frames, Runtime.Field(Self, FieldId::PanelPainterFrameTicks)), X, Y, 3);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 

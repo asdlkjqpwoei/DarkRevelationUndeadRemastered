@@ -64,19 +64,6 @@ GameValue Engine::EquipmentRollOrigin(GameValue Definition)
 		FieldId::EquipmentDefinitionBaseMagnitude);
 }
 
-GameValue Engine::RecoveryOverride(int Profession) const
-{
-	const int Amount = TablesLoaded ? Adjusted.Heroes.at(Profession).Recovery : -1;
-
-	if (Amount < 0)
-	{
-		return -1;
-	}
-
-	const GameValue Units = GameValue(Amount) * CombatUnits::BasisPoints;
-	return Profession == 0 ? Units : Units * Timing::WorldStepMs / 1000;
-}
-
 static bool ValidHero(const HeroRule& Rule)
 {
 	for (int Attribute : Rule.Attributes)
@@ -279,6 +266,7 @@ static bool ParseTables(Engine& Session, std::istream& Input, BalanceTables& Tab
 	}
 
 	std::set<std::string> Seen;
+
 	while (std::getline(Input, Line))
 	{
 		if (Line.empty() || Line.front() == '#')
@@ -498,6 +486,19 @@ void Engine::LoadTables()
 		? !ParseTables(*this, Input, Candidate)
 		: GetFileAttributesW(File.c_str()) != INVALID_FILE_ATTRIBUTES || GetLastError() != ERROR_FILE_NOT_FOUND;
 	ApplyTables(TableError ? Standard : Candidate);
+}
+
+GameValue Engine::RecoveryOverride(int Profession) const
+{
+	const int Amount = TablesLoaded ? Adjusted.Heroes.at(Profession).Recovery : -1;
+
+	if (Amount < 0)
+	{
+		return -1;
+	}
+
+	const GameValue Units = GameValue(Amount) * CombatUnits::BasisPoints;
+	return Profession == 0 ? Units : Units * Timing::WorldStepMs / 1000;
 }
 
 void Engine::ApplyTables(const BalanceTables& Tables)

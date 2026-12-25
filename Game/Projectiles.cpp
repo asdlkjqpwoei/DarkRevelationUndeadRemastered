@@ -658,15 +658,21 @@ void BossStrikeLogic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 0:
-		BossStrikeLogic::StartAction(Runtime, Self, 1);
-		return;
-	case 1:
-		BossStrikeLogic::StartAction(Runtime, Self, 2);
-		return;
-	default:
-		ActorEffectLogic::OnActionFinished(Runtime, Self);
-		return;
+		case 0:
+		{
+			BossStrikeLogic::StartAction(Runtime, Self, 1);
+			return;
+		}
+		case 1:
+		{
+			BossStrikeLogic::StartAction(Runtime, Self, 2);
+			return;
+		}
+		default:
+		{
+			ActorEffectLogic::OnActionFinished(Runtime, Self);
+			return;
+		}
 	}
 }
 
@@ -1066,17 +1072,25 @@ void IceProjectileLogic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 0:
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 1);
-		return;
-	case 1:
-		AnimatedSpriteLogic::SeekFrame(Runtime, Self, 0);
-		return;
-	case 2:
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		return;
-	default:
-		return;
+		case 0:
+		{
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 1);
+			return;
+		}
+		case 1:
+		{
+			AnimatedSpriteLogic::SeekFrame(Runtime, Self, 0);
+			return;
+		}
+		case 2:
+		{
+			WidgetLogic::SetVisible(Runtime, Self, 0);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1086,38 +1100,40 @@ void IceProjectileLogic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVal
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 1:
-	{
-		const GameValue ValueAtLevel =
-			HeroSkillLogic::ValueAtLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 6), 1);
-		const GameValue Source = ActorEffectLogic::GetSource(Runtime, Self);
-		Runtime.Check(Source, Kind::HeroActor);
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue SpriteElevation = BattleSpriteLogic::GetElevation(Runtime, Self);
-		const GameValue Source2 = ActorEffectLogic::GetSource(Runtime, Self);
-		Runtime.Check(Source2, Kind::HeroActor);
-		AreaAttackLogic::ResolveHits(Runtime,
-			Self,
-			HeroActorLogic::BuildElementalHit(Runtime,
-				Source,
-				ScreenX,
-				ScreenY,
-				SpriteElevation,
-				AttackRules::IceProjectileAction1HalfWidth,
-				AttackRules::IceProjectileAction1LaneRadius,
-				AttackRules::IceProjectileAction1VerticalRadius,
-				0,
-				0,
-				CombatantLogic::ScaleByPercent(Runtime, Source2, ValueAtLevel),
-				AttackRules::IceProjectileAction1Knockback,
-				0,
-				AttackRules::IceProjectileAction1ReactionTicks,
-				0));
-		return;
-	}
-	default:
-		return;
+		case 1:
+		{
+			const GameValue ValueAtLevel =
+				HeroSkillLogic::ValueAtLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 6), 1);
+			const GameValue Source = ActorEffectLogic::GetSource(Runtime, Self);
+			Runtime.Check(Source, Kind::HeroActor);
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue SpriteElevation = BattleSpriteLogic::GetElevation(Runtime, Self);
+			const GameValue Source2 = ActorEffectLogic::GetSource(Runtime, Self);
+			Runtime.Check(Source2, Kind::HeroActor);
+			AreaAttackLogic::ResolveHits(Runtime,
+				Self,
+				HeroActorLogic::BuildElementalHit(Runtime,
+					Source,
+					ScreenX,
+					ScreenY,
+					SpriteElevation,
+					AttackRules::IceProjectileAction1HalfWidth,
+					AttackRules::IceProjectileAction1LaneRadius,
+					AttackRules::IceProjectileAction1VerticalRadius,
+					0,
+					0,
+					CombatantLogic::ScaleByPercent(Runtime, Source2, ValueAtLevel),
+					AttackRules::IceProjectileAction1Knockback,
+					0,
+					AttackRules::IceProjectileAction1ReactionTicks,
+					0));
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 

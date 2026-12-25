@@ -16,83 +16,86 @@ void EnemyPattern0Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVal
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 2)
+		case 2:
 		{
+			if (FrameIndex == 2)
+			{
+				if ((EnemyActorLogic::IsBossRank(Runtime, Self) == 0) &&
+					(EnemyActorLogic::IsEliteRank(Runtime, Self) == 0))
+				{
+					return;
+				}
+
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern0Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex != 3)
+			{
+				return;
+			}
+
+			const GameValue ReachByVariant = Runtime.Static(Kind::EnemyPattern0, Shared::EnemyPattern0MeleeReach);
+			const GameValue Reach = Runtime.At(ReachByVariant, EnemyActorLogic::GetAnimationVariant(Runtime, Self));
+			const bool FacingLeft = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2;
+			const GameValue AttackOffsetX = FacingLeft ? IntMath::Subtract(0, Reach) : Reach;
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), AttackOffsetX);
+			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern0Action2ElevationOffset);
+			const GameValue LaneRadius = EnemyActorLogic::HitOffsetY(Runtime, Self);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
+				Self,
+				HitX,
+				HitY,
+				HitElevation,
+				Reach,
+				LaneRadius,
+				AttackRules::EnemyPattern0Action2VerticalRadius,
+				EnemyActorLogic::AttackPower(Runtime, Self),
+				0,
+				0,
+				0,
+				0,
+				0,
+				AttackRules::EnemyPattern0Action2Knockback,
+				0,
+				AttackRules::EnemyPattern0Action2ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+
 			if ((EnemyActorLogic::IsBossRank(Runtime, Self) == 0) && (EnemyActorLogic::IsEliteRank(Runtime, Self) == 0))
 			{
 				return;
 			}
 
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern0Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
-				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+			const GameValue BossOrb = Runtime.New(Kind::BossOrb);
+			const GameValue OrbX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), AttackOffsetX);
+			const GameValue OrbY = Behavior::WidgetScreenY(Runtime, Self);
+			BossOrbLogic::SpawnBossOrb(
+				Runtime, BossOrb, Self, OrbX, OrbY, AnimatedSpriteLogic::GetTransform(Runtime, Self));
+			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossOrb);
 			return;
 		}
-
-		if (FrameIndex != 3)
+		default:
 		{
 			return;
 		}
-
-		const GameValue ReachByVariant = Runtime.Static(Kind::EnemyPattern0, Shared::EnemyPattern0MeleeReach);
-		const GameValue Reach = Runtime.At(ReachByVariant, EnemyActorLogic::GetAnimationVariant(Runtime, Self));
-		const bool FacingLeft = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2;
-		const GameValue AttackOffsetX = FacingLeft ? IntMath::Subtract(0, Reach) : Reach;
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), AttackOffsetX);
-		const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern0Action2ElevationOffset);
-		const GameValue LaneRadius = EnemyActorLogic::HitOffsetY(Runtime, Self);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			HitX,
-			HitY,
-			HitElevation,
-			Reach,
-			LaneRadius,
-			AttackRules::EnemyPattern0Action2VerticalRadius,
-			EnemyActorLogic::AttackPower(Runtime, Self),
-			0,
-			0,
-			0,
-			0,
-			0,
-			AttackRules::EnemyPattern0Action2Knockback,
-			0,
-			AttackRules::EnemyPattern0Action2ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-
-		if ((EnemyActorLogic::IsBossRank(Runtime, Self) == 0) && (EnemyActorLogic::IsEliteRank(Runtime, Self) == 0))
-		{
-			return;
-		}
-
-		const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-		const GameValue BossOrb = Runtime.New(Kind::BossOrb);
-		const GameValue OrbX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), AttackOffsetX);
-		const GameValue OrbY = Behavior::WidgetScreenY(Runtime, Self);
-		BossOrbLogic::SpawnBossOrb(
-			Runtime, BossOrb, Self, OrbX, OrbY, AnimatedSpriteLogic::GetTransform(Runtime, Self));
-		Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossOrb);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -123,99 +126,102 @@ void EnemyPattern12Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 1)
+		case 2:
 		{
-			if (EnemyActorLogic::IsBossRank(Runtime, Self) != 0 || EnemyActorLogic::IsEliteRank(Runtime, Self) != 0)
+			if (FrameIndex == 1)
 			{
-				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern12Action2HitFlashTicks);
-				const GameValue EffectLayer =
-					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-					EnemySpawn,
-					Self,
-					AdjustedScreenX,
-					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
-				Runtime.Field(Self, FieldId::EnemyPattern12AttackStep) = 1;
+				if (EnemyActorLogic::IsBossRank(Runtime, Self) != 0 || EnemyActorLogic::IsEliteRank(Runtime, Self) != 0)
+				{
+					BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern12Action2HitFlashTicks);
+					const GameValue EffectLayer =
+						CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+					const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+					const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+					const GameValue AdjustedScreenX =
+						IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+					const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+					EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+						EnemySpawn,
+						Self,
+						AdjustedScreenX,
+						IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+					Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+					Runtime.Field(Self, FieldId::EnemyPattern12AttackStep) = 1;
+				}
+
+				Runtime.Field(Self, FieldId::EnemyPattern12DamageReceived) = 0;
+				return;
 			}
 
-			Runtime.Field(Self, FieldId::EnemyPattern12DamageReceived) = 0;
-			return;
-		}
+			if (FrameIndex < 3 || FrameIndex > 6)
+			{
+				if (FrameIndex != 7)
+				{
+					return;
+				}
 
-		if (FrameIndex < 3 || FrameIndex > 6)
-		{
-			if (FrameIndex != 7)
+				if (Runtime.Field(Self, FieldId::EnemyPattern12AttackStep) > 0)
+				{
+					Runtime.Field(Self, FieldId::EnemyPattern12AttackStep) =
+						IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern12AttackStep), 1);
+					const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2 ? 0 : 2;
+					BattleSpriteLogic::ChangeTransform(Runtime, Self, Transform, 0);
+					AnimatedSpriteLogic::SeekFrame(Runtime, Self, 2);
+				}
+
+				Runtime.Field(Self, FieldId::EnemyPattern12DamageReceived) = 0;
+				return;
+			}
+
+			if (FrameIndex == 3 &&
+				(EnemyActorLogic::IsBossRank(Runtime, Self) != 0 || EnemyActorLogic::IsEliteRank(Runtime, Self) != 0))
+			{
+				CombatantLogic::ApplyKnockback(Runtime,
+					Self,
+					AttackRules::EnemyPattern12PushSpeed,
+					BattleSpriteLogic::FacingAngle(Runtime, Self),
+					AttackRules::EnemyPattern12PushDeceleration);
+			}
+
+			if (Runtime.Field(Self, FieldId::EnemyPattern12DamageReceived) != 0)
 			{
 				return;
 			}
 
-			if (Runtime.Field(Self, FieldId::EnemyPattern12AttackStep) > 0)
-			{
-				Runtime.Field(Self, FieldId::EnemyPattern12AttackStep) =
-					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern12AttackStep), 1);
-				const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2 ? 0 : 2;
-				BattleSpriteLogic::ChangeTransform(Runtime, Self, Transform, 0);
-				AnimatedSpriteLogic::SeekFrame(Runtime, Self, 2);
-			}
-
-			Runtime.Field(Self, FieldId::EnemyPattern12DamageReceived) = 0;
-			return;
-		}
-
-		if (FrameIndex == 3 &&
-			(EnemyActorLogic::IsBossRank(Runtime, Self) != 0 || EnemyActorLogic::IsEliteRank(Runtime, Self) != 0))
-		{
-			CombatantLogic::ApplyKnockback(Runtime,
+			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+				? -AttackRules::EnemyPattern12Action2FacingOffset
+				: AttackRules::EnemyPattern12Action2FacingOffset;
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern12Action2ElevationOffset);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
 				Self,
-				AttackRules::EnemyPattern12PushSpeed,
-				BattleSpriteLogic::FacingAngle(Runtime, Self),
-				AttackRules::EnemyPattern12PushDeceleration);
+				HitX,
+				HitY,
+				HitElevation,
+				AttackRules::EnemyPattern12Action2HalfWidth,
+				AttackRules::EnemyPattern12Action2LaneRadius,
+				AttackRules::EnemyPattern12Action2VerticalRadius,
+				EnemyActorLogic::AttackPower(Runtime, Self),
+				0,
+				0,
+				0,
+				0,
+				0,
+				AttackRules::EnemyPattern12Action2Knockback,
+				AttackRules::EnemyPattern12Action2LaunchSpeed,
+				AttackRules::EnemyPattern12Action2ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+			return;
 		}
-
-		if (Runtime.Field(Self, FieldId::EnemyPattern12DamageReceived) != 0)
+		default:
 		{
 			return;
 		}
-
-		const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-			? -AttackRules::EnemyPattern12Action2FacingOffset
-			: AttackRules::EnemyPattern12Action2FacingOffset;
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-		const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern12Action2ElevationOffset);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			HitX,
-			HitY,
-			HitElevation,
-			AttackRules::EnemyPattern12Action2HalfWidth,
-			AttackRules::EnemyPattern12Action2LaneRadius,
-			AttackRules::EnemyPattern12Action2VerticalRadius,
-			EnemyActorLogic::AttackPower(Runtime, Self),
-			0,
-			0,
-			0,
-			0,
-			0,
-			AttackRules::EnemyPattern12Action2Knockback,
-			AttackRules::EnemyPattern12Action2LaunchSpeed,
-			AttackRules::EnemyPattern12Action2ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -237,141 +243,148 @@ void EnemyPattern15Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
 	GameValue TeleportX = 0;
+
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 0)
+		case 2:
 		{
+			if (FrameIndex == 0)
+			{
+				if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+				{
+					return;
+				}
+
+				const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+				const GameValue BossDeath = Runtime.New(Kind::BossDeath);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				BossDeathLogic::SpawnBossRemains(
+					Runtime, BossDeath, Self, ScreenX, Behavior::WidgetScreenY(Runtime, Self));
+				Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossDeath);
+				WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern15Action2HitFlashTicks);
+				BattleSpriteLogic::SetRemainingTicks(
+					Runtime, Self, AttackRules::EnemyPattern15Action2NewRemainingTicks);
+				return;
+			}
+
+			if (FrameIndex == 1)
+			{
+				if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+				{
+					return;
+				}
+
+				const GameValue ScreenX = Behavior::WidgetScreenX(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+				const GameValue ScreenY = Behavior::WidgetScreenY(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+
+				if (GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern15Action2ExclusiveMax) == 0)
+				{
+					TeleportX = IntMath::Add(ScreenX,
+						IntMath::Add(AttackRules::EnemyPattern15TeleportDistance,
+							GameRandomLogic::NextInRange(Runtime,
+								RandomRanges::EnemyPattern15Action2TotalMinimum,
+								RandomRanges::EnemyPattern15Action2TotalMaximum)));
+				}
+				else
+				{
+					TeleportX = IntMath::Subtract(ScreenX,
+						IntMath::Add(AttackRules::EnemyPattern15TeleportDistance,
+							GameRandomLogic::NextInRange(Runtime,
+								RandomRanges::EnemyPattern15Action2TotalMinimum,
+								RandomRanges::EnemyPattern15Action2TotalMaximum)));
+				}
+
+				WidgetLogic::MoveTo(Runtime, Self, TeleportX, ScreenY);
+				const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+				const GameValue BossDeath = Runtime.New(Kind::BossDeath);
+				const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
+				BossDeathLogic::SpawnBossRemains(
+					Runtime, BossDeath, Self, WidgetScreenX2, Behavior::WidgetScreenY(Runtime, Self));
+				Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossDeath);
+				WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
+
+				if (Behavior::WidgetScreenX(Runtime, Self) == ScreenX)
+				{
+					return;
+				}
+
+				if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX)
+				{
+					BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
+					return;
+				}
+
+				BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
+				return;
+			}
+
+			if (FrameIndex != 2)
+			{
+				if (FrameIndex != 3)
+				{
+					return;
+				}
+
+				const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+					? -AttackRules::EnemyPattern15Action2FacingOffset
+					: AttackRules::EnemyPattern15Action2FacingOffset;
+				const GameValue HitTest = Runtime.New(Kind::HitTest);
+				const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+				const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue HitElevation = IntMath::Add(
+					BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern15Action2ElevationOffset);
+				const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
+				HitTestLogic::DefineHitVolume(Runtime,
+					HitTest,
+					Self,
+					HitX,
+					HitY,
+					HitElevation,
+					AttackRules::EnemyPattern15Action2HalfWidth,
+					HitOffsetY,
+					AttackRules::EnemyPattern15Action2VerticalRadius,
+					EnemyActorLogic::AttackPower(Runtime, Self),
+					0,
+					0,
+					0,
+					0,
+					0,
+					AttackRules::EnemyPattern15Action2Knockback,
+					0,
+					AttackRules::EnemyPattern15Action2ReactionTicks,
+					0);
+				EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+				return;
+			}
+
 			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
 			{
 				return;
 			}
 
-			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-			const GameValue BossDeath = Runtime.New(Kind::BossDeath);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			BossDeathLogic::SpawnBossRemains(Runtime, BossDeath, Self, ScreenX, Behavior::WidgetScreenY(Runtime, Self));
-			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossDeath);
-			WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern15Action2HitFlashTicks);
-			BattleSpriteLogic::SetRemainingTicks(Runtime, Self, AttackRules::EnemyPattern15Action2NewRemainingTicks);
-			return;
-		}
-
-		if (FrameIndex == 1)
-		{
-			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
-			{
-				return;
-			}
-
-			const GameValue ScreenX = Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-			const GameValue ScreenY = Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-
-			if (GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern15Action2ExclusiveMax) == 0)
-			{
-				TeleportX = IntMath::Add(ScreenX,
-					IntMath::Add(AttackRules::EnemyPattern15TeleportDistance,
-						GameRandomLogic::NextInRange(Runtime,
-							RandomRanges::EnemyPattern15Action2TotalMinimum,
-							RandomRanges::EnemyPattern15Action2TotalMaximum)));
-			}
-			else
-			{
-				TeleportX = IntMath::Subtract(ScreenX,
-					IntMath::Add(AttackRules::EnemyPattern15TeleportDistance,
-						GameRandomLogic::NextInRange(Runtime,
-							RandomRanges::EnemyPattern15Action2TotalMinimum,
-							RandomRanges::EnemyPattern15Action2TotalMaximum)));
-			}
-
-			WidgetLogic::MoveTo(Runtime, Self, TeleportX, ScreenY);
-			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-			const GameValue BossDeath = Runtime.New(Kind::BossDeath);
-			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
-			BossDeathLogic::SpawnBossRemains(
-				Runtime, BossDeath, Self, WidgetScreenX2, Behavior::WidgetScreenY(Runtime, Self));
-			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossDeath);
-			WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
-
-			if (Behavior::WidgetScreenX(Runtime, Self) == ScreenX)
-			{
-				return;
-			}
-
-			if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX)
-			{
-				BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
-				return;
-			}
-
-			BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
-			return;
-		}
-
-		if (FrameIndex != 2)
-		{
-			if (FrameIndex != 3)
-			{
-				return;
-			}
-
-			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-				? -AttackRules::EnemyPattern15Action2FacingOffset
-				: AttackRules::EnemyPattern15Action2FacingOffset;
-			const GameValue HitTest = Runtime.New(Kind::HitTest);
-			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue HitElevation = IntMath::Add(
-				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern15Action2ElevationOffset);
-			const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
-			HitTestLogic::DefineHitVolume(Runtime,
-				HitTest,
+			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern15Action2HitFlashTicksStep2);
+			const GameValue EffectLayer =
+				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+			const GameValue WidgetScreenX3 = Behavior::WidgetScreenX(Runtime, Self);
+			const GameValue AdjustedScreenX =
+				IntMath::Add(WidgetScreenX3, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+			const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
+			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+				EnemySpawn,
 				Self,
-				HitX,
-				HitY,
-				HitElevation,
-				AttackRules::EnemyPattern15Action2HalfWidth,
-				HitOffsetY,
-				AttackRules::EnemyPattern15Action2VerticalRadius,
-				EnemyActorLogic::AttackPower(Runtime, Self),
-				0,
-				0,
-				0,
-				0,
-				0,
-				AttackRules::EnemyPattern15Action2Knockback,
-				0,
-				AttackRules::EnemyPattern15Action2ReactionTicks,
-				0);
-			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+				AdjustedScreenX,
+				IntMath::Add(WidgetScreenY2, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
 			return;
 		}
-
-		if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+		default:
 		{
 			return;
 		}
-
-		BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern15Action2HitFlashTicksStep2);
-		const GameValue EffectLayer = CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-		const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-		const GameValue WidgetScreenX3 = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue AdjustedScreenX = IntMath::Add(WidgetScreenX3, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-		const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
-		EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-			EnemySpawn,
-			Self,
-			AdjustedScreenX,
-			IntMath::Add(WidgetScreenY2, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-		Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -415,13 +428,17 @@ void EnemyPattern18Logic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 6:
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-		EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
-		return;
-	default:
-		EnemyActorLogic::OnActionFinished(Runtime, Self);
-		return;
+		case 6:
+		{
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+			EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
+			return;
+		}
+		default:
+		{
+			EnemyActorLogic::OnActionFinished(Runtime, Self);
+			return;
+		}
 	}
 }
 
@@ -433,14 +450,20 @@ bool EnemyPattern18Logic::OnDamage(Engine& Runtime, GameValue Self, GameValue At
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-		BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18OnDamageHitFlashTicks);
-		break;
-	case 5:
-		BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18OnDamageHitFlashTicks);
-		break;
-	default:
-		break;
+		case 2:
+		{
+			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18OnDamageHitFlashTicks);
+			break;
+		}
+		case 5:
+		{
+			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18OnDamageHitFlashTicks);
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	CombatantLogic::SpawnHitEffect(Runtime, Attacker);
@@ -453,157 +476,160 @@ void EnemyPattern18Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 1)
+		case 2:
 		{
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
-				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
-			return;
-		}
-
-		if (FrameIndex != 3)
-		{
-			return;
-		}
-
-		const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-			? -AttackRules::EnemyPattern18Action2FacingOffset
-			: AttackRules::EnemyPattern18Action2FacingOffset;
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-		const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern18Action2ElevationOffset);
-		const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
-		const GameValue AttackPower = EnemyActorLogic::AttackPower(Runtime, Self);
-		const GameValue FireDamage = Behavior::CombatantFireDamage(Runtime, Self);
-		const GameValue IceDamage = Behavior::CombatantIceDamage(Runtime, Self);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			HitX,
-			HitY,
-			HitElevation,
-			AttackRules::EnemyPattern18Action2HalfWidth,
-			HitOffsetY,
-			AttackRules::EnemyPattern18Action2VerticalRadius,
-			AttackPower,
-			FireDamage,
-			IceDamage,
-			Behavior::CombatantLightningDamage(Runtime, Self),
-			0,
-			0,
-			AttackRules::EnemyPattern18Action2Knockback,
-			0,
-			AttackRules::EnemyPattern18Action2ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-		return;
-	}
-	case 5:
-	{
-		if (FrameIndex == 1)
-		{
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18Action5HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
-				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
-			return;
-		}
-
-		if (FrameIndex != 2)
-		{
-			return;
-		}
-
-		for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
-		{
-			const GameValue ScreenX = Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern18Action5ScreenXMinimum,
-					RandomRanges::EnemyPattern18Action5ScreenXMaximum));
-			const GameValue ScreenY = Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-			const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern18Action5ScreenYMinimum,
-					RandomRanges::EnemyPattern18Action5ScreenYMaximum));
-			const GameValue ShadowProjectile = Runtime.New(Kind::ShadowProjectile);
-			const GameValue Facing =
-				AdjustedScreenX > Behavior::WidgetScreenX(Runtime,
-									  CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)))
-				? 2
-				: 0;
-			ShadowProjectileLogic::SpawnShadowProjectile(
-				Runtime, ShadowProjectile, Self, AdjustedScreenX, AdjustedScreenY, Facing);
-			BattleSpriteLogic::SetHitFlashTicks(Runtime,
-				ShadowProjectile,
-				IntMath::Add(Timing::ShadowProjectileInitialDelayTicks,
-					IntMath::Multiply(Index, Timing::ShadowProjectileSpacingTicks)));
-			BattleSpriteLogic::SetRemainingTicks(Runtime,
-				ShadowProjectile,
-				IntMath::Add(Timing::ShadowProjectileInitialDelayTicks,
-					IntMath::Multiply(Index, Timing::ShadowProjectileSpacingTicks)));
-			Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), ShadowProjectile);
-
-			for (GameValue Index2 = 0; Index2 < 4; Index2 = IntMath::Add(Index2, 1))
+			if (FrameIndex == 1)
 			{
-				const GameValue RockEffect = Runtime.New(Kind::RockEffect);
-				const GameValue AdjustedScreenX2 = IntMath::Add(AdjustedScreenX,
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex != 3)
+			{
+				return;
+			}
+
+			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+				? -AttackRules::EnemyPattern18Action2FacingOffset
+				: AttackRules::EnemyPattern18Action2FacingOffset;
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern18Action2ElevationOffset);
+			const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
+			const GameValue AttackPower = EnemyActorLogic::AttackPower(Runtime, Self);
+			const GameValue FireDamage = Behavior::CombatantFireDamage(Runtime, Self);
+			const GameValue IceDamage = Behavior::CombatantIceDamage(Runtime, Self);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
+				Self,
+				HitX,
+				HitY,
+				HitElevation,
+				AttackRules::EnemyPattern18Action2HalfWidth,
+				HitOffsetY,
+				AttackRules::EnemyPattern18Action2VerticalRadius,
+				AttackPower,
+				FireDamage,
+				IceDamage,
+				Behavior::CombatantLightningDamage(Runtime, Self),
+				0,
+				0,
+				AttackRules::EnemyPattern18Action2Knockback,
+				0,
+				AttackRules::EnemyPattern18Action2ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+			return;
+		}
+		case 5:
+		{
+			if (FrameIndex == 1)
+			{
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern18Action5HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex != 2)
+			{
+				return;
+			}
+
+			for (GameValue Index = 0; Index < 4; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue ScreenX = Behavior::WidgetScreenX(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
 					GameRandomLogic::NextInRange(Runtime,
-						RandomRanges::EnemyPattern18Action5ScreenXMinimumStep2,
-						RandomRanges::EnemyPattern18Action5ScreenXMaximumStep2));
-				const GameValue AdjustedScreenY2 = IntMath::Add(AdjustedScreenY,
+						RandomRanges::EnemyPattern18Action5ScreenXMinimum,
+						RandomRanges::EnemyPattern18Action5ScreenXMaximum));
+				const GameValue ScreenY = Behavior::WidgetScreenY(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+				const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
 					GameRandomLogic::NextInRange(Runtime,
 						RandomRanges::EnemyPattern18Action5ScreenYMinimum,
 						RandomRanges::EnemyPattern18Action5ScreenYMaximum));
-				const GameValue RockOffsetX =
-					GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern18Action5ExclusiveMax);
-				const GameValue RockStartTick = GameRandomLogic::NextInRange(
-					Runtime, RandomRanges::EnemyPattern18Action5Minimum, RandomRanges::EnemyPattern18Action5Maximum);
-				RockEffectLogic::SpawnRockEffect(Runtime,
-					RockEffect,
-					Self,
-					AdjustedScreenX2,
-					AdjustedScreenY2,
-					RockOffsetX,
-					RockStartTick,
-					GameRandomLogic::NextInRange(Runtime,
-						RandomRanges::EnemyPattern18Action5ScreenXMinimumStep3,
-						RandomRanges::EnemyPattern18Action5ScreenXMaximumStep3));
-				BattleSpriteLogic::SetHitFlashTicks(
-					Runtime, RockEffect, IntMath::Multiply(Index, Timing::EnemyPattern18RockEffectSpacingTicks));
-				Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), RockEffect);
-			}
-		}
+				const GameValue ShadowProjectile = Runtime.New(Kind::ShadowProjectile);
+				const GameValue Facing =
+					AdjustedScreenX > Behavior::WidgetScreenX(Runtime,
+										  CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)))
+					? 2
+					: 0;
+				ShadowProjectileLogic::SpawnShadowProjectile(
+					Runtime, ShadowProjectile, Self, AdjustedScreenX, AdjustedScreenY, Facing);
+				BattleSpriteLogic::SetHitFlashTicks(Runtime,
+					ShadowProjectile,
+					IntMath::Add(Timing::ShadowProjectileInitialDelayTicks,
+						IntMath::Multiply(Index, Timing::ShadowProjectileSpacingTicks)));
+				BattleSpriteLogic::SetRemainingTicks(Runtime,
+					ShadowProjectile,
+					IntMath::Add(Timing::ShadowProjectileInitialDelayTicks,
+						IntMath::Multiply(Index, Timing::ShadowProjectileSpacingTicks)));
+				Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), ShadowProjectile);
 
-		return;
-	}
-	default:
-		return;
+				for (GameValue Index2 = 0; Index2 < 4; Index2 = IntMath::Add(Index2, 1))
+				{
+					const GameValue RockEffect = Runtime.New(Kind::RockEffect);
+					const GameValue AdjustedScreenX2 = IntMath::Add(AdjustedScreenX,
+						GameRandomLogic::NextInRange(Runtime,
+							RandomRanges::EnemyPattern18Action5ScreenXMinimumStep2,
+							RandomRanges::EnemyPattern18Action5ScreenXMaximumStep2));
+					const GameValue AdjustedScreenY2 = IntMath::Add(AdjustedScreenY,
+						GameRandomLogic::NextInRange(Runtime,
+							RandomRanges::EnemyPattern18Action5ScreenYMinimum,
+							RandomRanges::EnemyPattern18Action5ScreenYMaximum));
+					const GameValue RockOffsetX =
+						GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern18Action5ExclusiveMax);
+					const GameValue RockStartTick = GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern18Action5Minimum,
+						RandomRanges::EnemyPattern18Action5Maximum);
+					RockEffectLogic::SpawnRockEffect(Runtime,
+						RockEffect,
+						Self,
+						AdjustedScreenX2,
+						AdjustedScreenY2,
+						RockOffsetX,
+						RockStartTick,
+						GameRandomLogic::NextInRange(Runtime,
+							RandomRanges::EnemyPattern18Action5ScreenXMinimumStep3,
+							RandomRanges::EnemyPattern18Action5ScreenXMaximumStep3));
+					BattleSpriteLogic::SetHitFlashTicks(
+						Runtime, RockEffect, IntMath::Multiply(Index, Timing::EnemyPattern18RockEffectSpacingTicks));
+					Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), RockEffect);
+				}
+			}
+
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -660,13 +686,17 @@ void EnemyPattern19Logic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 6:
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-		EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
-		return;
-	default:
-		EnemyActorLogic::OnActionFinished(Runtime, Self);
-		return;
+		case 6:
+		{
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+			EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
+			return;
+		}
+		default:
+		{
+			EnemyActorLogic::OnActionFinished(Runtime, Self);
+			return;
+		}
 	}
 }
 
@@ -676,97 +706,103 @@ void EnemyPattern19Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 1)
+		case 2:
 		{
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern19Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
+			if (FrameIndex == 1)
+			{
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern19Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex != 4)
+			{
+				return;
+			}
+
+			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+				? -AttackRules::EnemyPattern19Action2FacingOffset
+				: AttackRules::EnemyPattern19Action2FacingOffset;
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern19Action2ElevationOffset);
+			const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
 				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				HitX,
+				HitY,
+				HitElevation,
+				AttackRules::EnemyPattern19Action2HalfWidth,
+				HitOffsetY,
+				AttackRules::EnemyPattern19Action2VerticalRadius,
+				EnemyActorLogic::AttackPower(Runtime, Self),
+				0,
+				0,
+				0,
+				0,
+				0,
+				AttackRules::EnemyPattern19Action2Knockback,
+				0,
+				AttackRules::EnemyPattern19Action2ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+
+			for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue BossBolt = Runtime.New(Kind::BossBolt);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern19Action2ScreenYMinimum,
+						RandomRanges::EnemyPattern19Action2ScreenYMaximum));
+				BossBoltLogic::SpawnBossBolt(Runtime,
+					BossBolt,
+					Self,
+					ScreenX,
+					AdjustedScreenY,
+					AnimatedSpriteLogic::GetTransform(Runtime, Self));
+				BattleSpriteLogic::SetHitFlashTicks(
+					Runtime, BossBolt, IntMath::Multiply(Index, Timing::BossBoltSpacingTicks));
+				BattleSpriteLogic::SetRemainingTicks(
+					Runtime, BossBolt, IntMath::Multiply(Index, Timing::BossBoltSpacingTicks));
+				Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossBolt);
+			}
+
 			return;
 		}
+		case 5:
+		{
+			if (FrameIndex != 3)
+			{
+				return;
+			}
 
-		if (FrameIndex != 4)
+			const GameValue Hero = CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+			HeroActorLogic::UpdateAnimation(Runtime,
+				Hero,
+				GameRandomLogic::NextInRange(
+					Runtime, RandomRanges::EnemyPattern19Action5Minimum, RandomRanges::EnemyPattern19Action5Maximum));
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-			? -AttackRules::EnemyPattern19Action2FacingOffset
-			: AttackRules::EnemyPattern19Action2FacingOffset;
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-		const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern19Action2ElevationOffset);
-		const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			HitX,
-			HitY,
-			HitElevation,
-			AttackRules::EnemyPattern19Action2HalfWidth,
-			HitOffsetY,
-			AttackRules::EnemyPattern19Action2VerticalRadius,
-			EnemyActorLogic::AttackPower(Runtime, Self),
-			0,
-			0,
-			0,
-			0,
-			0,
-			AttackRules::EnemyPattern19Action2Knockback,
-			0,
-			AttackRules::EnemyPattern19Action2ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-
-		for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
-		{
-			const GameValue BossBolt = Runtime.New(Kind::BossBolt);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern19Action2ScreenYMinimum,
-					RandomRanges::EnemyPattern19Action2ScreenYMaximum));
-			BossBoltLogic::SpawnBossBolt(
-				Runtime, BossBolt, Self, ScreenX, AdjustedScreenY, AnimatedSpriteLogic::GetTransform(Runtime, Self));
-			BattleSpriteLogic::SetHitFlashTicks(
-				Runtime, BossBolt, IntMath::Multiply(Index, Timing::BossBoltSpacingTicks));
-			BattleSpriteLogic::SetRemainingTicks(
-				Runtime, BossBolt, IntMath::Multiply(Index, Timing::BossBoltSpacingTicks));
-			Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossBolt);
-		}
-
-		return;
-	}
-	case 5:
-	{
-		if (FrameIndex != 3)
-		{
-			return;
-		}
-
-		const GameValue Hero = CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-		HeroActorLogic::UpdateAnimation(Runtime,
-			Hero,
-			GameRandomLogic::NextInRange(
-				Runtime, RandomRanges::EnemyPattern19Action5Minimum, RandomRanges::EnemyPattern19Action5Maximum));
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -823,12 +859,16 @@ void EnemyPattern20Logic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 5:
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-		return;
-	default:
-		EnemyActorLogic::OnActionFinished(Runtime, Self);
-		return;
+		case 5:
+		{
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+			return;
+		}
+		default:
+		{
+			EnemyActorLogic::OnActionFinished(Runtime, Self);
+			return;
+		}
 	}
 }
 
@@ -838,96 +878,98 @@ void EnemyPattern20Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 1)
+		case 2:
 		{
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern20Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
+			if (FrameIndex == 1)
+			{
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern20Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex != 4)
+			{
+				return;
+			}
+
+			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+				? -AttackRules::EnemyPattern20Action2FacingOffset
+				: AttackRules::EnemyPattern20Action2FacingOffset;
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern20Action2ElevationOffset);
+			const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
 				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				HitX,
+				HitY,
+				HitElevation,
+				AttackRules::EnemyPattern20Action2HalfWidth,
+				HitOffsetY,
+				AttackRules::EnemyPattern20Action2VerticalRadius,
+				LongMath::ShiftLeft(EnemyActorLogic::AttackPower(Runtime, Self), 1),
+				0,
+				0,
+				0,
+				0,
+				0,
+				AttackRules::EnemyPattern20Action2Knockback,
+				AttackRules::EnemyPattern20Action2LaunchSpeed,
+				AttackRules::EnemyPattern20Action2ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
 			return;
 		}
+		case 5:
+		{
+			if (FrameIndex < 5)
+			{
+				return;
+			}
 
-		if (FrameIndex != 4)
+			if (FrameIndex > 12)
+			{
+				return;
+			}
+
+			SceneLogic::StartShake(
+				Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::EnemyPattern20Action5, 1);
+			const GameValue AdjustedFrameIndex = IntMath::Subtract(FrameIndex, 4);
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+			const GameValue StrikeOffsetX = Runtime.Remainder(AdjustedFrameIndex, 2) == 0
+				? IntMath::Multiply(IntMath::Subtract(0, AdjustedFrameIndex), AttackRules::EnemyPattern20StrikeSpacing)
+				: IntMath::Multiply(AdjustedFrameIndex, AttackRules::EnemyPattern20StrikeSpacing);
+			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, StrikeOffsetX);
+			const GameValue StrikeTop = IntMath::Subtract(
+				Behavior::WidgetScreenY(Runtime, Self), AttackRules::EnemyPattern20Action5ScreenYInset);
+			const GameValue StrikeY = IntMath::Add(StrikeTop,
+				GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern20Action5DifferenceExclusiveMax));
+			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+			const GameValue BossStrike = Runtime.New(Kind::BossStrike);
+			const GameValue StrikeFacing =
+				GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern20Action5ExclusiveMax) == 0 ? 2 : 0;
+			BossStrikeLogic::SpawnBossStrike(Runtime, BossStrike, Self, AdjustedScreenX, StrikeY, StrikeFacing);
+			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossStrike);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-			? -AttackRules::EnemyPattern20Action2FacingOffset
-			: AttackRules::EnemyPattern20Action2FacingOffset;
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-		const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern20Action2ElevationOffset);
-		const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			HitX,
-			HitY,
-			HitElevation,
-			AttackRules::EnemyPattern20Action2HalfWidth,
-			HitOffsetY,
-			AttackRules::EnemyPattern20Action2VerticalRadius,
-			LongMath::ShiftLeft(EnemyActorLogic::AttackPower(Runtime, Self), 1),
-			0,
-			0,
-			0,
-			0,
-			0,
-			AttackRules::EnemyPattern20Action2Knockback,
-			AttackRules::EnemyPattern20Action2LaunchSpeed,
-			AttackRules::EnemyPattern20Action2ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-		return;
-	}
-	case 5:
-	{
-		if (FrameIndex < 5)
-		{
-			return;
-		}
-
-		if (FrameIndex > 12)
-		{
-			return;
-		}
-
-		SceneLogic::StartShake(
-			Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::EnemyPattern20Action5, 1);
-		const GameValue AdjustedFrameIndex = IntMath::Subtract(FrameIndex, 4);
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue StrikeOffsetX = Runtime.Remainder(AdjustedFrameIndex, 2) == 0
-			? IntMath::Multiply(IntMath::Subtract(0, AdjustedFrameIndex), AttackRules::EnemyPattern20StrikeSpacing)
-			: IntMath::Multiply(AdjustedFrameIndex, AttackRules::EnemyPattern20StrikeSpacing);
-		const GameValue AdjustedScreenX = IntMath::Add(ScreenX, StrikeOffsetX);
-		const GameValue StrikeTop =
-			IntMath::Subtract(Behavior::WidgetScreenY(Runtime, Self), AttackRules::EnemyPattern20Action5ScreenYInset);
-		const GameValue StrikeY = IntMath::Add(
-			StrikeTop, GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern20Action5DifferenceExclusiveMax));
-		const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-		const GameValue BossStrike = Runtime.New(Kind::BossStrike);
-		const GameValue StrikeFacing =
-			GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern20Action5ExclusiveMax) == 0 ? 2 : 0;
-		BossStrikeLogic::SpawnBossStrike(Runtime, BossStrike, Self, AdjustedScreenX, StrikeY, StrikeFacing);
-		Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossStrike);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -984,55 +1026,57 @@ void EnemyPattern21Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex != 17)
+		case 2:
+		{
+			if (FrameIndex != 17)
+			{
+				return;
+			}
+
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+			const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 0 ? 74 : -74;
+			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, Transform);
+
+			for (GameValue Index = 0; Index < 24; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue AdjustedScreenX2 = IntMath::Add(AdjustedScreenX,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern21Action2ScreenXMinimum,
+						RandomRanges::EnemyPattern21Action2ScreenXMaximum));
+				const GameValue VolleyY = GameRandomLogic::NextBelow(
+					Runtime, WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)));
+				const GameValue BossVolley = Runtime.New(Kind::BossVolley);
+				BossVolleyLogic::SpawnBossVolley(Runtime,
+					BossVolley,
+					Self,
+					AdjustedScreenX2,
+					VolleyY,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern21Action2ScreenXMinimumStep2,
+						RandomRanges::EnemyPattern21Action2ScreenXMaximumStep2));
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, BossVolley, Index);
+				BattleSpriteLogic::SetRemainingTicks(Runtime, BossVolley, Index);
+				Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossVolley);
+			}
+
+			return;
+		}
+		case 5:
+		{
+			if (FrameIndex != 23)
+			{
+				return;
+			}
+
+			const GameValue BossShot = Runtime.New(Kind::BossShot);
+			BossShotLogic::SpawnBossShot(Runtime, BossShot, Self, 2);
+			Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossShot);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 0 ? 74 : -74;
-		const GameValue AdjustedScreenX = IntMath::Add(ScreenX, Transform);
-
-		for (GameValue Index = 0; Index < 24; Index = IntMath::Add(Index, 1))
-		{
-			const GameValue AdjustedScreenX2 = IntMath::Add(AdjustedScreenX,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern21Action2ScreenXMinimum,
-					RandomRanges::EnemyPattern21Action2ScreenXMaximum));
-			const GameValue VolleyY = GameRandomLogic::NextBelow(
-				Runtime, WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)));
-			const GameValue BossVolley = Runtime.New(Kind::BossVolley);
-			BossVolleyLogic::SpawnBossVolley(Runtime,
-				BossVolley,
-				Self,
-				AdjustedScreenX2,
-				VolleyY,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern21Action2ScreenXMinimumStep2,
-					RandomRanges::EnemyPattern21Action2ScreenXMaximumStep2));
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, BossVolley, Index);
-			BattleSpriteLogic::SetRemainingTicks(Runtime, BossVolley, Index);
-			Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossVolley);
-		}
-
-		return;
-	}
-	case 5:
-	{
-		if (FrameIndex != 23)
-		{
-			return;
-		}
-
-		const GameValue BossShot = Runtime.New(Kind::BossShot);
-		BossShotLogic::SpawnBossShot(Runtime, BossShot, Self, 2);
-		Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossShot);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -1089,13 +1133,17 @@ void EnemyPattern22Logic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 6:
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-		EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
-		return;
-	default:
-		EnemyActorLogic::OnActionFinished(Runtime, Self);
-		return;
+		case 6:
+		{
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+			EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
+			return;
+		}
+		default:
+		{
+			EnemyActorLogic::OnActionFinished(Runtime, Self);
+			return;
+		}
 	}
 }
 
@@ -1107,14 +1155,20 @@ bool EnemyPattern22Logic::OnDamage(Engine& Runtime, GameValue Self, GameValue At
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-		BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern22OnDamageHitFlashTicks);
-		break;
-	case 5:
-		BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern22OnDamageHitFlashTicks);
-		break;
-	default:
-		break;
+		case 2:
+		{
+			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern22OnDamageHitFlashTicks);
+			break;
+		}
+		case 5:
+		{
+			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern22OnDamageHitFlashTicks);
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	CombatantLogic::SpawnHitEffect(Runtime, Attacker);
@@ -1126,177 +1180,183 @@ void EnemyPattern22Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
 	GameValue TeleportX = 0;
+
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 3)
+		case 2:
 		{
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern22Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
-				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
-			return;
-		}
-
-		if (FrameIndex == 4)
-		{
-			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-			const GameValue BossDeath = Runtime.New(Kind::BossDeath);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			BossDeathLogic::SpawnBossRemains(Runtime, BossDeath, Self, ScreenX, Behavior::WidgetScreenY(Runtime, Self));
-			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossDeath);
-			WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern22Action2HitFlashTicksStep2);
-			BattleSpriteLogic::SetRemainingTicks(Runtime, Self, AttackRules::EnemyPattern22Action2NewRemainingTicks);
-			return;
-		}
-
-		if (FrameIndex != 5)
-		{
-			if (FrameIndex != 7)
+			if (FrameIndex == 3)
 			{
-				if (FrameIndex != 10)
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern22Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex == 4)
+			{
+				const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+				const GameValue BossDeath = Runtime.New(Kind::BossDeath);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				BossDeathLogic::SpawnBossRemains(
+					Runtime, BossDeath, Self, ScreenX, Behavior::WidgetScreenY(Runtime, Self));
+				Behavior::WidgetGroupAddChild(Runtime, ParentGroup, BossDeath);
+				WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
+				BattleSpriteLogic::SetHitFlashTicks(
+					Runtime, Self, AttackRules::EnemyPattern22Action2HitFlashTicksStep2);
+				BattleSpriteLogic::SetRemainingTicks(
+					Runtime, Self, AttackRules::EnemyPattern22Action2NewRemainingTicks);
+				return;
+			}
+
+			if (FrameIndex != 5)
+			{
+				if (FrameIndex != 7)
 				{
+					if (FrameIndex != 10)
+					{
+						return;
+					}
+
+					if (Runtime.Field(Self, FieldId::EnemyPattern22AttackStep) <= 0)
+					{
+						return;
+					}
+
+					Runtime.Field(Self, FieldId::EnemyPattern22AttackStep) =
+						IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern22AttackStep), 1);
+					AnimatedSpriteLogic::SeekFrame(Runtime, Self, 4);
 					return;
 				}
 
-				if (Runtime.Field(Self, FieldId::EnemyPattern22AttackStep) <= 0)
-				{
-					return;
-				}
+				const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+					? -AttackRules::EnemyPattern22Action2FacingOffset
+					: AttackRules::EnemyPattern22Action2FacingOffset;
+				const GameValue HitTest = Runtime.New(Kind::HitTest);
+				const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+				const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue HitElevation = IntMath::Add(
+					BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern22Action2ElevationOffset);
+				const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
+				HitTestLogic::DefineHitVolume(Runtime,
+					HitTest,
+					Self,
+					HitX,
+					HitY,
+					HitElevation,
+					AttackRules::EnemyPattern22Action2HalfWidth,
+					HitOffsetY,
+					AttackRules::EnemyPattern22Action2VerticalRadius,
+					EnemyActorLogic::AttackPower(Runtime, Self),
+					0,
+					0,
+					0,
+					0,
+					0,
+					AttackRules::EnemyPattern22Action2Knockback,
+					0,
+					AttackRules::EnemyPattern22Action2ReactionTicks,
+					0);
+				EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+				return;
+			}
 
-				Runtime.Field(Self, FieldId::EnemyPattern22AttackStep) =
-					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern22AttackStep), 1);
-				AnimatedSpriteLogic::SeekFrame(Runtime, Self, 4);
+			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(
+				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+			const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(
+				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+
+			if (GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern22Action2ExclusiveMax) == 0)
+			{
+				TeleportX = IntMath::Add(WidgetScreenX2,
+					IntMath::Add(AttackRules::EnemyPattern22TeleportDistance,
+						GameRandomLogic::NextInRange(Runtime,
+							RandomRanges::EnemyPattern22Action2TotalMinimum,
+							RandomRanges::EnemyPattern22Action2TotalMaximum)));
+			}
+			else
+			{
+				TeleportX = IntMath::Subtract(WidgetScreenX2,
+					IntMath::Add(AttackRules::EnemyPattern22TeleportDistance,
+						GameRandomLogic::NextInRange(Runtime,
+							RandomRanges::EnemyPattern22Action2TotalMinimum,
+							RandomRanges::EnemyPattern22Action2TotalMaximum)));
+			}
+
+			WidgetLogic::MoveTo(Runtime, Self, TeleportX, WidgetScreenY2);
+			const GameValue ParentGroup2 = WidgetLogic::ParentGroup(Runtime, Self);
+			const GameValue BossDeath2 = Runtime.New(Kind::BossDeath);
+			const GameValue WidgetScreenX3 = Behavior::WidgetScreenX(Runtime, Self);
+			BossDeathLogic::SpawnBossRemains(
+				Runtime, BossDeath2, Self, WidgetScreenX3, Behavior::WidgetScreenY(Runtime, Self));
+			Behavior::WidgetGroupAddChild(Runtime, ParentGroup2, BossDeath2);
+			WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
+
+			if (Behavior::WidgetScreenX(Runtime, Self) == WidgetScreenX2)
+			{
+				return;
+			}
+
+			if (Behavior::WidgetScreenX(Runtime, Self) > WidgetScreenX2)
+			{
+				BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
+				return;
+			}
+
+			BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
+			return;
+		}
+		case 5:
+		{
+			if (FrameIndex != 9)
+			{
 				return;
 			}
 
 			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-				? -AttackRules::EnemyPattern22Action2FacingOffset
-				: AttackRules::EnemyPattern22Action2FacingOffset;
-			const GameValue HitTest = Runtime.New(Kind::HitTest);
-			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue HitElevation = IntMath::Add(
-				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern22Action2ElevationOffset);
-			const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
-			HitTestLogic::DefineHitVolume(Runtime,
-				HitTest,
-				Self,
-				HitX,
-				HitY,
-				HitElevation,
-				AttackRules::EnemyPattern22Action2HalfWidth,
-				HitOffsetY,
-				AttackRules::EnemyPattern22Action2VerticalRadius,
-				EnemyActorLogic::AttackPower(Runtime, Self),
-				0,
-				0,
-				0,
-				0,
-				0,
-				AttackRules::EnemyPattern22Action2Knockback,
-				0,
-				AttackRules::EnemyPattern22Action2ReactionTicks,
-				0);
-			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+				? -AttackRules::EnemyPattern22Action5FacingOffset
+				: AttackRules::EnemyPattern22Action5FacingOffset;
+
+			for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue BossSpark = Runtime.New(Kind::BossSpark);
+				const GameValue EffectX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue Transform2 = AnimatedSpriteLogic::GetTransform(Runtime, Self);
+				const GameValue FacingAngle = BattleSpriteLogic::FacingAngle(Runtime, Self);
+				BossSparkLogic::SpawnBossSpark(Runtime,
+					BossSpark,
+					Self,
+					EffectX,
+					ScreenY,
+					Transform2,
+					IntMath::Add(FacingAngle,
+						GameRandomLogic::NextInRange(Runtime,
+							RandomRanges::EnemyPattern22Action5ScreenYMinimum,
+							RandomRanges::EnemyPattern22Action5ScreenYMaximum)));
+				BattleSpriteLogic::SetHitFlashTicks(
+					Runtime, BossSpark, IntMath::Multiply(Index, Timing::BossSparkSpacingTicks));
+				BattleSpriteLogic::SetRemainingTicks(
+					Runtime, BossSpark, IntMath::Multiply(Index, Timing::BossSparkSpacingTicks));
+				Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossSpark);
+			}
+
 			return;
 		}
-
-		const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(
-			Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-		const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(
-			Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-
-		if (GameRandomLogic::NextBelow(Runtime, RandomRanges::EnemyPattern22Action2ExclusiveMax) == 0)
-		{
-			TeleportX = IntMath::Add(WidgetScreenX2,
-				IntMath::Add(AttackRules::EnemyPattern22TeleportDistance,
-					GameRandomLogic::NextInRange(Runtime,
-						RandomRanges::EnemyPattern22Action2TotalMinimum,
-						RandomRanges::EnemyPattern22Action2TotalMaximum)));
-		}
-		else
-		{
-			TeleportX = IntMath::Subtract(WidgetScreenX2,
-				IntMath::Add(AttackRules::EnemyPattern22TeleportDistance,
-					GameRandomLogic::NextInRange(Runtime,
-						RandomRanges::EnemyPattern22Action2TotalMinimum,
-						RandomRanges::EnemyPattern22Action2TotalMaximum)));
-		}
-
-		WidgetLogic::MoveTo(Runtime, Self, TeleportX, WidgetScreenY2);
-		const GameValue ParentGroup2 = WidgetLogic::ParentGroup(Runtime, Self);
-		const GameValue BossDeath2 = Runtime.New(Kind::BossDeath);
-		const GameValue WidgetScreenX3 = Behavior::WidgetScreenX(Runtime, Self);
-		BossDeathLogic::SpawnBossRemains(
-			Runtime, BossDeath2, Self, WidgetScreenX3, Behavior::WidgetScreenY(Runtime, Self));
-		Behavior::WidgetGroupAddChild(Runtime, ParentGroup2, BossDeath2);
-		WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
-
-		if (Behavior::WidgetScreenX(Runtime, Self) == WidgetScreenX2)
+		default:
 		{
 			return;
 		}
-
-		if (Behavior::WidgetScreenX(Runtime, Self) > WidgetScreenX2)
-		{
-			BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
-			return;
-		}
-
-		BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
-		return;
-	}
-	case 5:
-	{
-		if (FrameIndex != 9)
-		{
-			return;
-		}
-
-		const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-			? -AttackRules::EnemyPattern22Action5FacingOffset
-			: AttackRules::EnemyPattern22Action5FacingOffset;
-
-		for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
-		{
-			const GameValue BossSpark = Runtime.New(Kind::BossSpark);
-			const GameValue EffectX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue Transform2 = AnimatedSpriteLogic::GetTransform(Runtime, Self);
-			const GameValue FacingAngle = BattleSpriteLogic::FacingAngle(Runtime, Self);
-			BossSparkLogic::SpawnBossSpark(Runtime,
-				BossSpark,
-				Self,
-				EffectX,
-				ScreenY,
-				Transform2,
-				IntMath::Add(FacingAngle,
-					GameRandomLogic::NextInRange(Runtime,
-						RandomRanges::EnemyPattern22Action5ScreenYMinimum,
-						RandomRanges::EnemyPattern22Action5ScreenYMaximum)));
-			BattleSpriteLogic::SetHitFlashTicks(
-				Runtime, BossSpark, IntMath::Multiply(Index, Timing::BossSparkSpacingTicks));
-			BattleSpriteLogic::SetRemainingTicks(
-				Runtime, BossSpark, IntMath::Multiply(Index, Timing::BossSparkSpacingTicks));
-			Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossSpark);
-		}
-
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -1355,34 +1415,38 @@ void EnemyPattern23Logic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 6:
-	{
-		Runtime.Field(Self, FieldId::EnemyPattern23ActionCount) = GameRandomLogic::NextInRange(Runtime,
-			RandomRanges::EnemyPattern23Action6EndActionCountMinimum,
-			RandomRanges::EnemyPattern23Action6EndActionCountMaximum);
-		const GameValue ScreenX = Behavior::WidgetScreenX(
-			Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-		const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
-			GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyPattern23Action6EndScreenXMinimum,
-				RandomRanges::EnemyPattern23Action6EndScreenXMaximum));
-		WidgetLogic::MoveTo(Runtime,
-			Self,
-			AdjustedScreenX,
-			GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyPattern23Action6EndScreenXMinimumStep2,
-				IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
-					AttackRules::EnemyPattern23Action6EndHeightInset)));
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 7);
-		return;
-	}
-	case 7:
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-		EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
-		return;
-	default:
-		EnemyActorLogic::OnActionFinished(Runtime, Self);
-		return;
+		case 6:
+		{
+			Runtime.Field(Self, FieldId::EnemyPattern23ActionCount) = GameRandomLogic::NextInRange(Runtime,
+				RandomRanges::EnemyPattern23Action6EndActionCountMinimum,
+				RandomRanges::EnemyPattern23Action6EndActionCountMaximum);
+			const GameValue ScreenX = Behavior::WidgetScreenX(
+				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+			const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
+				GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::EnemyPattern23Action6EndScreenXMinimum,
+					RandomRanges::EnemyPattern23Action6EndScreenXMaximum));
+			WidgetLogic::MoveTo(Runtime,
+				Self,
+				AdjustedScreenX,
+				GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::EnemyPattern23Action6EndScreenXMinimumStep2,
+					IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
+						AttackRules::EnemyPattern23Action6EndHeightInset)));
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 7);
+			return;
+		}
+		case 7:
+		{
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+			EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
+			return;
+		}
+		default:
+		{
+			EnemyActorLogic::OnActionFinished(Runtime, Self);
+			return;
+		}
 	}
 }
 
@@ -1402,244 +1466,247 @@ void EnemyPattern23Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVa
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 1)
+		case 2:
 		{
-			Runtime.Field(Self, FieldId::EnemyPattern23AttackStep) = GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyPattern23Action2AttackStepMinimum,
-				RandomRanges::EnemyPattern23Action2AttackStepMaximum);
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern23Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
+			if (FrameIndex == 1)
+			{
+				Runtime.Field(Self, FieldId::EnemyPattern23AttackStep) = GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::EnemyPattern23Action2AttackStepMinimum,
+					RandomRanges::EnemyPattern23Action2AttackStepMaximum);
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern23Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex == 3)
+			{
+				Runtime.Field(Self, FieldId::EnemyPattern23DamageReceived) = 0;
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue ScreenX2 = Behavior::WidgetScreenX(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+				const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+
+				if (Behavior::WidgetScreenX(Runtime, Self) == ScreenX2)
+				{
+					return;
+				}
+
+				if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX2)
+				{
+					BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
+				}
+				else
+				{
+					BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
+				}
+
+				CombatantLogic::ApplyKnockback(Runtime,
+					Self,
+					AttackRules::EnemyPattern23RecoilSpeed,
+					GameRandomLogic::DirectionDegrees(Runtime, ScreenX, ScreenY, ScreenX2, WidgetScreenY2),
+					AttackRules::EnemyPattern23RecoilDeceleration);
+				return;
+			}
+
+			if (FrameIndex < 4 || FrameIndex > 6)
+			{
+				if (FrameIndex != 7)
+				{
+					return;
+				}
+
+				if (Runtime.Field(Self, FieldId::EnemyPattern23AttackStep) <= 0)
+				{
+					return;
+				}
+
+				Runtime.Field(Self, FieldId::EnemyPattern23AttackStep) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern23AttackStep), 1);
+				AnimatedSpriteLogic::SeekFrame(Runtime, Self, 2);
+				return;
+			}
+
+			if (Runtime.Field(Self, FieldId::EnemyPattern23DamageReceived) != 0)
+			{
+				return;
+			}
+
+			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+				? -AttackRules::EnemyPattern23Action2FacingOffset
+				: AttackRules::EnemyPattern23Action2FacingOffset;
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+			const GameValue WidgetScreenY3 = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern23Action2ElevationOffset);
+			const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
 				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				HitX,
+				WidgetScreenY3,
+				HitElevation,
+				AttackRules::EnemyPattern23Action2HalfWidth,
+				HitOffsetY,
+				AttackRules::EnemyPattern23Action2VerticalRadius,
+				EnemyActorLogic::AttackPower(Runtime, Self),
+				0,
+				0,
+				0,
+				0,
+				0,
+				AttackRules::EnemyPattern23Action2Knockback,
+				AttackRules::EnemyPattern23Action2LaunchSpeed,
+				AttackRules::EnemyPattern23Action2ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
 			return;
 		}
-
-		if (FrameIndex == 3)
+		case 5:
 		{
-			Runtime.Field(Self, FieldId::EnemyPattern23DamageReceived) = 0;
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue ScreenX2 = Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-			const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-
-			if (Behavior::WidgetScreenX(Runtime, Self) == ScreenX2)
+			if (FrameIndex != 12)
 			{
 				return;
 			}
 
-			if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX2)
-			{
-				BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
-			}
-			else
-			{
-				BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
-			}
-
-			CombatantLogic::ApplyKnockback(Runtime,
-				Self,
-				AttackRules::EnemyPattern23RecoilSpeed,
-				GameRandomLogic::DirectionDegrees(Runtime, ScreenX, ScreenY, ScreenX2, WidgetScreenY2),
-				AttackRules::EnemyPattern23RecoilDeceleration);
-			return;
-		}
-
-		if (FrameIndex < 4 || FrameIndex > 6)
-		{
-			if (FrameIndex != 7)
-			{
-				return;
-			}
-
-			if (Runtime.Field(Self, FieldId::EnemyPattern23AttackStep) <= 0)
-			{
-				return;
-			}
-
-			Runtime.Field(Self, FieldId::EnemyPattern23AttackStep) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern23AttackStep), 1);
-			AnimatedSpriteLogic::SeekFrame(Runtime, Self, 2);
-			return;
-		}
-
-		if (Runtime.Field(Self, FieldId::EnemyPattern23DamageReceived) != 0)
-		{
-			return;
-		}
-
-		const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-			? -AttackRules::EnemyPattern23Action2FacingOffset
-			: AttackRules::EnemyPattern23Action2FacingOffset;
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-		const GameValue WidgetScreenY3 = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern23Action2ElevationOffset);
-		const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			HitX,
-			WidgetScreenY3,
-			HitElevation,
-			AttackRules::EnemyPattern23Action2HalfWidth,
-			HitOffsetY,
-			AttackRules::EnemyPattern23Action2VerticalRadius,
-			EnemyActorLogic::AttackPower(Runtime, Self),
-			0,
-			0,
-			0,
-			0,
-			0,
-			AttackRules::EnemyPattern23Action2Knockback,
-			AttackRules::EnemyPattern23Action2LaunchSpeed,
-			AttackRules::EnemyPattern23Action2ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-		return;
-	}
-	case 5:
-	{
-		if (FrameIndex != 12)
-		{
-			return;
-		}
-
-		const GameValue ScreenX = Behavior::WidgetScreenX(
-			Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-		const GameValue ScreenY = Behavior::WidgetScreenY(
-			Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-		const GameValue BossFlameTrail = Runtime.New(Kind::BossFlameTrail);
-		const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
-			GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyPattern23Action5ScreenXMinimum,
-				RandomRanges::EnemyPattern23Action5ScreenXMaximum));
-		BossFlameTrailLogic::SpawnBossFlameTrail(Runtime,
-			BossFlameTrail,
-			Self,
-			AdjustedScreenX,
-			ScreenY,
-			GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyPattern23Action5ScreenXMinimumStep2,
-				RandomRanges::EnemyPattern23Action5ScreenXMaximumStep2));
-		Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossFlameTrail);
-		return;
-	}
-	case 7:
-	{
-		if (FrameIndex == 1)
-		{
-			const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2 ? 0 : 2;
-			BattleSpriteLogic::FaceDirection(Runtime, Self, Transform);
-		}
-
-		if (FrameIndex != 8)
-		{
-			if (FrameIndex != 10)
-			{
-				return;
-			}
-
-			if (Runtime.Field(Self, FieldId::EnemyPattern23ActionCount) <= 0)
-			{
-				return;
-			}
-
-			Runtime.Field(Self, FieldId::EnemyPattern23ActionCount) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern23ActionCount), 1);
 			const GameValue ScreenX = Behavior::WidgetScreenX(
 				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+			const GameValue ScreenY = Behavior::WidgetScreenY(
+				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+			const GameValue BossFlameTrail = Runtime.New(Kind::BossFlameTrail);
 			const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
 				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern23Action7ScreenXMinimum,
-					RandomRanges::EnemyPattern23Action7ScreenXMaximum));
-			WidgetLogic::MoveTo(Runtime,
+					RandomRanges::EnemyPattern23Action5ScreenXMinimum,
+					RandomRanges::EnemyPattern23Action5ScreenXMaximum));
+			BossFlameTrailLogic::SpawnBossFlameTrail(Runtime,
+				BossFlameTrail,
 				Self,
 				AdjustedScreenX,
+				ScreenY,
 				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern23Action7ScreenXMinimumStep2,
-					IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
-						AttackRules::EnemyPattern23Action7HeightInset)));
-			AnimatedSpriteLogic::SeekFrame(Runtime, Self, 0);
+					RandomRanges::EnemyPattern23Action5ScreenXMinimumStep2,
+					RandomRanges::EnemyPattern23Action5ScreenXMaximumStep2));
+			Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossFlameTrail);
 			return;
 		}
-
-		const GameValue ScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern23Action7ElevationOffset);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			ScreenX2,
-			HitY,
-			HitElevation,
-			AttackRules::EnemyPattern23Action7HalfWidth,
-			AttackRules::EnemyPattern23Action7LaneRadius,
-			AttackRules::EnemyPattern23Action7VerticalRadius,
-			EnemyActorLogic::AttackPower(Runtime, Self),
-			0,
-			0,
-			0,
-			0,
-			0,
-			AttackRules::EnemyPattern23Action7Knockback,
-			AttackRules::EnemyPattern23Action7LaunchSpeed,
-			AttackRules::EnemyPattern23Action7ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-		const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-		const GameValue BlastProjectile = Runtime.New(Kind::BlastProjectile);
-		const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
-		BlastProjectileLogic::SpawnBlastProjectile(
-			Runtime, BlastProjectile, Self, WidgetScreenX2, Behavior::WidgetScreenY(Runtime, Self));
-		Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, BlastProjectile);
-		SceneLogic::StartShake(
-			Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::EnemyPattern23Action7, 1);
-
-		for (GameValue Index = 0; Index < 8; Index = IntMath::Add(Index, 1))
+		case 7:
 		{
-			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-			const GameValue RockEffect = Runtime.New(Kind::RockEffect);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX2,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern23Action7ScreenXMinimumStep3,
-					RandomRanges::EnemyPattern23Action7ScreenXMaximumStep2));
-			const GameValue AdjustedScreenY = IntMath::Add(HitY,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern23Action7ScreenYMinimum,
-					RandomRanges::EnemyPattern23Action7ScreenYMaximum));
-			RockEffectLogic::SpawnRockEffect(Runtime,
-				RockEffect,
-				Self,
-				AdjustedScreenX,
-				AdjustedScreenY,
-				0,
-				0,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern23Action7ScreenXMinimumStep4,
-					RandomRanges::EnemyPattern23Action7ScreenXMaximumStep3));
-			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, RockEffect);
-		}
+			if (FrameIndex == 1)
+			{
+				const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2 ? 0 : 2;
+				BattleSpriteLogic::FaceDirection(Runtime, Self, Transform);
+			}
 
-		return;
-	}
-	default:
-		return;
+			if (FrameIndex != 8)
+			{
+				if (FrameIndex != 10)
+				{
+					return;
+				}
+
+				if (Runtime.Field(Self, FieldId::EnemyPattern23ActionCount) <= 0)
+				{
+					return;
+				}
+
+				Runtime.Field(Self, FieldId::EnemyPattern23ActionCount) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern23ActionCount), 1);
+				const GameValue ScreenX = Behavior::WidgetScreenX(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern23Action7ScreenXMinimum,
+						RandomRanges::EnemyPattern23Action7ScreenXMaximum));
+				WidgetLogic::MoveTo(Runtime,
+					Self,
+					AdjustedScreenX,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern23Action7ScreenXMinimumStep2,
+						IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
+							AttackRules::EnemyPattern23Action7HeightInset)));
+				AnimatedSpriteLogic::SeekFrame(Runtime, Self, 0);
+				return;
+			}
+
+			const GameValue ScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
+			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern23Action7ElevationOffset);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
+				Self,
+				ScreenX2,
+				HitY,
+				HitElevation,
+				AttackRules::EnemyPattern23Action7HalfWidth,
+				AttackRules::EnemyPattern23Action7LaneRadius,
+				AttackRules::EnemyPattern23Action7VerticalRadius,
+				EnemyActorLogic::AttackPower(Runtime, Self),
+				0,
+				0,
+				0,
+				0,
+				0,
+				AttackRules::EnemyPattern23Action7Knockback,
+				AttackRules::EnemyPattern23Action7LaunchSpeed,
+				AttackRules::EnemyPattern23Action7ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
+			const GameValue EnemyLayer =
+				CombatLogic::GetEnemyLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+			const GameValue BlastProjectile = Runtime.New(Kind::BlastProjectile);
+			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
+			BlastProjectileLogic::SpawnBlastProjectile(
+				Runtime, BlastProjectile, Self, WidgetScreenX2, Behavior::WidgetScreenY(Runtime, Self));
+			Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, BlastProjectile);
+			SceneLogic::StartShake(
+				Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::EnemyPattern23Action7, 1);
+
+			for (GameValue Index = 0; Index < 8; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+				const GameValue RockEffect = Runtime.New(Kind::RockEffect);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX2,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern23Action7ScreenXMinimumStep3,
+						RandomRanges::EnemyPattern23Action7ScreenXMaximumStep2));
+				const GameValue AdjustedScreenY = IntMath::Add(HitY,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern23Action7ScreenYMinimum,
+						RandomRanges::EnemyPattern23Action7ScreenYMaximum));
+				RockEffectLogic::SpawnRockEffect(Runtime,
+					RockEffect,
+					Self,
+					AdjustedScreenX,
+					AdjustedScreenY,
+					0,
+					0,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern23Action7ScreenXMinimumStep4,
+						RandomRanges::EnemyPattern23Action7ScreenXMaximumStep3));
+				Behavior::WidgetGroupAddChild(Runtime, ParentGroup, RockEffect);
+			}
+
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -1683,97 +1750,99 @@ void EnemyPattern3Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVal
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 0)
+		case 2:
 		{
-			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+			if (FrameIndex == 0)
 			{
+				if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+				{
+					return;
+				}
+
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern3Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
 				return;
 			}
 
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern3Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
+			if (FrameIndex == 1)
+			{
+				CombatantLogic::ApplyKnockback(Runtime,
+					Self,
+					AttackRules::EnemyPattern3PushSpeed,
+					BattleSpriteLogic::FacingAngle(Runtime, Self),
+					AttackRules::EnemyPattern3PushDeceleration);
+				return;
+			}
+
+			if (FrameIndex != 2)
+			{
+				if (FrameIndex != 5)
+				{
+					return;
+				}
+
+				if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+				{
+					return;
+				}
+
+				if (Runtime.Field(Self, FieldId::EnemyPattern3AttackStep) <= 0)
+				{
+					return;
+				}
+
+				AnimatedSpriteLogic::SeekFrame(Runtime, Self, 1);
+				Runtime.Field(Self, FieldId::EnemyPattern3AttackStep) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern3AttackStep), 1);
+				return;
+			}
+
+			const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
+				? -AttackRules::EnemyPattern3Action2FacingOffset
+				: AttackRules::EnemyPattern3Action2FacingOffset;
+			const GameValue HitTest = Runtime.New(Kind::HitTest);
+			const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
+			const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue HitElevation = IntMath::Add(
+				BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern3Action2ElevationOffset);
+			const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
+			HitTestLogic::DefineHitVolume(Runtime,
+				HitTest,
 				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				HitX,
+				HitY,
+				HitElevation,
+				AttackRules::EnemyPattern3Action2HalfWidth,
+				HitOffsetY,
+				AttackRules::EnemyPattern3Action2VerticalRadius,
+				EnemyActorLogic::AttackPower(Runtime, Self),
+				0,
+				0,
+				0,
+				0,
+				0,
+				AttackRules::EnemyPattern3Action2Knockback,
+				0,
+				AttackRules::EnemyPattern3Action2ReactionTicks,
+				0);
+			EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
 			return;
 		}
-
-		if (FrameIndex == 1)
+		default:
 		{
-			CombatantLogic::ApplyKnockback(Runtime,
-				Self,
-				AttackRules::EnemyPattern3PushSpeed,
-				BattleSpriteLogic::FacingAngle(Runtime, Self),
-				AttackRules::EnemyPattern3PushDeceleration);
 			return;
 		}
-
-		if (FrameIndex != 2)
-		{
-			if (FrameIndex != 5)
-			{
-				return;
-			}
-
-			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
-			{
-				return;
-			}
-
-			if (Runtime.Field(Self, FieldId::EnemyPattern3AttackStep) <= 0)
-			{
-				return;
-			}
-
-			AnimatedSpriteLogic::SeekFrame(Runtime, Self, 1);
-			Runtime.Field(Self, FieldId::EnemyPattern3AttackStep) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern3AttackStep), 1);
-			return;
-		}
-
-		const GameValue FacingOffsetX = AnimatedSpriteLogic::GetTransform(Runtime, Self) == 2
-			? -AttackRules::EnemyPattern3Action2FacingOffset
-			: AttackRules::EnemyPattern3Action2FacingOffset;
-		const GameValue HitTest = Runtime.New(Kind::HitTest);
-		const GameValue HitX = IntMath::Add(Behavior::WidgetScreenX(Runtime, Self), FacingOffsetX);
-		const GameValue HitY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitElevation = IntMath::Add(
-			BattleSpriteLogic::GetElevation(Runtime, Self), AttackRules::EnemyPattern3Action2ElevationOffset);
-		const GameValue HitOffsetY = EnemyActorLogic::HitOffsetY(Runtime, Self);
-		HitTestLogic::DefineHitVolume(Runtime,
-			HitTest,
-			Self,
-			HitX,
-			HitY,
-			HitElevation,
-			AttackRules::EnemyPattern3Action2HalfWidth,
-			HitOffsetY,
-			AttackRules::EnemyPattern3Action2VerticalRadius,
-			EnemyActorLogic::AttackPower(Runtime, Self),
-			0,
-			0,
-			0,
-			0,
-			0,
-			AttackRules::EnemyPattern3Action2Knockback,
-			0,
-			AttackRules::EnemyPattern3Action2ReactionTicks,
-			0);
-		EnemyActorLogic::ProcessHit(Runtime, Self, HitTest);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -1812,89 +1881,91 @@ void EnemyPattern6Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVal
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 1)
+		case 2:
 		{
-			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+			if (FrameIndex == 1)
+			{
+				if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+				{
+					return;
+				}
+
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				return;
+			}
+
+			if (FrameIndex != 12 && FrameIndex != 13)
 			{
 				return;
 			}
 
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
-				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+			{
+				const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+				const GameValue OrbProjectile = Runtime.New(Kind::OrbProjectile);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern6Action2ScreenYMinimum,
+						RandomRanges::EnemyPattern6Action2ScreenYMaximum));
+				const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self);
+				OrbProjectileLogic::SpawnOrbProjectile(Runtime,
+					OrbProjectile,
+					Self,
+					ScreenX,
+					AdjustedScreenY,
+					AttackRules::EnemyOrbElevation,
+					Transform,
+					BattleSpriteLogic::FacingAngle(Runtime, Self));
+				Behavior::WidgetGroupAddChild(Runtime, ParentGroup, OrbProjectile);
+				return;
+			}
+
+			Runtime.Static(Kind::ChainedOrb, Shared::ChainedOrbChainActive) = 1;
+
+			for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
+			{
+				const GameValue ChainedOrb = Runtime.New(Kind::ChainedOrb);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyPattern6Action2ScreenYMinimum,
+						RandomRanges::EnemyPattern6Action2ScreenYMaximum));
+				const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self);
+				const GameValue FirstOrbAngle = IntMath::Subtract(
+					BattleSpriteLogic::FacingAngle(Runtime, Self), AttackRules::EnemyOrbSpreadDegrees);
+				ChainedOrbLogic::SpawnChainedOrb(Runtime,
+					ChainedOrb,
+					Self,
+					ScreenX,
+					AdjustedScreenY,
+					AttackRules::EnemyOrbElevation,
+					Transform,
+					IntMath::Add(FirstOrbAngle, IntMath::Multiply(Index, AttackRules::EnemyOrbSpreadDegrees)));
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, ChainedOrb, Index);
+				BattleSpriteLogic::SetRemainingTicks(Runtime, ChainedOrb, Index);
+				Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), ChainedOrb);
+			}
+
 			return;
 		}
-
-		if (FrameIndex != 12 && FrameIndex != 13)
+		default:
 		{
 			return;
 		}
-
-		if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
-		{
-			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-			const GameValue OrbProjectile = Runtime.New(Kind::OrbProjectile);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern6Action2ScreenYMinimum,
-					RandomRanges::EnemyPattern6Action2ScreenYMaximum));
-			const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self);
-			OrbProjectileLogic::SpawnOrbProjectile(Runtime,
-				OrbProjectile,
-				Self,
-				ScreenX,
-				AdjustedScreenY,
-				AttackRules::EnemyOrbElevation,
-				Transform,
-				BattleSpriteLogic::FacingAngle(Runtime, Self));
-			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, OrbProjectile);
-			return;
-		}
-
-		Runtime.Static(Kind::ChainedOrb, Shared::ChainedOrbChainActive) = 1;
-
-		for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
-		{
-			const GameValue ChainedOrb = Runtime.New(Kind::ChainedOrb);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-				GameRandomLogic::NextInRange(Runtime,
-					RandomRanges::EnemyPattern6Action2ScreenYMinimum,
-					RandomRanges::EnemyPattern6Action2ScreenYMaximum));
-			const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self);
-			const GameValue FirstOrbAngle =
-				IntMath::Subtract(BattleSpriteLogic::FacingAngle(Runtime, Self), AttackRules::EnemyOrbSpreadDegrees);
-			ChainedOrbLogic::SpawnChainedOrb(Runtime,
-				ChainedOrb,
-				Self,
-				ScreenX,
-				AdjustedScreenY,
-				AttackRules::EnemyOrbElevation,
-				Transform,
-				IntMath::Add(FirstOrbAngle, IntMath::Multiply(Index, AttackRules::EnemyOrbSpreadDegrees)));
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, ChainedOrb, Index);
-			BattleSpriteLogic::SetRemainingTicks(Runtime, ChainedOrb, Index);
-			Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), ChainedOrb);
-		}
-
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -1917,97 +1988,99 @@ void EnemyPattern9Logic::OnFrameChanged(Engine& Runtime, GameValue Self, GameVal
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		if (FrameIndex == 0)
+		case 2:
 		{
-			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+			if (FrameIndex == 0)
+			{
+				if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+				{
+					return;
+				}
+
+				BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern9Action2HitFlashTicks);
+				const GameValue EffectLayer =
+					CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				EnemySpawnLogic::SpawnEnemySpawn(Runtime,
+					EnemySpawn,
+					Self,
+					AdjustedScreenX,
+					IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
+				Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
+				Runtime.Field(Self, FieldId::EnemyPattern9AttackStep) = GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::EnemyPattern9Action2AttackStepMinimum,
+					RandomRanges::EnemyPattern9Action2AttackStepMaximum);
+				return;
+			}
+
+			if (FrameIndex != 3)
 			{
 				return;
 			}
 
-			BattleSpriteLogic::SetHitFlashTicks(Runtime, Self, AttackRules::EnemyPattern9Action2HitFlashTicks);
-			const GameValue EffectLayer =
-				CombatLogic::GetEffectLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			const GameValue EnemySpawn = Runtime.New(Kind::EnemySpawn);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue AdjustedScreenX = IntMath::Add(ScreenX, EnemyActorLogic::AttackOffsetX(Runtime, Self));
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			EnemySpawnLogic::SpawnEnemySpawn(Runtime,
-				EnemySpawn,
-				Self,
-				AdjustedScreenX,
-				IntMath::Add(ScreenY, EnemyActorLogic::AttackOffsetY(Runtime, Self)));
-			Behavior::WidgetGroupAddChild(Runtime, EffectLayer, EnemySpawn);
-			Runtime.Field(Self, FieldId::EnemyPattern9AttackStep) = GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyPattern9Action2AttackStepMinimum,
-				RandomRanges::EnemyPattern9Action2AttackStepMaximum);
-			return;
-		}
+			if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
+			{
+				const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+				const GameValue EnemyArrow = Runtime.New(Kind::EnemyArrow);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self);
+				EnemyArrowLogic::SpawnEnemyArrow(Runtime,
+					EnemyArrow,
+					Self,
+					ScreenX,
+					ScreenY,
+					Transform,
+					AttackRules::EnemyArrowSpeed,
+					EnemyActorLogic::AttackPower(Runtime, Self));
+				Behavior::WidgetGroupAddChild(Runtime, ParentGroup, EnemyArrow);
+				return;
+			}
 
-		if (FrameIndex != 3)
-		{
-			return;
-		}
+			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(
+				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
 
-		if (EnemyActorLogic::IsBossRank(Runtime, Self) == 0 && EnemyActorLogic::IsEliteRank(Runtime, Self) == 0)
-		{
-			const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-			const GameValue EnemyArrow = Runtime.New(Kind::EnemyArrow);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue Transform = AnimatedSpriteLogic::GetTransform(Runtime, Self);
+			if (WidgetScreenX2 > Behavior::WidgetScreenX(Runtime, Self))
+			{
+				BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
+			}
+			else
+			{
+				BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
+			}
+
+			const GameValue ParentGroup2 = WidgetLogic::ParentGroup(Runtime, Self);
+			const GameValue EnemyArrow2 = Runtime.New(Kind::EnemyArrow);
+			const GameValue WidgetScreenX3 = Behavior::WidgetScreenX(Runtime, Self);
+			const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
+			const GameValue Transform2 = AnimatedSpriteLogic::GetTransform(Runtime, Self);
 			EnemyArrowLogic::SpawnEnemyArrow(Runtime,
-				EnemyArrow,
+				EnemyArrow2,
 				Self,
-				ScreenX,
-				ScreenY,
-				Transform,
-				AttackRules::EnemyArrowSpeed,
+				WidgetScreenX3,
+				WidgetScreenY2,
+				Transform2,
+				AttackRules::AimedEnemyArrowSpeed,
 				EnemyActorLogic::AttackPower(Runtime, Self));
-			Behavior::WidgetGroupAddChild(Runtime, ParentGroup, EnemyArrow);
+			Behavior::WidgetGroupAddChild(Runtime, ParentGroup2, EnemyArrow2);
+
+			if (Runtime.Field(Self, FieldId::EnemyPattern9AttackStep) <= 0)
+			{
+				return;
+			}
+
+			AnimatedSpriteLogic::SeekFrame(Runtime, Self, 2);
+			Runtime.Field(Self, FieldId::EnemyPattern9AttackStep) =
+				IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern9AttackStep), 1);
 			return;
 		}
-
-		const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(
-			Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-
-		if (WidgetScreenX2 > Behavior::WidgetScreenX(Runtime, Self))
-		{
-			BattleSpriteLogic::ChangeTransform(Runtime, Self, 0, 0);
-		}
-		else
-		{
-			BattleSpriteLogic::ChangeTransform(Runtime, Self, 2, 0);
-		}
-
-		const GameValue ParentGroup2 = WidgetLogic::ParentGroup(Runtime, Self);
-		const GameValue EnemyArrow2 = Runtime.New(Kind::EnemyArrow);
-		const GameValue WidgetScreenX3 = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue Transform2 = AnimatedSpriteLogic::GetTransform(Runtime, Self);
-		EnemyArrowLogic::SpawnEnemyArrow(Runtime,
-			EnemyArrow2,
-			Self,
-			WidgetScreenX3,
-			WidgetScreenY2,
-			Transform2,
-			AttackRules::AimedEnemyArrowSpeed,
-			EnemyActorLogic::AttackPower(Runtime, Self));
-		Behavior::WidgetGroupAddChild(Runtime, ParentGroup2, EnemyArrow2);
-
-		if (Runtime.Field(Self, FieldId::EnemyPattern9AttackStep) <= 0)
+		default:
 		{
 			return;
 		}
-
-		AnimatedSpriteLogic::SeekFrame(Runtime, Self, 2);
-		Runtime.Field(Self, FieldId::EnemyPattern9AttackStep) =
-			IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyPattern9AttackStep), 1);
-		return;
-	}
-	default:
-		return;
 	}
 }
 

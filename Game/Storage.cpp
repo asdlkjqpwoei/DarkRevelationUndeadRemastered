@@ -1125,28 +1125,70 @@ GameValue EquipmentLogic::IconGroup(Engine& Runtime, GameValue Self)
 
 	switch (int(EquipmentLogic::IconIndex(Runtime, Self)))
 	{
-	case 0:
-	case 17:
-	case 34:
-		return 0;
-	case 1:
-	case 18:
-	case 35:
-		return 1;
-	case 2:
-	case 19:
-	case 36:
-		return 2;
-	case 3:
-	case 20:
-	case 37:
-		return 3;
-	case 4:
-	case 21:
-	case 38:
-		return 4;
-	default:
-		return -1;
+		case 0:
+		{
+			return 0;
+		}
+		case 17:
+		{
+			return 0;
+		}
+		case 34:
+		{
+			return 0;
+		}
+		case 1:
+		{
+			return 1;
+		}
+		case 18:
+		{
+			return 1;
+		}
+		case 35:
+		{
+			return 1;
+		}
+		case 2:
+		{
+			return 2;
+		}
+		case 19:
+		{
+			return 2;
+		}
+		case 36:
+		{
+			return 2;
+		}
+		case 3:
+		{
+			return 3;
+		}
+		case 20:
+		{
+			return 3;
+		}
+		case 37:
+		{
+			return 3;
+		}
+		case 4:
+		{
+			return 4;
+		}
+		case 21:
+		{
+			return 4;
+		}
+		case 38:
+		{
+			return 4;
+		}
+		default:
+		{
+			return -1;
+		}
 	}
 }
 

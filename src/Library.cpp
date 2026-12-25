@@ -125,11 +125,6 @@ GameValue Engine::CreatePlayer(GameValue Stream, GameValue ContentType)
 	return Player;
 }
 
-GameValue Engine::DisplayDevice(GameValue Application)
-{
-	return Device;
-}
-
 GameValue Engine::EnumerateValues(GameValue Table)
 {
 	GameValue Cursor = New(Kind::Enumeration);
@@ -156,18 +151,30 @@ GameValue Engine::GameAction(GameValue InputCanvas, GameValue KeyCode)
 {
 	switch (KeyCode)
 	{
-	case -1:
-		return 1;
-	case -2:
-		return 6;
-	case -3:
-		return 2;
-	case -4:
-		return 5;
-	case -5:
-		return 8;
-	default:
-		return 0;
+		case -1:
+		{
+			return 1;
+		}
+		case -2:
+		{
+			return 6;
+		}
+		case -3:
+		{
+			return 2;
+		}
+		case -4:
+		{
+			return 5;
+		}
+		case -5:
+		{
+			return 8;
+		}
+		default:
+		{
+			return 0;
+		}
 	}
 }
 

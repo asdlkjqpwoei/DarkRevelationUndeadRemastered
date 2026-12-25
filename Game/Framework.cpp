@@ -181,18 +181,30 @@ GameValue GameCanvasLogic::KeyMask(Engine& Runtime, GameValue Canvas, GameValue 
 
 	switch (Runtime.GameAction(Canvas, Key))
 	{
-	case 1:
-		return 1;
-	case 6:
-		return 2;
-	case 2:
-		return 4;
-	case 5:
-		return 8;
-	case 8:
-		return 16;
-	default:
-		return 0;
+		case 1:
+		{
+			return 1;
+		}
+		case 6:
+		{
+			return 2;
+		}
+		case 2:
+		{
+			return 4;
+		}
+		case 5:
+		{
+			return 8;
+		}
+		case 8:
+		{
+			return 16;
+		}
+		default:
+		{
+			return 0;
+		}
 	}
 }
 
@@ -332,56 +344,58 @@ void RegionRendererLogic::DrawRegion(Engine& Runtime,
 
 	switch (int(Transform))
 	{
-	case 1:
-	{
-		CropY = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
-		break;
-	}
-	case 2:
-	{
-		CropX = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
-		break;
-	}
-	case 3:
-	{
-		CropX = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
-		CropY = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
-		break;
-	}
-	case 4:
-	{
-		CropWidth = Height;
-		CropHeight = Width;
-		CropX = SourceY;
-		CropY = SourceX;
-		break;
-	}
-	case 5:
-	{
-		CropWidth = Height;
-		CropHeight = Width;
-		CropX = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
-		CropY = SourceX;
-		break;
-	}
-	case 6:
-	{
-		CropWidth = Height;
-		CropHeight = Width;
-		CropX = SourceY;
-		CropY = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
-		break;
-	}
-	case 7:
-	{
-		CropWidth = Height;
-		CropHeight = Width;
-		CropX = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
-		CropY = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
-		break;
-	}
-	default:
-		break;
+		case 1:
+		{
+			CropY = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
+			break;
+		}
+		case 2:
+		{
+			CropX = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
+			break;
+		}
+		case 3:
+		{
+			CropX = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
+			CropY = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
+			break;
+		}
+		case 4:
+		{
+			CropWidth = Height;
+			CropHeight = Width;
+			CropX = SourceY;
+			CropY = SourceX;
+			break;
+		}
+		case 5:
+		{
+			CropWidth = Height;
+			CropHeight = Width;
+			CropX = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
+			CropY = SourceX;
+			break;
+		}
+		case 6:
+		{
+			CropWidth = Height;
+			CropHeight = Width;
+			CropX = SourceY;
+			CropY = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
+			break;
+		}
+		case 7:
+		{
+			CropWidth = Height;
+			CropHeight = Width;
+			CropX = IntMath::Subtract(IntMath::Subtract(ImageHeight, SourceY), Height);
+			CropY = IntMath::Subtract(IntMath::Subtract(ImageWidth, SourceX), Width);
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	Runtime.IntersectClip(
@@ -392,48 +406,49 @@ void RegionRendererLogic::DrawRegion(Engine& Runtime,
 	const GameValue TargetX = 0;
 
 	GameValue TransformFlags = 0;
+
 	switch (int(Transform))
 	{
-	case 1:
-	{
-		TransformFlags = 16384;
-		break;
-	}
-	case 2:
-	{
-		TransformFlags = 8192;
-		break;
-	}
-	case 3:
-	{
-		TransformFlags = 180;
-		break;
-	}
-	case 4:
-	{
-		TransformFlags = 8462;
-		break;
-	}
-	case 5:
-	{
-		TransformFlags = 270;
-		break;
-	}
-	case 6:
-	{
-		TransformFlags = 90;
-		break;
-	}
-	case 7:
-	{
-		TransformFlags = 8282;
-		break;
-	}
-	default:
-	{
-		TransformFlags = 0;
-		break;
-	}
+		case 1:
+		{
+			TransformFlags = 16384;
+			break;
+		}
+		case 2:
+		{
+			TransformFlags = 8192;
+			break;
+		}
+		case 3:
+		{
+			TransformFlags = 180;
+			break;
+		}
+		case 4:
+		{
+			TransformFlags = 8462;
+			break;
+		}
+		case 5:
+		{
+			TransformFlags = 270;
+			break;
+		}
+		case 6:
+		{
+			TransformFlags = 90;
+			break;
+		}
+		case 7:
+		{
+			TransformFlags = 8282;
+			break;
+		}
+		default:
+		{
+			TransformFlags = 0;
+			break;
+		}
 	}
 
 	Runtime.DrawTransformedImage(

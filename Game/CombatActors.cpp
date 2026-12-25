@@ -931,13 +931,15 @@ void CombatantLogic::OnActionFinished(Engine& Runtime, GameValue Self)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
+	const int ActionId = int(AnimatedSpriteLogic::GetAction(Runtime, Self));
+
+	if (ActionId == 2)
 	{
-	case 2:
 		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
 		return;
-	case 3:
-	case 4:
+	}
+	else if (ActionId == 3 || ActionId == 4)
+	{
 		if (BattleSpriteLogic::GetElevation(Runtime, Self) > 0)
 		{
 			return;
@@ -971,7 +973,9 @@ void CombatantLogic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 		Behavior::CombatantOnActionComplete(Runtime, Self);
 		return;
-	default:
+	}
+	else
+	{
 		BattleSpriteLogic::OnActionFinished(Runtime, Self);
 		return;
 	}

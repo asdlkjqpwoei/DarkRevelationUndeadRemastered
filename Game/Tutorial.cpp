@@ -210,22 +210,17 @@ void TutorialLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 		Width2,
 		IntMath::ShiftLeft(Runtime.Field(Self, FieldId::TutorialPromptIndex), 1));
 
-	switch (int(Runtime.Field(Self, FieldId::TutorialStage)))
+	const int StageIndex = int(Runtime.Field(Self, FieldId::TutorialStage));
+
+	if (StageIndex == 1 || StageIndex == 3 || StageIndex == 7 || StageIndex == 9 || StageIndex == 13 ||
+		StageIndex == 17 || StageIndex == 21 || StageIndex == 24)
 	{
-	case 1:
-	case 3:
-	case 7:
-	case 9:
-	case 13:
-	case 17:
-	case 21:
-	case 24:
 		ParagraphLogic::Draw(Runtime, Runtime.Field(Self, FieldId::TutorialDialogue), Context);
 		Behavior::PictureDraw(Runtime, Runtime.Field(Self, FieldId::TutorialPortrait), Context);
 		return;
-	default:
-		return;
 	}
+
+	return;
 }
 
 void TutorialLogic::EnterStage(Engine& Runtime, GameValue Self, GameValue InTutorialStage)
@@ -236,129 +231,148 @@ void TutorialLogic::EnterStage(Engine& Runtime, GameValue Self, GameValue InTuto
 
 	switch (int(InTutorialStage))
 	{
-	case 4:
-	{
-		CombatLogic::SetWidgetX(Runtime, Self, Runtime.Field(Self, FieldId::TutorialWidget));
-		const GameValue Widget = Runtime.Field(Self, FieldId::TutorialWidget);
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero));
-		WidgetLogic::MoveTo(
-			Runtime, Widget, ScreenX, Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::CombatHero)));
-		TutorialLogic::SpawnWave(Runtime, Self, 0);
-		return;
-	}
-	case 11:
-	{
-		const GameValue Bounds = Runtime.New(Kind::Bounds);
-		const GameValue LeftLimit =
-			IntMath::Subtract(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero)),
-				LayoutRules::TutorialEnterStageScreenXInset);
-		BoundsLogic::InitializeBoundsState(
-			Runtime, Bounds, LeftLimit, 0, 0, WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)));
-		CombatLogic::SetBoundsY(Runtime, Self, Bounds);
-		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-		const GameValue Bounds2 = Runtime.New(Kind::Bounds);
-		const GameValue RightLimit =
-			IntMath::Subtract(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero)),
-				LayoutRules::TutorialEnterStageScreenXInset);
-		const GameValue RightExtent =
-			IntMath::Add(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero)),
-				LayoutRules::TutorialEnterStageScreenXOffset);
-		BoundsLogic::InitializeBoundsState(Runtime,
-			Bounds2,
-			RightLimit,
-			0,
-			RightExtent,
-			WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)));
-		HeroActorLogic::SetMovementBounds(Runtime, Hero, Bounds2);
-		CombatLogic::SetWidgetX(Runtime, Self, Runtime.Field(Self, FieldId::CombatHero));
-		WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::TutorialDirectionPrompt), 1);
-		WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::CombatBattleHud), 1);
-		WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::CombatSkillBar), 1);
-		return;
-	}
-	case 14:
-	{
-		switch (int(Runtime.Field(Self, FieldId::TutorialStageStep)))
+		case 4:
 		{
-		case 0:
-		{
-			HeroSkillLogic::SetLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0));
-			SaveGameLogic::SetShortcut(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0), 0);
-			const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-			Behavior::HeroActorAssignSkill(Runtime, Hero, SaveGameLogic::ReadSlotSkill(Runtime, 0));
+			CombatLogic::SetWidgetX(Runtime, Self, Runtime.Field(Self, FieldId::TutorialWidget));
+			const GameValue Widget = Runtime.Field(Self, FieldId::TutorialWidget);
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero));
+			WidgetLogic::MoveTo(
+				Runtime, Widget, ScreenX, Behavior::WidgetScreenY(Runtime, Runtime.Field(Self, FieldId::CombatHero)));
+			TutorialLogic::SpawnWave(Runtime, Self, 0);
 			return;
 		}
-		case 1:
+		case 11:
 		{
-			HeroSkillLogic::SetLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 6));
-			SaveGameLogic::SetShortcut(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 6), 0);
+			const GameValue Bounds = Runtime.New(Kind::Bounds);
+			const GameValue LeftLimit =
+				IntMath::Subtract(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero)),
+					LayoutRules::TutorialEnterStageScreenXInset);
+			BoundsLogic::InitializeBoundsState(Runtime,
+				Bounds,
+				LeftLimit,
+				0,
+				0,
+				WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)));
+			CombatLogic::SetBoundsY(Runtime, Self, Bounds);
 			const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-			Behavior::HeroActorAssignSkill(Runtime, Hero, SaveGameLogic::ReadSlotSkill(Runtime, 6));
+			const GameValue Bounds2 = Runtime.New(Kind::Bounds);
+			const GameValue RightLimit =
+				IntMath::Subtract(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero)),
+					LayoutRules::TutorialEnterStageScreenXInset);
+			const GameValue RightExtent =
+				IntMath::Add(Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero)),
+					LayoutRules::TutorialEnterStageScreenXOffset);
+			BoundsLogic::InitializeBoundsState(Runtime,
+				Bounds2,
+				RightLimit,
+				0,
+				RightExtent,
+				WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)));
+			HeroActorLogic::SetMovementBounds(Runtime, Hero, Bounds2);
+			CombatLogic::SetWidgetX(Runtime, Self, Runtime.Field(Self, FieldId::CombatHero));
+			WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::TutorialDirectionPrompt), 1);
+			WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::CombatBattleHud), 1);
+			WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::CombatSkillBar), 1);
 			return;
 		}
-		case 2:
+		case 14:
 		{
-			HeroSkillLogic::SetLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0));
-			SaveGameLogic::SetShortcut(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0), 0);
-			const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-			Behavior::HeroActorAssignSkill(Runtime, Hero, SaveGameLogic::ReadSlotSkill(Runtime, 0));
+			switch (int(Runtime.Field(Self, FieldId::TutorialStageStep)))
+			{
+				case 0:
+				{
+					HeroSkillLogic::SetLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0));
+					SaveGameLogic::SetShortcut(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0), 0);
+					const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
+					Behavior::HeroActorAssignSkill(Runtime, Hero, SaveGameLogic::ReadSlotSkill(Runtime, 0));
+					return;
+				}
+				case 1:
+				{
+					HeroSkillLogic::SetLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 6));
+					SaveGameLogic::SetShortcut(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 6), 0);
+					const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
+					Behavior::HeroActorAssignSkill(Runtime, Hero, SaveGameLogic::ReadSlotSkill(Runtime, 6));
+					return;
+				}
+				case 2:
+				{
+					HeroSkillLogic::SetLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0));
+					SaveGameLogic::SetShortcut(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 0), 0);
+					const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
+					Behavior::HeroActorAssignSkill(Runtime, Hero, SaveGameLogic::ReadSlotSkill(Runtime, 0));
+					return;
+				}
+				default:
+				{
+					return;
+				}
+			}
+		}
+		case 15:
+		{
+			WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::TutorialDirectionPrompt), 1);
+			return;
+		}
+		case 17:
+		{
+			if (HeroStatsLogic::Level(Runtime, SaveGameLogic::CurrentHero(Runtime)) >= 2)
+			{
+				return;
+			}
+
+			Behavior::HeroActorAddLevelUpEffect(Runtime, Runtime.Field(Self, FieldId::CombatHero));
+			return;
+		}
+		case 18:
+		{
+			CombatLogic::SetBoundsY(Runtime, Self, 0);
+			HeroActorLogic::SetMovementBounds(Runtime, Runtime.Field(Self, FieldId::CombatHero), 0);
+			const GameValue CopyEnemies =
+				BattlefieldLogic::CopyEnemies(Runtime, Runtime.Field(Self, FieldId::CombatArena));
+
+			for (GameValue Index = 0; Index < Runtime.Length(CopyEnemies); Index = IntMath::Add(Index, 1))
+			{
+				const GameValue Element = Runtime.At(CopyEnemies, Index);
+				Runtime.Check(Element, Kind::EnemyActor);
+				EnemyActorLogic::SetStageFlag(Runtime, Element, 1);
+			}
+
+			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+			const GameValue GameMenu = Runtime.New(Kind::GameMenu);
+			GameMenuLogic::OpenMenuAtTab(Runtime, GameMenu, 0, 0);
+			Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
+			return;
+		}
+		case 21:
+		{
+			return;
+		}
+		case 23:
+		{
+			return;
+		}
+		case 24:
+		{
+			BattleSpriteLogic::FaceDirection(Runtime, Runtime.Field(Self, FieldId::CombatHero), 2);
+			TutorialLogic::SpawnWave(Runtime, Self, 1);
+			return;
+		}
+		case 99:
+		{
+			SaveGameLogic::CompleteTutorial(Runtime, 1);
+			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+			const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+			const GameValue TownScene = Runtime.New(Kind::TownScene);
+			TownSceneLogic::PrepareTownScene(Runtime, TownScene);
+			SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TownScene);
+			Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
 			return;
 		}
 		default:
-			return;
-		}
-	}
-	case 15:
-		WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Self, FieldId::TutorialDirectionPrompt), 1);
-		return;
-	case 17:
-		if (HeroStatsLogic::Level(Runtime, SaveGameLogic::CurrentHero(Runtime)) >= 2)
 		{
 			return;
 		}
-
-		Behavior::HeroActorAddLevelUpEffect(Runtime, Runtime.Field(Self, FieldId::CombatHero));
-		return;
-	case 18:
-	{
-		CombatLogic::SetBoundsY(Runtime, Self, 0);
-		HeroActorLogic::SetMovementBounds(Runtime, Runtime.Field(Self, FieldId::CombatHero), 0);
-		const GameValue CopyEnemies = BattlefieldLogic::CopyEnemies(Runtime, Runtime.Field(Self, FieldId::CombatArena));
-
-		for (GameValue Index = 0; Index < Runtime.Length(CopyEnemies); Index = IntMath::Add(Index, 1))
-		{
-			const GameValue Element = Runtime.At(CopyEnemies, Index);
-			Runtime.Check(Element, Kind::EnemyActor);
-			EnemyActorLogic::SetStageFlag(Runtime, Element, 1);
-		}
-
-		const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-		const GameValue GameMenu = Runtime.New(Kind::GameMenu);
-		GameMenuLogic::OpenMenuAtTab(Runtime, GameMenu, 0, 0);
-		Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
-		return;
-	}
-	case 21:
-		return;
-	case 23:
-		return;
-	case 24:
-		BattleSpriteLogic::FaceDirection(Runtime, Runtime.Field(Self, FieldId::CombatHero), 2);
-		TutorialLogic::SpawnWave(Runtime, Self, 1);
-		return;
-	case 99:
-	{
-		SaveGameLogic::CompleteTutorial(Runtime, 1);
-		const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-		const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-		const GameValue TownScene = Runtime.New(Kind::TownScene);
-		TownSceneLogic::PrepareTownScene(Runtime, TownScene);
-		SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TownScene);
-		Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -388,43 +402,90 @@ bool TutorialLogic::HandleInput(Engine& Runtime, GameValue Tutorial, GameValue E
 
 	switch (Stage)
 	{
-	case 11:
-		if (EventType != Held || !IsPracticeKey(ButtonMask))
+		case 11:
+		{
+			if (EventType != Held || !IsPracticeKey(ButtonMask))
+			{
+				return false;
+			}
+
+			PracticeMovement(Runtime, Tutorial, ButtonMask);
+			break;
+		}
+		case 15:
+		{
+			if (EventType == Pressed && ButtonMask == 262144)
+			{
+				WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Tutorial, FieldId::TutorialDirectionPrompt), 0);
+				TutorialLogic::EnterStage(Runtime, Tutorial, 16);
+			}
+			else if (EventType != Held || !IsPracticeKey(ButtonMask))
+			{
+				return false;
+			}
+
+			break;
+		}
+		case 0:
 		{
 			return false;
 		}
-
-		PracticeMovement(Runtime, Tutorial, ButtonMask);
-		break;
-	case 15:
-		if (EventType == Pressed && ButtonMask == 262144)
-		{
-			WidgetLogic::SetDrawEnabled(Runtime, Runtime.Field(Tutorial, FieldId::TutorialDirectionPrompt), 0);
-			TutorialLogic::EnterStage(Runtime, Tutorial, 16);
-		}
-		else if (EventType != Held || !IsPracticeKey(ButtonMask))
+		case 2:
 		{
 			return false;
 		}
-
-		break;
-	case 0:
-	case 2:
-	case 4:
-	case 5:
-	case 6:
-	case 8:
-	case 10:
-	case 14:
-	case 16:
-	case 18:
-	case 20:
-	case 22:
-	case 23:
-	case 25:
-		return false;
-	default:
-		break;
+		case 4:
+		{
+			return false;
+		}
+		case 5:
+		{
+			return false;
+		}
+		case 6:
+		{
+			return false;
+		}
+		case 8:
+		{
+			return false;
+		}
+		case 10:
+		{
+			return false;
+		}
+		case 14:
+		{
+			return false;
+		}
+		case 16:
+		{
+			return false;
+		}
+		case 18:
+		{
+			return false;
+		}
+		case 20:
+		{
+			return false;
+		}
+		case 22:
+		{
+			return false;
+		}
+		case 23:
+		{
+			return false;
+		}
+		case 25:
+		{
+			return false;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	return CombatLogic::HandleInput(Runtime, Tutorial, EventType, ButtonMask);
@@ -737,129 +798,15 @@ void TutorialLogic::Tick(Engine& Runtime, GameValue Self)
 	CombatLogic::Tick(Runtime, Self);
 
 	GameValue PracticeComplete = 0;
-	switch (int(Runtime.Field(Self, FieldId::TutorialStage)))
-	{
-	case 0:
-		if (TutorialLogic::AdvancePrompt(Runtime, Self) == 0)
-		{
-			return;
-		}
+	const int StageIndex = int(Runtime.Field(Self, FieldId::TutorialStage));
 
-		TutorialLogic::EnterStage(Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::TutorialStage), 1));
-		return;
-	case 1:
-	case 3:
-	case 7:
-	case 9:
-	case 13:
-	case 17:
-	case 21:
-	case 24:
+	if (StageIndex == 1 || StageIndex == 3 || StageIndex == 7 || StageIndex == 9 || StageIndex == 13 ||
+		StageIndex == 17 || StageIndex == 21 || StageIndex == 24)
+	{
 		ParagraphLogic::Tick(Runtime, Runtime.Field(Self, FieldId::TutorialDialogue));
 		return;
-	case 2:
-	{
-		GameValue Index = 0;
-
-		while (Index < 3)
-		{
-			HeroActorLogic::Move(Runtime,
-				Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index),
-				AttackRules::TutorialTickDeltaX,
-				0);
-			Index = IntMath::Add(Index, 1);
-		}
-
-		if (Behavior::WidgetScreenX(Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), 0)) < 200)
-		{
-			return;
-		}
-
-		TutorialLogic::EnterStage(Runtime, Self, 3);
-		return;
 	}
-	case 4:
-	{
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TutorialWidget));
-
-		if (ScreenX < IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
-						  LayoutRules::TutorialTickWidthInset))
-		{
-			WidgetLogic::MoveBy(
-				Runtime, Runtime.Field(Self, FieldId::TutorialWidget), AttackRules::TutorialTickDeltaXStep2, 0);
-			return;
-		}
-
-		TutorialLogic::EnterStage(Runtime, Self, 5);
-		Runtime.Field(Self, FieldId::TutorialHoldTicks) = Timing::TutorialTickHoldTicks;
-		return;
-	}
-	case 5:
-		if (Runtime.Field(Self, FieldId::TutorialHoldTicks) <= 0)
-		{
-			TutorialLogic::EnterStage(Runtime, Self, 6);
-			return;
-		}
-
-		Runtime.Field(Self, FieldId::TutorialHoldTicks) =
-			IntMath::Subtract(Runtime.Field(Self, FieldId::TutorialHoldTicks), 1);
-		return;
-	case 6:
-	{
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TutorialWidget));
-
-		if (ScreenX <= Behavior::WidgetScreenX(Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), 0)))
-		{
-			TutorialLogic::EnterStage(Runtime, Self, 7);
-			return;
-		}
-
-		WidgetLogic::MoveBy(
-			Runtime, Runtime.Field(Self, FieldId::TutorialWidget), AttackRules::TutorialTickDeltaXStep3, 0);
-		return;
-	}
-	case 8:
-	{
-		GameValue Index = 1;
-
-		for (GameValue Index2 = 0; Index2 < 3; Index2 = IntMath::Add(Index2, 1))
-		{
-			if (Index2 != Runtime.Field(Self, FieldId::TutorialStageStep))
-			{
-				HeroActorLogic::Move(Runtime,
-					Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2),
-					AttackRules::TutorialTickDeltaXStep4,
-					0);
-
-				if (Behavior::WidgetScreenX(Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2)) >
-					80)
-				{
-					Index = 0;
-				}
-				else
-				{
-					if (WidgetLogic::ParentGroup(
-							Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2)) != 0)
-					{
-						const GameValue Arena = Runtime.Field(Self, FieldId::CombatArena);
-						WidgetGroupLogic::RemoveChild(
-							Runtime, Arena, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2));
-					}
-				}
-			}
-		}
-
-		if (Index == 0)
-		{
-			return;
-		}
-
-		TutorialLogic::EnterStage(Runtime, Self, 9);
-		return;
-	}
-	case 10:
-	case 14:
-	case 18:
+	else if (StageIndex == 10 || StageIndex == 14 || StageIndex == 18)
 	{
 		if (Runtime.Field(Self, FieldId::TutorialPromptIndex) > 0)
 		{
@@ -883,9 +830,8 @@ void TutorialLogic::Tick(Engine& Runtime, GameValue Self)
 		TutorialLogic::EnterStage(Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::TutorialStage), 1));
 		return;
 	}
-	case 12:
-	case 16:
-	case 20:
+	else if (StageIndex == 12 || StageIndex == 16 || StageIndex == 20)
+	{
 		if (AnimatedSpriteLogic::GetAction(Runtime, Runtime.Field(Self, FieldId::CombatHero)) != 0)
 		{
 			return;
@@ -898,35 +844,154 @@ void TutorialLogic::Tick(Engine& Runtime, GameValue Self)
 
 		TutorialLogic::EnterStage(Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::TutorialStage), 1));
 		return;
-	case 23:
-	{
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero));
+	}
 
-		if (ScreenX > IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
-						  LayoutRules::TutorialTickWidthInsetStep2))
+	switch (StageIndex)
+	{
+		case 0:
 		{
-			TutorialLogic::EnterStage(Runtime, Self, 24);
+			if (TutorialLogic::AdvancePrompt(Runtime, Self) == 0)
+			{
+				return;
+			}
+
+			TutorialLogic::EnterStage(Runtime, Self, IntMath::Add(Runtime.Field(Self, FieldId::TutorialStage), 1));
 			return;
 		}
+		case 2:
+		{
+			GameValue Index = 0;
 
-		HeroActorLogic::Move(Runtime, Runtime.Field(Self, FieldId::CombatHero), AttackRules::TutorialTickDeltaX, 0);
-		return;
-	}
-	case 25:
-	{
-		HeroActorLogic::Move(Runtime, Runtime.Field(Self, FieldId::CombatHero), AttackRules::TutorialTickDeltaX, 0);
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero));
+			while (Index < 3)
+			{
+				HeroActorLogic::Move(Runtime,
+					Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index),
+					AttackRules::TutorialTickDeltaX,
+					0);
+				Index = IntMath::Add(Index, 1);
+			}
 
-		if (ScreenX <= IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
-						   LayoutRules::TutorialTickWidthInsetStep3))
+			if (Behavior::WidgetScreenX(Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), 0)) < 200)
+			{
+				return;
+			}
+
+			TutorialLogic::EnterStage(Runtime, Self, 3);
+			return;
+		}
+		case 4:
+		{
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TutorialWidget));
+
+			if (ScreenX < IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
+							  LayoutRules::TutorialTickWidthInset))
+			{
+				WidgetLogic::MoveBy(
+					Runtime, Runtime.Field(Self, FieldId::TutorialWidget), AttackRules::TutorialTickDeltaXStep2, 0);
+				return;
+			}
+
+			TutorialLogic::EnterStage(Runtime, Self, 5);
+			Runtime.Field(Self, FieldId::TutorialHoldTicks) = Timing::TutorialTickHoldTicks;
+			return;
+		}
+		case 5:
+		{
+			if (Runtime.Field(Self, FieldId::TutorialHoldTicks) <= 0)
+			{
+				TutorialLogic::EnterStage(Runtime, Self, 6);
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::TutorialHoldTicks) =
+				IntMath::Subtract(Runtime.Field(Self, FieldId::TutorialHoldTicks), 1);
+			return;
+		}
+		case 6:
+		{
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::TutorialWidget));
+
+			if (ScreenX <=
+				Behavior::WidgetScreenX(Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), 0)))
+			{
+				TutorialLogic::EnterStage(Runtime, Self, 7);
+				return;
+			}
+
+			WidgetLogic::MoveBy(
+				Runtime, Runtime.Field(Self, FieldId::TutorialWidget), AttackRules::TutorialTickDeltaXStep3, 0);
+			return;
+		}
+		case 8:
+		{
+			GameValue Index = 1;
+
+			for (GameValue Index2 = 0; Index2 < 3; Index2 = IntMath::Add(Index2, 1))
+			{
+				if (Index2 != Runtime.Field(Self, FieldId::TutorialStageStep))
+				{
+					HeroActorLogic::Move(Runtime,
+						Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2),
+						AttackRules::TutorialTickDeltaXStep4,
+						0);
+
+					if (Behavior::WidgetScreenX(
+							Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2)) > 80)
+					{
+						Index = 0;
+					}
+					else
+					{
+						if (WidgetLogic::ParentGroup(
+								Runtime, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2)) != 0)
+						{
+							const GameValue Arena = Runtime.Field(Self, FieldId::CombatArena);
+							WidgetGroupLogic::RemoveChild(
+								Runtime, Arena, Runtime.At(Runtime.Field(Self, FieldId::TutorialHeroes), Index2));
+						}
+					}
+				}
+			}
+
+			if (Index == 0)
+			{
+				return;
+			}
+
+			TutorialLogic::EnterStage(Runtime, Self, 9);
+			return;
+		}
+		case 23:
+		{
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero));
+
+			if (ScreenX > IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
+							  LayoutRules::TutorialTickWidthInsetStep2))
+			{
+				TutorialLogic::EnterStage(Runtime, Self, 24);
+				return;
+			}
+
+			HeroActorLogic::Move(Runtime, Runtime.Field(Self, FieldId::CombatHero), AttackRules::TutorialTickDeltaX, 0);
+			return;
+		}
+		case 25:
+		{
+			HeroActorLogic::Move(Runtime, Runtime.Field(Self, FieldId::CombatHero), AttackRules::TutorialTickDeltaX, 0);
+			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Runtime.Field(Self, FieldId::CombatHero));
+
+			if (ScreenX <= IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
+							   LayoutRules::TutorialTickWidthInsetStep3))
+			{
+				return;
+			}
+
+			TutorialLogic::EnterStage(Runtime, Self, 99);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		TutorialLogic::EnterStage(Runtime, Self, 99);
-		return;
-	}
-	default:
-		return;
 	}
 }

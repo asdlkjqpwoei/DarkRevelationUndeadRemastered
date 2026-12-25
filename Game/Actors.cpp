@@ -214,30 +214,30 @@ GameValue HeroActorLogic::CreateHeroByClass(Engine& Runtime, GameValue Combat, G
 
 	switch (int(Profession))
 	{
-	case 0:
-	{
-		const GameValue RageHero = Runtime.New(Kind::RageHero);
-		RageHeroLogic::InitializeKnight(Runtime, RageHero, Combat);
-		return RageHero;
-	}
-	case 1:
-	{
-		const GameValue EnergyHero = Runtime.New(Kind::EnergyHero);
-		EnergyHeroLogic::InitializeHunter(Runtime, EnergyHero, Combat);
-		return EnergyHero;
-	}
-	case 2:
-	{
-		const GameValue ManaHero = Runtime.New(Kind::ManaHero);
-		ManaHeroLogic::InitializeWitch(Runtime, ManaHero, Combat);
-		return ManaHero;
-	}
-	default:
-	{
-		const GameValue RageHero = Runtime.New(Kind::RageHero);
-		RageHeroLogic::InitializeKnight(Runtime, RageHero, Combat);
-		return RageHero;
-	}
+		case 0:
+		{
+			const GameValue RageHero = Runtime.New(Kind::RageHero);
+			RageHeroLogic::InitializeKnight(Runtime, RageHero, Combat);
+			return RageHero;
+		}
+		case 1:
+		{
+			const GameValue EnergyHero = Runtime.New(Kind::EnergyHero);
+			EnergyHeroLogic::InitializeHunter(Runtime, EnergyHero, Combat);
+			return EnergyHero;
+		}
+		case 2:
+		{
+			const GameValue ManaHero = Runtime.New(Kind::ManaHero);
+			ManaHeroLogic::InitializeWitch(Runtime, ManaHero, Combat);
+			return ManaHero;
+		}
+		default:
+		{
+			const GameValue RageHero = Runtime.New(Kind::RageHero);
+			RageHeroLogic::InitializeKnight(Runtime, RageHero, Combat);
+			return RageHero;
+		}
 	}
 }
 
@@ -752,24 +752,30 @@ void HeroActorLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 0:
-		if (Runtime.Field(Self, FieldId::HeroActorMoving) == 0)
+		case 0:
+		{
+			if (Runtime.Field(Self, FieldId::HeroActorMoving) == 0)
+			{
+				return;
+			}
+
+			Behavior::AnimatedSpriteStartAction(Runtime, Self, 1);
+			return;
+		}
+		case 1:
+		{
+			if (Runtime.Field(Self, FieldId::HeroActorMoving) == 0)
+			{
+				Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+			}
+
+			Runtime.Field(Self, FieldId::HeroActorMoving) = 0;
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 1);
-		return;
-	case 1:
-		if (Runtime.Field(Self, FieldId::HeroActorMoving) == 0)
-		{
-			Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-		}
-
-		Runtime.Field(Self, FieldId::HeroActorMoving) = 0;
-		return;
-	default:
-		return;
 	}
 }
 

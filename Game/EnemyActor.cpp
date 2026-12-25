@@ -243,116 +243,119 @@ void EnemyActorLogic::ChooseDirection(Engine& Runtime, GameValue Self, GameValue
 
 	switch (int(MovementPhase))
 	{
-	case 0:
-	{
-		const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		const GameValue RankEntry =
-			Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
-		const GameValue DirectionChoices2 = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		Runtime.Field(Self, FieldId::EnemyActorDirection) = GameRandomLogic::NextInRange(Runtime,
-			RankEntry,
-			Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
-		return;
-	}
-	case 1:
-	{
-		if (GameRandomLogic::NextBelow(Runtime, CombatUnits::Percent) < CombatRules::RandomDirectionChance)
+		case 0:
 		{
-			const GameValue DirectionParameter = EnemyActorLogic::DirectionParameter(Runtime, Self, 0);
-			const GameValue HorizontalRange = GameRandomLogic::NextInRange(
-				Runtime, DirectionParameter, EnemyActorLogic::DirectionParameter(Runtime, Self, 1));
-			const GameValue DirectionParameter2 = EnemyActorLogic::DirectionParameter(Runtime, Self, 2);
-			const GameValue RandomOffset = GameRandomLogic::NextInRange(
-				Runtime, DirectionParameter2, EnemyActorLogic::DirectionParameter(Runtime, Self, 3));
-			GameValue ScreenX = Behavior::WidgetScreenX(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-			GameValue ScreenY = Behavior::WidgetScreenY(
-				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-
-			if (Behavior::WidgetScreenX(Runtime, Self) == ScreenX && Behavior::WidgetScreenY(Runtime, Self) == ScreenY)
+			const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+			const GameValue RankEntry =
+				Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
+			const GameValue DirectionChoices2 = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+			Runtime.Field(Self, FieldId::EnemyActorDirection) = GameRandomLogic::NextInRange(Runtime,
+				RankEntry,
+				Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
+			return;
+		}
+		case 1:
+		{
+			if (GameRandomLogic::NextBelow(Runtime, CombatUnits::Percent) < CombatRules::RandomDirectionChance)
 			{
-				ScreenX = IntMath::Add(ScreenX,
-					GameRandomLogic::NextInRange(Runtime, IntMath::Subtract(0, HorizontalRange), HorizontalRange));
-				ScreenY = IntMath::Add(
-					ScreenY, GameRandomLogic::NextInRange(Runtime, IntMath::Subtract(0, RandomOffset), RandomOffset));
+				const GameValue DirectionParameter = EnemyActorLogic::DirectionParameter(Runtime, Self, 0);
+				const GameValue HorizontalRange = GameRandomLogic::NextInRange(
+					Runtime, DirectionParameter, EnemyActorLogic::DirectionParameter(Runtime, Self, 1));
+				const GameValue DirectionParameter2 = EnemyActorLogic::DirectionParameter(Runtime, Self, 2);
+				const GameValue RandomOffset = GameRandomLogic::NextInRange(
+					Runtime, DirectionParameter2, EnemyActorLogic::DirectionParameter(Runtime, Self, 3));
+				GameValue ScreenX = Behavior::WidgetScreenX(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+				GameValue ScreenY = Behavior::WidgetScreenY(
+					Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+
+				if (Behavior::WidgetScreenX(Runtime, Self) == ScreenX &&
+					Behavior::WidgetScreenY(Runtime, Self) == ScreenY)
+				{
+					ScreenX = IntMath::Add(ScreenX,
+						GameRandomLogic::NextInRange(Runtime, IntMath::Subtract(0, HorizontalRange), HorizontalRange));
+					ScreenY = IntMath::Add(ScreenY,
+						GameRandomLogic::NextInRange(Runtime, IntMath::Subtract(0, RandomOffset), RandomOffset));
+				}
+				else
+				{
+					if (Behavior::WidgetScreenX(Runtime, Self) != ScreenX)
+					{
+						if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX)
+						{
+							ScreenX = IntMath::Subtract(ScreenX, GameRandomLogic::NextBelow(Runtime, HorizontalRange));
+						}
+						else
+						{
+							ScreenX = IntMath::Add(ScreenX, GameRandomLogic::NextBelow(Runtime, HorizontalRange));
+						}
+					}
+
+					if (Behavior::WidgetScreenY(Runtime, Self) != ScreenY)
+					{
+						if (Behavior::WidgetScreenY(Runtime, Self) > ScreenY)
+						{
+							ScreenY = IntMath::Subtract(ScreenY, GameRandomLogic::NextBelow(Runtime, RandomOffset));
+						}
+						else
+						{
+							ScreenY = IntMath::Add(ScreenY, GameRandomLogic::NextBelow(Runtime, RandomOffset));
+						}
+					}
+				}
+
+				EnemyActorLogic::SetTargetPosition(Runtime, Self, ScreenX, ScreenY);
 			}
 			else
 			{
-				if (Behavior::WidgetScreenX(Runtime, Self) != ScreenX)
-				{
-					if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX)
-					{
-						ScreenX = IntMath::Subtract(ScreenX, GameRandomLogic::NextBelow(Runtime, HorizontalRange));
-					}
-					else
-					{
-						ScreenX = IntMath::Add(ScreenX, GameRandomLogic::NextBelow(Runtime, HorizontalRange));
-					}
-				}
-
-				if (Behavior::WidgetScreenY(Runtime, Self) != ScreenY)
-				{
-					if (Behavior::WidgetScreenY(Runtime, Self) > ScreenY)
-					{
-						ScreenY = IntMath::Subtract(ScreenY, GameRandomLogic::NextBelow(Runtime, RandomOffset));
-					}
-					else
-					{
-						ScreenY = IntMath::Add(ScreenY, GameRandomLogic::NextBelow(Runtime, RandomOffset));
-					}
-				}
+				const GameValue DestinationX = GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::EnemyActorChooseDirectionMinimum,
+					IntMath::Subtract(WidgetLogic::Width(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
+						AttackRules::EnemyActorChooseDirectionWidthInset));
+				const GameValue RandomOffset = GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::EnemyActorChooseDirectionMinimum,
+					IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
+						AttackRules::EnemyActorChooseDirectionHeightInset));
+				EnemyActorLogic::SetTargetPosition(Runtime, Self, DestinationX, RandomOffset);
 			}
 
-			EnemyActorLogic::SetTargetPosition(Runtime, Self, ScreenX, ScreenY);
+			const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+			const GameValue RankEntry =
+				Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
+			const GameValue DirectionChoices2 = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+			Runtime.Field(Self, FieldId::EnemyActorDirection) = GameRandomLogic::NextInRange(Runtime,
+				RankEntry,
+				Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
+			return;
 		}
-		else
+		case 2:
 		{
-			const GameValue DestinationX = GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyActorChooseDirectionMinimum,
-				IntMath::Subtract(WidgetLogic::Width(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
-					AttackRules::EnemyActorChooseDirectionWidthInset));
-			const GameValue RandomOffset = GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyActorChooseDirectionMinimum,
-				IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
-					AttackRules::EnemyActorChooseDirectionHeightInset));
-			EnemyActorLogic::SetTargetPosition(Runtime, Self, DestinationX, RandomOffset);
+			const GameValue ScreenX = Behavior::WidgetScreenX(
+				Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
+
+			if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX)
+			{
+				BattleSpriteLogic::FaceDirection(Runtime, Self, 2);
+			}
+			else
+			{
+				BattleSpriteLogic::FaceDirection(Runtime, Self, 0);
+			}
+
+			Behavior::CombatantStartAttack(Runtime, Self);
+			const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+			const GameValue RankEntry =
+				Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
+			const GameValue DirectionChoices2 = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+			Runtime.Field(Self, FieldId::EnemyActorDirection) = GameRandomLogic::NextInRange(Runtime,
+				RankEntry,
+				Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
+			return;
 		}
-
-		const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		const GameValue RankEntry =
-			Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
-		const GameValue DirectionChoices2 = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		Runtime.Field(Self, FieldId::EnemyActorDirection) = GameRandomLogic::NextInRange(Runtime,
-			RankEntry,
-			Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
-		return;
-	}
-	case 2:
-	{
-		const GameValue ScreenX = Behavior::WidgetScreenX(
-			Runtime, CombatLogic::GetHero(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)));
-
-		if (Behavior::WidgetScreenX(Runtime, Self) > ScreenX)
+		default:
 		{
-			BattleSpriteLogic::FaceDirection(Runtime, Self, 2);
+			return;
 		}
-		else
-		{
-			BattleSpriteLogic::FaceDirection(Runtime, Self, 0);
-		}
-
-		Behavior::CombatantStartAttack(Runtime, Self);
-		const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		const GameValue RankEntry =
-			Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
-		const GameValue DirectionChoices2 = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		Runtime.Field(Self, FieldId::EnemyActorDirection) = GameRandomLogic::NextInRange(Runtime,
-			RankEntry,
-			Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -762,11 +765,9 @@ void EnemyActorLogic::OnActionComplete(Engine& Runtime, GameValue Self)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::EnemyActorUpdatePhase)))
-	{
-	case 0:
-	case 1:
-	case 2:
+	const int UpdatePhase = int(Runtime.Field(Self, FieldId::EnemyActorUpdatePhase));
+
+	if (UpdatePhase == 0 || UpdatePhase == 1 || UpdatePhase == 2)
 	{
 		const GameValue ActionDelay =
 			Runtime.Field(Self, FieldId::EnemyActorRank) >= 2 ? Timing::BossActionDelay : Timing::NormalActionDelay;
@@ -855,7 +856,8 @@ void EnemyActorLogic::OnActionComplete(Engine& Runtime, GameValue Self)
 		BattlefieldLogic::AddChild(Runtime, Arena2, SummonSprite2);
 		return;
 	}
-	case 4:
+	else if (UpdatePhase == 4)
+	{
 		if (Runtime.Field(Self, FieldId::EnemyActorRank) != 0)
 		{
 			return;
@@ -868,23 +870,25 @@ void EnemyActorLogic::OnActionComplete(Engine& Runtime, GameValue Self)
 
 		WidgetLogic::SetVisible(Runtime, Self, 0);
 		return;
-	default:
-		return;
 	}
+
+	return;
 }
 
 void EnemyActorLogic::OnActionFinished(Engine& Runtime, GameValue Self)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
+	const int ActionId = int(AnimatedSpriteLogic::GetAction(Runtime, Self));
+
+	if (ActionId == 2 || ActionId == 5)
 	{
-	case 2:
-	case 5:
 		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
 		EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
 		return;
-	default:
+	}
+	else
+	{
 		CombatantLogic::OnActionFinished(Runtime, Self);
 		return;
 	}
@@ -1268,44 +1272,46 @@ GameValue EnemyActorLogic::SpawnForType(Engine& Runtime, GameValue Battle, GameV
 	// Bosses own their animation setup. Ordinary and elite encounters share constructors.
 	switch (int(Type))
 	{
-	case 18:
-	{
-		const GameValue Boss = Runtime.New(Kind::EnemyPattern18);
-		EnemyPattern18Logic::SpawnEnemyPattern18(Runtime, Boss, Battle, Variant);
-		return Boss;
-	}
-	case 19:
-	{
-		const GameValue Boss = Runtime.New(Kind::EnemyPattern19);
-		EnemyPattern19Logic::SpawnEnemyPattern19(Runtime, Boss, Battle, Variant);
-		return Boss;
-	}
-	case 20:
-	{
-		const GameValue Boss = Runtime.New(Kind::EnemyPattern20);
-		EnemyPattern20Logic::SpawnEnemyPattern20(Runtime, Boss, Battle, Variant);
-		return Boss;
-	}
-	case 21:
-	{
-		const GameValue Boss = Runtime.New(Kind::EnemyPattern21);
-		EnemyPattern21Logic::SpawnEnemyPattern21(Runtime, Boss, Battle, Variant);
-		return Boss;
-	}
-	case 22:
-	{
-		const GameValue Boss = Runtime.New(Kind::EnemyPattern22);
-		EnemyPattern22Logic::SpawnEnemyPattern22(Runtime, Boss, Battle, Variant);
-		return Boss;
-	}
-	case 23:
-	{
-		const GameValue Boss = Runtime.New(Kind::EnemyPattern23);
-		EnemyPattern23Logic::SpawnEnemyPattern23(Runtime, Boss, Battle, Variant);
-		return Boss;
-	}
-	default:
-		break;
+		case 18:
+		{
+			const GameValue Boss = Runtime.New(Kind::EnemyPattern18);
+			EnemyPattern18Logic::SpawnEnemyPattern18(Runtime, Boss, Battle, Variant);
+			return Boss;
+		}
+		case 19:
+		{
+			const GameValue Boss = Runtime.New(Kind::EnemyPattern19);
+			EnemyPattern19Logic::SpawnEnemyPattern19(Runtime, Boss, Battle, Variant);
+			return Boss;
+		}
+		case 20:
+		{
+			const GameValue Boss = Runtime.New(Kind::EnemyPattern20);
+			EnemyPattern20Logic::SpawnEnemyPattern20(Runtime, Boss, Battle, Variant);
+			return Boss;
+		}
+		case 21:
+		{
+			const GameValue Boss = Runtime.New(Kind::EnemyPattern21);
+			EnemyPattern21Logic::SpawnEnemyPattern21(Runtime, Boss, Battle, Variant);
+			return Boss;
+		}
+		case 22:
+		{
+			const GameValue Boss = Runtime.New(Kind::EnemyPattern22);
+			EnemyPattern22Logic::SpawnEnemyPattern22(Runtime, Boss, Battle, Variant);
+			return Boss;
+		}
+		case 23:
+		{
+			const GameValue Boss = Runtime.New(Kind::EnemyPattern23);
+			EnemyPattern23Logic::SpawnEnemyPattern23(Runtime, Boss, Battle, Variant);
+			return Boss;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	if (Type >= 0 && Type < GameValue(std::size(Encounters)))
@@ -1364,212 +1370,9 @@ void EnemyActorLogic::UpdateActor(Engine& Runtime, GameValue Self)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::EnemyActorUpdatePhase)))
-	{
-	case -2:
-	{
-		Runtime.Field(Self, FieldId::EnemyActorUpdatePhase) = -1;
+	const int UpdatePhase = int(Runtime.Field(Self, FieldId::EnemyActorUpdatePhase));
 
-		if (Runtime.Field(Self, FieldId::EnemyActorRank) < 2)
-		{
-			return;
-		}
-
-		switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
-		{
-		case 11:
-		case 12:
-		case 13:
-		case 14:
-		case 15:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 4)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 23:
-		case 24:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 5)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 27:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 6)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 31:
-		case 32:
-		case 33:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 9)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 46:
-		case 47:
-		case 48:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 13)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 52:
-		case 53:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 14)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 57:
-		case 58:
-		case 59:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 17)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 66:
-		case 67:
-		case 68:
-		case 69:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 21)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		case 77:
-		case 78:
-		case 79:
-		case 80:
-		{
-			if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 24)
-			{
-				return;
-			}
-
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
-			return;
-		}
-		default:
-			return;
-		}
-	}
-	case -1:
-	{
-		if (LongMath::Compare(Behavior::CombatantHealth(Runtime, Self), 0) <= 0)
-		{
-			WidgetLogic::SetVisible(Runtime, Self, 0);
-			return;
-		}
-
-		const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
-		const GameValue MonsterSpawn = Runtime.New(Kind::MonsterSpawn);
-		MonsterSpawnLogic::SpawnMonsterSpawn(Runtime, MonsterSpawn, Self);
-		Behavior::WidgetGroupAddChild(Runtime, ParentGroup, MonsterSpawn);
-		WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
-		Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-		EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
-		const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		const GameValue RankEntry =
-			Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
-		const GameValue DirectionChoices2 = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
-		const GameValue NewDirection = GameRandomLogic::NextInRange(Runtime,
-			RankEntry,
-			Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
-		Runtime.Field(Self, FieldId::EnemyActorDirection) = NewDirection;
-		Runtime.Field(Self, FieldId::EnemyActorDirection) = NewDirection;
-
-		if (Runtime.Field(Self, FieldId::EnemyActorEncounterIndex) < 24)
-		{
-			return;
-		}
-
-		if (Runtime.Field(Self, FieldId::EnemyActorFlameSprite) != 0)
-		{
-			return;
-		}
-
-		const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-		const GameValue FlameSprite = Runtime.New(Kind::FlameSprite);
-		FlameSpriteLogic::SpawnFlameSprite(Runtime, FlameSprite, Self, 3);
-		Runtime.Field(Self, FieldId::EnemyActorFlameSprite) = FlameSprite;
-		Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, FlameSprite);
-		return;
-	}
-	case 0:
-	case 1:
-	case 2:
+	if (UpdatePhase == 0 || UpdatePhase == 1 || UpdatePhase == 2)
 	{
 		if (Runtime.Field(Self, FieldId::EnemyActorStageFlag) == 0)
 		{
@@ -1600,174 +1403,379 @@ void EnemyActorLogic::UpdateActor(Engine& Runtime, GameValue Self)
 
 		switch (int(Runtime.Field(Self, FieldId::EnemyActorUpdatePhase)))
 		{
-		case 0:
-			if (Runtime.Field(Self, FieldId::EnemyActorDirection) <= 0)
+			case 0:
 			{
-				EnemyActorLogic::ChooseNextAction(Runtime, Self);
-				return;
-			}
-
-			Runtime.Field(Self, FieldId::EnemyActorDirection) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorDirection), 1);
-			return;
-		case 1:
-		{
-			if (Runtime.Field(Self, FieldId::EnemyActorDirection) <= 0)
-			{
-				Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
-				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-				EnemyActorLogic::SetTargetPosition(Runtime, Self, ScreenX, Behavior::WidgetScreenY(Runtime, Self));
-				EnemyActorLogic::ChooseNextAction(Runtime, Self);
-				return;
-			}
-
-			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
-
-			if (WidgetScreenX2 == Runtime.Field(Self, FieldId::EnemyActorTargetX))
-			{
-				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-
-				if (ScreenY == Runtime.Field(Self, FieldId::EnemyActorTargetY))
+				if (Runtime.Field(Self, FieldId::EnemyActorDirection) <= 0)
 				{
 					EnemyActorLogic::ChooseNextAction(Runtime, Self);
-					Runtime.Field(Self, FieldId::EnemyActorDirection) =
-						IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorDirection), 1);
 					return;
 				}
-			}
 
-			const GameValue TargetX = Runtime.Field(Self, FieldId::EnemyActorTargetX);
-			EnemyActorLogic::SetFrame(Runtime, Self, TargetX, Runtime.Field(Self, FieldId::EnemyActorTargetY));
-			Runtime.Field(Self, FieldId::EnemyActorDirection) =
-				IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorDirection), 1);
-			return;
-		}
-		default:
-			if (AnimatedSpriteLogic::IsLastFrame(Runtime, Self) == 0)
-			{
-				return;
-			}
-
-			if (Runtime.Field(Self, FieldId::EnemyActorDirection) > 0)
-			{
 				Runtime.Field(Self, FieldId::EnemyActorDirection) =
 					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorDirection), 1);
 				return;
 			}
-
-			if (GameRandomLogic::NextBelow(Runtime, CombatUnits::Percent) < CombatRules::AlternateBehaviorChance)
+			case 1:
 			{
-				EnemyActorLogic::ChooseDirection(Runtime, Self, 1);
+				if (Runtime.Field(Self, FieldId::EnemyActorDirection) <= 0)
+				{
+					Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+					const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+					EnemyActorLogic::SetTargetPosition(Runtime, Self, ScreenX, Behavior::WidgetScreenY(Runtime, Self));
+					EnemyActorLogic::ChooseNextAction(Runtime, Self);
+					return;
+				}
+
+				const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
+
+				if (WidgetScreenX2 == Runtime.Field(Self, FieldId::EnemyActorTargetX))
+				{
+					const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+
+					if (ScreenY == Runtime.Field(Self, FieldId::EnemyActorTargetY))
+					{
+						EnemyActorLogic::ChooseNextAction(Runtime, Self);
+						Runtime.Field(Self, FieldId::EnemyActorDirection) =
+							IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorDirection), 1);
+						return;
+					}
+				}
+
+				const GameValue TargetX = Runtime.Field(Self, FieldId::EnemyActorTargetX);
+				EnemyActorLogic::SetFrame(Runtime, Self, TargetX, Runtime.Field(Self, FieldId::EnemyActorTargetY));
+				Runtime.Field(Self, FieldId::EnemyActorDirection) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorDirection), 1);
 				return;
 			}
+			default:
+			{
+				if (AnimatedSpriteLogic::IsLastFrame(Runtime, Self) == 0)
+				{
+					return;
+				}
 
-			EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
-			return;
+				if (Runtime.Field(Self, FieldId::EnemyActorDirection) > 0)
+				{
+					Runtime.Field(Self, FieldId::EnemyActorDirection) =
+						IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorDirection), 1);
+					return;
+				}
+
+				if (GameRandomLogic::NextBelow(Runtime, CombatUnits::Percent) < CombatRules::AlternateBehaviorChance)
+				{
+					EnemyActorLogic::ChooseDirection(Runtime, Self, 1);
+					return;
+				}
+
+				EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
+				return;
+			}
 		}
 	}
-	case 3:
+	else
 	{
-		if (Runtime.Field(Self, FieldId::EnemyActorActionStep) <= 0)
+		switch (UpdatePhase)
 		{
-			WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
-			CombatLogic::GrantDefeatRewards(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self), Self);
+			case -2:
+			{
+				Runtime.Field(Self, FieldId::EnemyActorUpdatePhase) = -1;
 
-			if (Runtime.Field(Self, FieldId::EnemyActorRank) >= 2)
-			{
-				WidgetLogic::SetVisible(Runtime, Self, 0);
-				Behavior::CombatCheckChapterDialogue(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
-			}
-			else
-			{
-				if (Runtime.Field(Self, FieldId::EnemyActorSpawnIndex) > 0 &&
-					Runtime.Field(Self, FieldId::EnemyActorRank) == 0)
+				if (Runtime.Field(Self, FieldId::EnemyActorRank) < 2)
 				{
-					EnemyActorLogic::ChooseDirection(Runtime, Self, 4);
+					return;
 				}
-				else
+
+				const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+
+				if (ChapterIndex == 11 || ChapterIndex == 12 || ChapterIndex == 13 || ChapterIndex == 14 ||
+					ChapterIndex == 15)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 4)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 23 || ChapterIndex == 24)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 5)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 27)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 6)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 31 || ChapterIndex == 32 || ChapterIndex == 33)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 9)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 46 || ChapterIndex == 47 || ChapterIndex == 48)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 13)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 52 || ChapterIndex == 53)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 14)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 57 || ChapterIndex == 58 || ChapterIndex == 59)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 17)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 66 || ChapterIndex == 67 || ChapterIndex == 68 || ChapterIndex == 69)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 21)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+				else if (ChapterIndex == 77 || ChapterIndex == 78 || ChapterIndex == 79 || ChapterIndex == 80)
+				{
+					if (CombatLogic::GetStageIndex(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self)) != 24)
+					{
+						return;
+					}
+
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+					QuestDialogueLogic::BuildQuestDialogue(Runtime,
+						QuestDialogue,
+						ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+					return;
+				}
+
+				return;
+			}
+			case -1:
+			{
+				if (LongMath::Compare(Behavior::CombatantHealth(Runtime, Self), 0) <= 0)
 				{
 					WidgetLogic::SetVisible(Runtime, Self, 0);
+					return;
 				}
 
-				Behavior::CombatOnEnemyDefeated(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self), Self);
-			}
-
-			const GameValue HeroRecord = SaveGameLogic::ReadHeroRecord(Runtime);
-			HeroRecordLogic::SetRecordValue(
-				Runtime, HeroRecord, Runtime.Field(Self, FieldId::EnemyActorEncounterIndex));
-			return;
-		}
-
-		Runtime.Field(Self, FieldId::EnemyActorActionStep) =
-			IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorActionStep), 1);
-
-		if (Runtime.Field(Self, FieldId::EnemyActorRank) < 2)
-		{
-			if (Runtime.Remainder(Runtime.Field(Self, FieldId::EnemyActorActionStep), 2) == 1)
-			{
+				const GameValue ParentGroup = WidgetLogic::ParentGroup(Runtime, Self);
+				const GameValue MonsterSpawn = Runtime.New(Kind::MonsterSpawn);
+				MonsterSpawnLogic::SpawnMonsterSpawn(Runtime, MonsterSpawn, Self);
+				Behavior::WidgetGroupAddChild(Runtime, ParentGroup, MonsterSpawn);
 				WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
+				Behavior::AnimatedSpriteStartAction(Runtime, Self, 0);
+				EnemyActorLogic::ChooseDirection(Runtime, Self, 0);
+				const GameValue DirectionChoices = Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+				const GameValue RankEntry =
+					Runtime.At(Runtime.At(DirectionChoices, Runtime.Field(Self, FieldId::EnemyActorRank)), 0);
+				const GameValue DirectionChoices2 =
+					Runtime.Static(Kind::EnemyActor, Shared::EnemyActorDirectionChoices);
+				const GameValue NewDirection = GameRandomLogic::NextInRange(Runtime,
+					RankEntry,
+					Runtime.At(Runtime.At(DirectionChoices2, Runtime.Field(Self, FieldId::EnemyActorRank)), 1));
+				Runtime.Field(Self, FieldId::EnemyActorDirection) = NewDirection;
+				Runtime.Field(Self, FieldId::EnemyActorDirection) = NewDirection;
+
+				if (Runtime.Field(Self, FieldId::EnemyActorEncounterIndex) < 24)
+				{
+					return;
+				}
+
+				if (Runtime.Field(Self, FieldId::EnemyActorFlameSprite) != 0)
+				{
+					return;
+				}
+
+				const GameValue EnemyLayer =
+					CombatLogic::GetEnemyLayer(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+				const GameValue FlameSprite = Runtime.New(Kind::FlameSprite);
+				FlameSpriteLogic::SpawnFlameSprite(Runtime, FlameSprite, Self, 3);
+				Runtime.Field(Self, FieldId::EnemyActorFlameSprite) = FlameSprite;
+				Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, FlameSprite);
 				return;
 			}
+			case 3:
+			{
+				if (Runtime.Field(Self, FieldId::EnemyActorActionStep) <= 0)
+				{
+					WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
+					CombatLogic::GrantDefeatRewards(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self), Self);
 
-			WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
-			return;
+					if (Runtime.Field(Self, FieldId::EnemyActorRank) >= 2)
+					{
+						WidgetLogic::SetVisible(Runtime, Self, 0);
+						Behavior::CombatCheckChapterDialogue(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self));
+					}
+					else
+					{
+						if (Runtime.Field(Self, FieldId::EnemyActorSpawnIndex) > 0 &&
+							Runtime.Field(Self, FieldId::EnemyActorRank) == 0)
+						{
+							EnemyActorLogic::ChooseDirection(Runtime, Self, 4);
+						}
+						else
+						{
+							WidgetLogic::SetVisible(Runtime, Self, 0);
+						}
+
+						Behavior::CombatOnEnemyDefeated(Runtime, BattleSpriteLogic::GetBattle(Runtime, Self), Self);
+					}
+
+					const GameValue HeroRecord = SaveGameLogic::ReadHeroRecord(Runtime);
+					HeroRecordLogic::SetRecordValue(
+						Runtime, HeroRecord, Runtime.Field(Self, FieldId::EnemyActorEncounterIndex));
+					return;
+				}
+
+				Runtime.Field(Self, FieldId::EnemyActorActionStep) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorActionStep), 1);
+
+				if (Runtime.Field(Self, FieldId::EnemyActorRank) < 2)
+				{
+					if (Runtime.Remainder(Runtime.Field(Self, FieldId::EnemyActorActionStep), 2) == 1)
+					{
+						WidgetLogic::SetDrawEnabled(Runtime, Self, 1);
+						return;
+					}
+
+					WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
+					return;
+				}
+
+				if (Runtime.Field(Self, FieldId::EnemyActorActionStep) <= 6)
+				{
+					return;
+				}
+
+				if (Runtime.Remainder(Runtime.Field(Self, FieldId::EnemyActorActionStep), 2) != 1)
+				{
+					WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
+					return;
+				}
+
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue HitOffsetX = EnemyActorLogic::HitOffsetX(Runtime, Self);
+				const GameValue HitHeight = EnemyActorLogic::HitHeight(Runtime, Self);
+				const GameValue BossDeath = Runtime.New(Kind::BossDeath);
+				const GameValue AdjustedScreenX = IntMath::Add(
+					ScreenX, GameRandomLogic::NextInRange(Runtime, IntMath::Subtract(0, HitOffsetX), HitOffsetX));
+				const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyActorUpdateActorScreenYMinimum,
+						RandomRanges::EnemyActorUpdateActorScreenYMaximum));
+				BossDeathLogic::SpawnBossDeath(Runtime,
+					BossDeath,
+					Self,
+					AdjustedScreenX,
+					AdjustedScreenY,
+					GameRandomLogic::NextInRange(Runtime, 0, IntMath::ShiftLeft(HitHeight, 1)));
+				Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossDeath);
+				return;
+			}
+			case 4:
+			{
+				Runtime.Field(Self, FieldId::EnemyActorSpawnIndex) =
+					IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorSpawnIndex), 1);
+				const GameValue DestinationX = GameRandomLogic::NextInRange(Runtime,
+					RandomRanges::EnemyActorUpdateActorMinimum,
+					IntMath::Subtract(WidgetLogic::Width(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
+						AttackRules::EnemyActorUpdateActorWidthInset));
+				WidgetLogic::MoveTo(Runtime,
+					Self,
+					DestinationX,
+					GameRandomLogic::NextInRange(Runtime,
+						RandomRanges::EnemyActorUpdateActorMinimumStep2,
+						IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
+							AttackRules::EnemyActorUpdateActorHeightInset)));
+				EnemyActorLogic::ChooseDirection(Runtime, Self, -1);
+				CombatantLogic::RestoreHealth(Runtime, Self);
+				CombatantLogic::StopMotion(Runtime, Self);
+				BattleSpriteLogic::SetElevation(Runtime, Self, 0);
+				CombatantLogic::ResetMotion(Runtime, Self);
+				return;
+			}
+			default:
+			{
+				return;
+			}
 		}
-
-		if (Runtime.Field(Self, FieldId::EnemyActorActionStep) <= 6)
-		{
-			return;
-		}
-
-		if (Runtime.Remainder(Runtime.Field(Self, FieldId::EnemyActorActionStep), 2) != 1)
-		{
-			WidgetLogic::SetDrawEnabled(Runtime, Self, 0);
-			return;
-		}
-
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue HitOffsetX = EnemyActorLogic::HitOffsetX(Runtime, Self);
-		const GameValue HitHeight = EnemyActorLogic::HitHeight(Runtime, Self);
-		const GameValue BossDeath = Runtime.New(Kind::BossDeath);
-		const GameValue AdjustedScreenX =
-			IntMath::Add(ScreenX, GameRandomLogic::NextInRange(Runtime, IntMath::Subtract(0, HitOffsetX), HitOffsetX));
-		const GameValue AdjustedScreenY = IntMath::Add(ScreenY,
-			GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyActorUpdateActorScreenYMinimum,
-				RandomRanges::EnemyActorUpdateActorScreenYMaximum));
-		BossDeathLogic::SpawnBossDeath(Runtime,
-			BossDeath,
-			Self,
-			AdjustedScreenX,
-			AdjustedScreenY,
-			GameRandomLogic::NextInRange(Runtime, 0, IntMath::ShiftLeft(HitHeight, 1)));
-		Behavior::WidgetGroupAddChild(Runtime, WidgetLogic::ParentGroup(Runtime, Self), BossDeath);
-		return;
-	}
-	case 4:
-	{
-		Runtime.Field(Self, FieldId::EnemyActorSpawnIndex) =
-			IntMath::Subtract(Runtime.Field(Self, FieldId::EnemyActorSpawnIndex), 1);
-		const GameValue DestinationX = GameRandomLogic::NextInRange(Runtime,
-			RandomRanges::EnemyActorUpdateActorMinimum,
-			IntMath::Subtract(WidgetLogic::Width(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
-				AttackRules::EnemyActorUpdateActorWidthInset));
-		WidgetLogic::MoveTo(Runtime,
-			Self,
-			DestinationX,
-			GameRandomLogic::NextInRange(Runtime,
-				RandomRanges::EnemyActorUpdateActorMinimumStep2,
-				IntMath::Subtract(WidgetLogic::Height(Runtime, WidgetLogic::ParentGroup(Runtime, Self)),
-					AttackRules::EnemyActorUpdateActorHeightInset)));
-		EnemyActorLogic::ChooseDirection(Runtime, Self, -1);
-		CombatantLogic::RestoreHealth(Runtime, Self);
-		CombatantLogic::StopMotion(Runtime, Self);
-		BattleSpriteLogic::SetElevation(Runtime, Self, 0);
-		CombatantLogic::ResetMotion(Runtime, Self);
-		return;
-	}
-	default:
-		return;
 	}
 }
 

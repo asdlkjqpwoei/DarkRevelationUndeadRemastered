@@ -1112,11 +1112,11 @@ void PotionButtonLogic::Initialize(Engine& Runtime)
 		Runtime.CopyRow(Kind::ArrayOfByte, GameTables::PotionButtonIconFrames);
 }
 
-void PotionButtonLogic::SelectShortcut(Engine& Runtime, GameValue Self, GameValue ectShortcut)
+void PotionButtonLogic::SelectShortcut(Engine& Runtime, GameValue Self, GameValue ShortcutIndex)
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	if (HeroSkillLogic::GetSkillIndex(Runtime, SaveGameLogic::ReadSkill(Runtime, ectShortcut)) < 0)
+	if (HeroSkillLogic::GetSkillIndex(Runtime, SaveGameLogic::ReadSkill(Runtime, ShortcutIndex)) < 0)
 	{
 		return;
 	}
@@ -1124,7 +1124,7 @@ void PotionButtonLogic::SelectShortcut(Engine& Runtime, GameValue Self, GameValu
 	const GameValue CursorFlash = Runtime.New(Kind::CursorFlash);
 	CursorFlashLogic::SetCursorBounds(Runtime,
 		CursorFlash,
-		IntMath::Add(3, IntMath::Multiply(ectShortcut, 22)),
+		IntMath::Add(3, IntMath::Multiply(ShortcutIndex, 22)),
 		LayoutRules::PotionButtonSelectShortcutSetCursorBoundsOriginY,
 		20,
 		20);

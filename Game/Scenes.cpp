@@ -112,80 +112,70 @@ void BattleSceneLogic::OnFadeComplete(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.At(StageIndexEntry, Runtime.Field(Self, FieldId::BattleSceneRoomIndex))))
 	{
-	case 2:
-	{
-		switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
+		case 2:
 		{
-		case 8:
-		case 9:
+			const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+
+			if (ChapterIndex == 8 || ChapterIndex == 9 || ChapterIndex == 10)
+			{
+				const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+				QuestDialogueLogic::BuildQuestDialogue(
+					Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+				WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
+				return;
+			}
+
+			return;
+		}
 		case 10:
 		{
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
+			const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+
+			if (ChapterIndex == 38 || ChapterIndex == 39)
+			{
+				const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+				QuestDialogueLogic::BuildQuestDialogue(
+					Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+				WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
+				return;
+			}
+
+			return;
+		}
+		case 11:
+		{
+			const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+
+			if (ChapterIndex == 43 || ChapterIndex == 44 || ChapterIndex == 45)
+			{
+				const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+				QuestDialogueLogic::BuildQuestDialogue(
+					Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+				WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
+				return;
+			}
+
+			return;
+		}
+		case 22:
+		{
+			const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+
+			if (ChapterIndex == 45 || ChapterIndex == 73 || ChapterIndex == 74 || ChapterIndex == 76)
+			{
+				const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+				QuestDialogueLogic::BuildQuestDialogue(
+					Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+				WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
+				return;
+			}
+
 			return;
 		}
 		default:
-			return;
-		}
-	}
-	case 10:
-	{
-		switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
 		{
-		case 38:
-		case 39:
-		{
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
 			return;
 		}
-		default:
-			return;
-		}
-	}
-	case 11:
-	{
-		switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
-		{
-		case 43:
-		case 44:
-		case 45:
-		{
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
-			return;
-		}
-		default:
-			return;
-		}
-	}
-	case 22:
-	{
-		switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
-		{
-		case 45:
-		case 73:
-		case 74:
-		case 76:
-		{
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			WidgetGroupLogic::AddChild(Runtime, Self, QuestDialogue);
-			return;
-		}
-		default:
-			return;
-		}
-	}
-	default:
-		return;
 	}
 }
 
@@ -569,22 +559,19 @@ bool CombatLogic::HandleInput(Engine& Runtime, GameValue Combat, GameValue Event
 
 	if (EventType == 2)
 	{
-		switch (ButtonMask)
+		if (ButtonMask == 1 || ButtonMask == 2048)
 		{
-		case 1:
-		case 2048:
 			HeroActorLogic::Move(
 				Runtime, Hero, 0, -Runtime.MoveDistance(BattleSpriteLogic::GetMoveSpeed(Runtime, Hero), false));
 			return false;
-		case 2:
-		case 131072:
+		}
+		else if (ButtonMask == 2 || ButtonMask == 131072)
+		{
 			HeroActorLogic::Move(
 				Runtime, Hero, 0, Runtime.MoveDistance(BattleSpriteLogic::GetMoveSpeed(Runtime, Hero), false));
 			return false;
-		case 4:
-		case 8192:
-		case 8:
-		case 32768:
+		}
+		else if (ButtonMask == 4 || ButtonMask == 8192 || ButtonMask == 8 || ButtonMask == 32768)
 		{
 			GameValue Speed = BattleSpriteLogic::GetMoveSpeed(Runtime, Hero);
 			const GameValue Distance =
@@ -593,11 +580,9 @@ bool CombatLogic::HandleInput(Engine& Runtime, GameValue Combat, GameValue Event
 			HeroActorLogic::Move(Runtime, Hero, Left ? IntMath::Subtract(0, Distance) : Distance, 0);
 			return false;
 		}
-
-		case 16:
-		case 16384:
+		else if (ButtonMask == 16 || ButtonMask == 16384)
+		{
 			Behavior::CombatAttack(Runtime, Combat);
-			break;
 		}
 	}
 	else if (EventType == 1)
@@ -607,36 +592,47 @@ bool CombatLogic::HandleInput(Engine& Runtime, GameValue Combat, GameValue Event
 
 		switch (ButtonMask)
 		{
-		case 64:
-		{
-			GameValue Story = SaveGameLogic::ReadProgress(Runtime);
-			GameValue Chapter = ProgressDataLogic::Chapter(Runtime, Story);
-			bool Locked = Chapter >= 81 && Runtime.Field(Combat, FieldId::CombatFadeActive) &&
-				Runtime.Field(Combat, FieldId::CombatControlsLocked);
-			GameValue Menu = Runtime.New(Kind::GameMenu);
-			bool CanReturn = !Locked && Behavior::CombatCanReturnToTown(Runtime, Combat);
-			GameMenuLogic::BuildGameMenu(Runtime, Menu, CanReturn);
-			MenuFlow::Attach(Runtime, Combat, Menu);
-			return false;
-		}
-
-		case 4096:
-			PotionButtonLogic::CycleShortcut(Runtime, Bar);
-			return false;
-		case 262144:
-			Slot = 0;
-			break;
-		case 1048576:
-			Slot = 1;
-			break;
-		case 524288:
-			Slot = 2;
-			break;
-		case 2097152:
-			Slot = 3;
-			break;
-		default:
-			return false;
+			case 64:
+			{
+				GameValue Story = SaveGameLogic::ReadProgress(Runtime);
+				GameValue Chapter = ProgressDataLogic::Chapter(Runtime, Story);
+				bool Locked = Chapter >= 81 && Runtime.Field(Combat, FieldId::CombatFadeActive) &&
+					Runtime.Field(Combat, FieldId::CombatControlsLocked);
+				GameValue Menu = Runtime.New(Kind::GameMenu);
+				bool CanReturn = !Locked && Behavior::CombatCanReturnToTown(Runtime, Combat);
+				GameMenuLogic::BuildGameMenu(Runtime, Menu, CanReturn);
+				MenuFlow::Attach(Runtime, Combat, Menu);
+				return false;
+			}
+			case 4096:
+			{
+				PotionButtonLogic::CycleShortcut(Runtime, Bar);
+				return false;
+			}
+			case 262144:
+			{
+				Slot = 0;
+				break;
+			}
+			case 1048576:
+			{
+				Slot = 1;
+				break;
+			}
+			case 524288:
+			{
+				Slot = 2;
+				break;
+			}
+			case 2097152:
+			{
+				Slot = 3;
+				break;
+			}
+			default:
+			{
+				return false;
+			}
 		}
 
 		GameValue Skill = SaveGameLogic::ReadSkill(Runtime, Slot);
@@ -723,16 +719,22 @@ void CombatLogic::OnAttach(Engine& Runtime, GameValue Self, GameValue WidgetGrou
 
 	switch (int(HeroStatsLogic::HeroClass(Runtime, SaveGameLogic::CurrentHero(Runtime))))
 	{
-	case 0:
-		AnimationClipLogic::LoadSheets(
-			Runtime, AssetLoaderLogic::FindAnimation(Runtime, Runtime.Intern(GameResource::AssetDg111Xma)));
-		break;
-	case 1:
-		AnimationClipLogic::LoadSheets(
-			Runtime, AssetLoaderLogic::FindAnimation(Runtime, Runtime.Intern(GameResource::AssetDg111Xma)));
-		break;
-	default:
-		break;
+		case 0:
+		{
+			AnimationClipLogic::LoadSheets(
+				Runtime, AssetLoaderLogic::FindAnimation(Runtime, Runtime.Intern(GameResource::AssetDg111Xma)));
+			break;
+		}
+		case 1:
+		{
+			AnimationClipLogic::LoadSheets(
+				Runtime, AssetLoaderLogic::FindAnimation(Runtime, Runtime.Intern(GameResource::AssetDg111Xma)));
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	Behavior::CombatLoadBattlefield(Runtime, Self);
@@ -856,17 +858,10 @@ void CombatLogic::ReturnToWorldMap(Engine& Runtime, GameValue Self)
 
 	if (Runtime.Field(Self, FieldId::CombatStageIndex) == 24)
 	{
-		switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
-		{
-		case 81:
-		case 82:
-		case 83:
-		case 84:
-		case 85:
-		case 86:
-		case 87:
-		case 88:
-		case 89:
+		const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+
+		if (ChapterIndex == 81 || ChapterIndex == 82 || ChapterIndex == 83 || ChapterIndex == 84 ||
+			ChapterIndex == 85 || ChapterIndex == 86 || ChapterIndex == 87 || ChapterIndex == 88 || ChapterIndex == 89)
 		{
 			const GameValue BattleDialogue = Runtime.New(Kind::BattleDialogue);
 			BattleDialogueLogic::PrepareBattleDialogue(Runtime,
@@ -877,7 +872,7 @@ void CombatLogic::ReturnToWorldMap(Engine& Runtime, GameValue Self)
 			Runtime.Field(Self, FieldId::CombatPhase) = 2;
 			return;
 		}
-		default:
+		else
 		{
 			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
 			const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
@@ -886,7 +881,6 @@ void CombatLogic::ReturnToWorldMap(Engine& Runtime, GameValue Self)
 			SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, WorldScene);
 			Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
 			return;
-		}
 		}
 	}
 
@@ -1054,27 +1048,26 @@ void DungeonLogic::AddQuestDialogue(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::CombatStageIndex)))
 	{
-	case 5:
-	{
-		switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
+		case 5:
 		{
-		case 20:
-		case 21:
-		case 22:
-		{
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-			QuestDialogueLogic::BuildQuestDialogue(
-				Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+			const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+
+			if (ChapterIndex == 20 || ChapterIndex == 21 || ChapterIndex == 22)
+			{
+				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+				const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+				QuestDialogueLogic::BuildQuestDialogue(
+					Runtime, QuestDialogue, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+				Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+				return;
+			}
+
 			return;
 		}
 		default:
+		{
 			return;
 		}
-	}
-	default:
-		return;
 	}
 }
 
@@ -1148,50 +1141,52 @@ void DungeonLogic::ChangeRoom(Engine& Runtime, GameValue Self, GameValue ExitDir
 
 	switch (int(ExitDirection))
 	{
-	case 0:
-	{
-		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-		const GameValue BackdropY =
-			BattleBackgroundLogic::BackdropY(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground));
-		WidgetLogic::MoveTo(Runtime,
-			Hero,
-			BackdropY,
-			IntMath::Subtract(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
-				LayoutRules::DungeonChangeRoomHeightInset));
-		break;
-	}
-	case 1:
-	{
-		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-		WidgetLogic::MoveTo(Runtime,
-			Hero,
-			BattleBackgroundLogic::BackdropX(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground)),
-			LayoutRules::DungeonChangeRoomMoveToTargetY);
-		break;
-	}
-	case 2:
-	{
-		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-		const GameValue EntryX =
-			IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
-				LayoutRules::DungeonChangeRoomWidthInset);
-		WidgetLogic::MoveTo(Runtime,
-			Hero,
-			EntryX,
-			IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
-		break;
-	}
-	case 3:
-	{
-		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
-		WidgetLogic::MoveTo(Runtime,
-			Hero,
-			LayoutRules::DungeonChangeRoomMoveToTargetX,
-			IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
-		break;
-	}
-	default:
-		break;
+		case 0:
+		{
+			const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
+			const GameValue BackdropY =
+				BattleBackgroundLogic::BackdropY(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground));
+			WidgetLogic::MoveTo(Runtime,
+				Hero,
+				BackdropY,
+				IntMath::Subtract(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
+					LayoutRules::DungeonChangeRoomHeightInset));
+			break;
+		}
+		case 1:
+		{
+			const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
+			WidgetLogic::MoveTo(Runtime,
+				Hero,
+				BattleBackgroundLogic::BackdropX(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground)),
+				LayoutRules::DungeonChangeRoomMoveToTargetY);
+			break;
+		}
+		case 2:
+		{
+			const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
+			const GameValue EntryX =
+				IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
+					LayoutRules::DungeonChangeRoomWidthInset);
+			WidgetLogic::MoveTo(Runtime,
+				Hero,
+				EntryX,
+				IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
+			break;
+		}
+		case 3:
+		{
+			const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
+			WidgetLogic::MoveTo(Runtime,
+				Hero,
+				LayoutRules::DungeonChangeRoomMoveToTargetX,
+				IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
+			break;
+		}
+		default:
+		{
+			break;
+		}
 	}
 
 	CombatLogic::CreateDirectionPrompt(
@@ -1240,119 +1235,123 @@ void DungeonLogic::CheckChapterDialogue(Engine& Runtime, GameValue Self)
 
 	GameValue DialogueTriggered = 0;
 
-	switch (int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
-	{
-	case 1:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 0)
-		{
-			DialogueTriggered = 1;
-		}
+	const int ChapterIndex = int(ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
 
-		break;
-	}
-	case 5:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 1)
-		{
-			DialogueTriggered = 1;
-		}
-
-		break;
-	}
-	case 16:
-	case 17:
+	if (ChapterIndex == 16 || ChapterIndex == 17)
 	{
 		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 4)
 		{
 			DialogueTriggered = 1;
 		}
-
-		break;
 	}
-	case 25:
+	else
 	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 5)
+		switch (ChapterIndex)
 		{
-			DialogueTriggered = 1;
-		}
+			case 1:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 0)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 28:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 6)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 5:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 1)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 34:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 9)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 25:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 5)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 40:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 10)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 28:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 6)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 49:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 13)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 34:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 9)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 54:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 14)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 40:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 10)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 60:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 17)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 49:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 13)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 63:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 18)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 54:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 14)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	case 70:
-	{
-		if (Runtime.Field(Self, FieldId::CombatStageIndex) == 21)
-		{
-			DialogueTriggered = 1;
-		}
+				break;
+			}
+			case 60:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 17)
+				{
+					DialogueTriggered = 1;
+				}
 
-		break;
-	}
-	default:
-		break;
+				break;
+			}
+			case 63:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 18)
+				{
+					DialogueTriggered = 1;
+				}
+
+				break;
+			}
+			case 70:
+			{
+				if (Runtime.Field(Self, FieldId::CombatStageIndex) == 21)
+				{
+					DialogueTriggered = 1;
+				}
+
+				break;
+			}
+			default:
+			{
+				break;
+			}
+		}
 	}
 
 	if (DialogueTriggered == 0)
@@ -1385,90 +1384,92 @@ void DungeonLogic::CreateExits(Engine& Runtime, GameValue Self)
 	{
 		switch (int(Runtime.At(DungeonTile, ExitGateIndex)))
 		{
-		case 0:
-		{
-			const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
-			const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
-			const GameValue ExitGate = Runtime.New(Kind::ExitGate);
-			const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
-			ExitGateLogic::InitializeExitGateState(Runtime,
-				ExitGate,
-				Self,
-				ExitTile,
-				BattleBackgroundLogic::BackdropX(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground)),
-				-4,
-				LayoutRules::DungeonCreateExitsExitGateOffsetX,
-				LayoutRules::DungeonCreateExitsExitGateOffsetY,
-				RoomVisited);
-			Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
-			Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
-			break;
-		}
-		case 1:
-		{
-			const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
-			const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
-			const GameValue ExitGate = Runtime.New(Kind::ExitGate);
-			const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
-			const GameValue BackdropY =
-				BattleBackgroundLogic::BackdropY(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground));
-			ExitGateLogic::InitializeExitGateState(Runtime,
-				ExitGate,
-				Self,
-				ExitTile,
-				BackdropY,
-				IntMath::Add(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
-					LayoutRules::DungeonCreateExitsHeightOffset),
-				LayoutRules::DungeonCreateExitsExitGateOffsetX,
-				LayoutRules::DungeonCreateExitsExitGateOffsetY,
-				RoomVisited);
-			Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
-			Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
-			break;
-		}
-		case 2:
-		{
-			const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
-			const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
-			const GameValue ExitGate = Runtime.New(Kind::ExitGate);
-			const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
-			ExitGateLogic::InitializeExitGateState(Runtime,
-				ExitGate,
-				Self,
-				ExitTile,
-				4,
-				IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1),
-				LayoutRules::DungeonCreateExitsExitGateOffsetXStep2,
-				LayoutRules::DungeonCreateExitsExitGateOffsetYStep2,
-				RoomVisited);
-			Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
-			Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
-			break;
-		}
-		case 3:
-		{
-			const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
-			const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
-			const GameValue ExitGate = Runtime.New(Kind::ExitGate);
-			const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
-			const GameValue RightGateX =
-				IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
-					LayoutRules::DungeonCreateExitsWidthInset);
-			ExitGateLogic::InitializeExitGateState(Runtime,
-				ExitGate,
-				Self,
-				ExitTile,
-				RightGateX,
-				IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1),
-				LayoutRules::DungeonCreateExitsExitGateOffsetXStep2,
-				LayoutRules::DungeonCreateExitsExitGateOffsetYStep2,
-				RoomVisited);
-			Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
-			Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
-			break;
-		}
-		default:
-			break;
+			case 0:
+			{
+				const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
+				const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
+				const GameValue ExitGate = Runtime.New(Kind::ExitGate);
+				const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
+				ExitGateLogic::InitializeExitGateState(Runtime,
+					ExitGate,
+					Self,
+					ExitTile,
+					BattleBackgroundLogic::BackdropX(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground)),
+					-4,
+					LayoutRules::DungeonCreateExitsExitGateOffsetX,
+					LayoutRules::DungeonCreateExitsExitGateOffsetY,
+					RoomVisited);
+				Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
+				Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
+				break;
+			}
+			case 1:
+			{
+				const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
+				const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
+				const GameValue ExitGate = Runtime.New(Kind::ExitGate);
+				const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
+				const GameValue BackdropY =
+					BattleBackgroundLogic::BackdropY(Runtime, Runtime.Field(Self, FieldId::CombatBattleBackground));
+				ExitGateLogic::InitializeExitGateState(Runtime,
+					ExitGate,
+					Self,
+					ExitTile,
+					BackdropY,
+					IntMath::Add(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
+						LayoutRules::DungeonCreateExitsHeightOffset),
+					LayoutRules::DungeonCreateExitsExitGateOffsetX,
+					LayoutRules::DungeonCreateExitsExitGateOffsetY,
+					RoomVisited);
+				Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
+				Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
+				break;
+			}
+			case 2:
+			{
+				const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
+				const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
+				const GameValue ExitGate = Runtime.New(Kind::ExitGate);
+				const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
+				ExitGateLogic::InitializeExitGateState(Runtime,
+					ExitGate,
+					Self,
+					ExitTile,
+					4,
+					IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1),
+					LayoutRules::DungeonCreateExitsExitGateOffsetXStep2,
+					LayoutRules::DungeonCreateExitsExitGateOffsetYStep2,
+					RoomVisited);
+				Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
+				Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
+				break;
+			}
+			case 3:
+			{
+				const GameValue EnemyLayer = CombatLogic::GetEnemyLayer(Runtime, Self);
+				const GameValue ExitGates = Runtime.Field(Self, FieldId::DungeonExitGates);
+				const GameValue ExitGate = Runtime.New(Kind::ExitGate);
+				const GameValue ExitTile = Runtime.At(DungeonTile, ExitGateIndex);
+				const GameValue RightGateX =
+					IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
+						LayoutRules::DungeonCreateExitsWidthInset);
+				ExitGateLogic::InitializeExitGateState(Runtime,
+					ExitGate,
+					Self,
+					ExitTile,
+					RightGateX,
+					IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1),
+					LayoutRules::DungeonCreateExitsExitGateOffsetXStep2,
+					LayoutRules::DungeonCreateExitsExitGateOffsetYStep2,
+					RoomVisited);
+				Runtime.At(ExitGates, ExitGateIndex) = ExitGate;
+				Behavior::WidgetGroupAddChild(Runtime, EnemyLayer, ExitGate);
+				break;
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 }
@@ -1502,22 +1503,24 @@ bool DungeonLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue EventT
 	{
 		switch (int(EventType))
 		{
-		case 1:
-		{
-			if (ButtonMask == 65536)
+			case 1:
 			{
-				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-				const GameValue DungeonMap = Runtime.New(Kind::DungeonMap);
-				DungeonMapLogic::PrepareDungeonMap(
-					Runtime, DungeonMap, Runtime.Field(Self, FieldId::DungeonDungeonTiles));
-				Behavior::WidgetGroupAddChild(Runtime, ParentScene, DungeonMap);
-				return false;
-			}
+				if (ButtonMask == 65536)
+				{
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue DungeonMap = Runtime.New(Kind::DungeonMap);
+					DungeonMapLogic::PrepareDungeonMap(
+						Runtime, DungeonMap, Runtime.Field(Self, FieldId::DungeonDungeonTiles));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, DungeonMap);
+					return false;
+				}
 
-			break;
-		}
-		default:
-			break;
+				break;
+			}
+			default:
+			{
+				break;
+			}
 		}
 	}
 
@@ -1814,17 +1817,17 @@ void DungeonLogic::PlaceEnemies(Engine& Runtime, GameValue Self)
 				Runtime, SpawnForType, AttackRules::DungeonPlaceEnemiesNewRemainingTicks);
 			BattleSpriteLogic::SetHitFlashTicks(Runtime, SpawnForType, AttackRules::DungeonPlaceEnemiesHitFlashTicks);
 
-			switch (int(DungeonTilesLogic::CurrentTile(Runtime, Runtime.Field(Self, FieldId::DungeonDungeonTiles))))
+			const int TileId =
+				int(DungeonTilesLogic::CurrentTile(Runtime, Runtime.Field(Self, FieldId::DungeonDungeonTiles)));
+
+			if (TileId == 1 || TileId == 15)
 			{
-			case 1:
-			case 15:
 				WidgetLogic::MoveTo(Runtime,
 					SpawnForType,
 					LayoutRules::DungeonPlaceEnemiesMoveToTargetX,
 					IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
-				break;
-			case 2:
-			case 16:
+			}
+			else if (TileId == 2 || TileId == 16)
 			{
 				if (GameRandomLogic::NextBelow(Runtime, RandomRanges::DungeonPlaceEnemiesExclusiveMaxStep2) == 0)
 				{
@@ -1845,11 +1848,8 @@ void DungeonLogic::PlaceEnemies(Engine& Runtime, GameValue Self)
 						IntMath::ShiftRight(
 							WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
 				}
-
-				break;
 			}
-			case 3:
-			case 17:
+			else if (TileId == 3 || TileId == 17)
 			{
 				const GameValue EnemyX =
 					IntMath::Subtract(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
@@ -1858,10 +1858,8 @@ void DungeonLogic::PlaceEnemies(Engine& Runtime, GameValue Self)
 					SpawnForType,
 					EnemyX,
 					IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
-				break;
 			}
-			case 4:
-			case 18:
+			else if (TileId == 4 || TileId == 18)
 			{
 				if (GameRandomLogic::NextBelow(Runtime, RandomRanges::DungeonPlaceEnemiesExclusiveMaxStep2) == 0)
 				{
@@ -1882,11 +1880,6 @@ void DungeonLogic::PlaceEnemies(Engine& Runtime, GameValue Self)
 						IntMath::ShiftRight(
 							WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
 				}
-
-				break;
-			}
-			default:
-				break;
 			}
 
 			BattlefieldLogic::AddChild(Runtime, Runtime.Field(Self, FieldId::CombatArena), SpawnForType);
@@ -1968,30 +1961,25 @@ void DungeonLogic::SpawnHero(Engine& Runtime, GameValue Self)
 		Behavior::HeroActorAssignSkill(Runtime, Hero, SaveGameLogic::ReadSkill(Runtime, Index));
 	}
 
-	switch (int(DungeonTilesLogic::CurrentTile(Runtime, Runtime.Field(Self, FieldId::DungeonDungeonTiles))))
-	{
-	case 1:
-	case 16:
+	const int TileId = int(DungeonTilesLogic::CurrentTile(Runtime, Runtime.Field(Self, FieldId::DungeonDungeonTiles)));
+
+	if (TileId == 1 || TileId == 16)
 	{
 		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
 		WidgetLogic::MoveTo(Runtime,
 			Hero,
 			LayoutRules::DungeonSpawnHeroMoveToTargetX,
 			IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
-		break;
 	}
-	case 2:
-	case 17:
+	else if (TileId == 2 || TileId == 17)
 	{
 		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
 		WidgetLogic::MoveTo(Runtime,
 			Hero,
 			IntMath::ShiftRight(WidgetLogic::Width(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1),
 			LayoutRules::DungeonSpawnHeroMoveToTargetY);
-		break;
 	}
-	case 3:
-	case 18:
+	else if (TileId == 3 || TileId == 18)
 	{
 		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
 		const GameValue HeroX =
@@ -2001,10 +1989,8 @@ void DungeonLogic::SpawnHero(Engine& Runtime, GameValue Self)
 			Hero,
 			HeroX,
 			IntMath::ShiftRight(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)), 1));
-		break;
 	}
-	case 4:
-	case 19:
+	else if (TileId == 4 || TileId == 19)
 	{
 		const GameValue Hero = Runtime.Field(Self, FieldId::CombatHero);
 		const GameValue ArenaCenterX =
@@ -2014,10 +2000,6 @@ void DungeonLogic::SpawnHero(Engine& Runtime, GameValue Self)
 			ArenaCenterX,
 			IntMath::Subtract(WidgetLogic::Height(Runtime, Runtime.Field(Self, FieldId::CombatArena)),
 				LayoutRules::DungeonSpawnHeroHeightInset));
-		break;
-	}
-	default:
-		break;
 	}
 
 	CombatLogic::CreateDirectionPrompt(
@@ -2476,13 +2458,14 @@ void SceneTransitionLogic::Draw(Engine& Runtime, GameValue Self, GameValue Conte
 {
 	Frame Scope(Runtime, Self, __FUNCTION__);
 
-	switch (int(Runtime.Field(Self, FieldId::SceneTransitionFadeMode)))
+	const int FadeMode = int(Runtime.Field(Self, FieldId::SceneTransitionFadeMode));
+
+	if (FadeMode == 0)
 	{
-	case 0:
 		ScreenFadeLogic::Draw(Runtime, Self, Context);
 		return;
-	case 1:
-	case 2:
+	}
+	else if (FadeMode == 1 || FadeMode == 2)
 	{
 		DrawingContextLogic::SetColor(Runtime, Context, 0);
 		const GameValue ScreenWidth = GameLoopLogic::ScreenWidth(Runtime, GameLoopLogic::Instance(Runtime));
@@ -2505,9 +2488,8 @@ void SceneTransitionLogic::Draw(Engine& Runtime, GameValue Self, GameValue Conte
 			40);
 		return;
 	}
-	default:
-		return;
-	}
+
+	return;
 }
 
 void SceneTransitionLogic::DrawContent(
@@ -2543,36 +2525,42 @@ void SceneTransitionLogic::Tick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::SceneTransitionFadeMode)))
 	{
-	case 0:
-		ScreenFadeLogic::Tick(Runtime, Self);
-		return;
-	case 1:
-		Runtime.Field(Self, FieldId::SceneTransitionFadeMode) = 2;
-		return;
-	case 2:
-	{
-		const GameValue Scene = Runtime.Field(Self, FieldId::SceneTransitionScene);
-
-		if (Scene != Behavior::WidgetParentScene(Runtime, Self))
+		case 0:
 		{
-			const GameValue Instance = GameLoopLogic::Instance(Runtime);
-			GameLoopLogic::ChangeScene(Runtime, Instance, Runtime.Field(Self, FieldId::SceneTransitionScene));
-			const GameValue Scene2 = Runtime.Field(Self, FieldId::SceneTransitionScene);
-			const GameValue ScreenFade = Runtime.New(Kind::ScreenFade);
-			ScreenFadeLogic::PrepareScreenFade(Runtime, ScreenFade, 0);
-			Behavior::WidgetGroupAddChild(Runtime, Scene2, ScreenFade);
+			ScreenFadeLogic::Tick(Runtime, Self);
 			return;
 		}
+		case 1:
+		{
+			Runtime.Field(Self, FieldId::SceneTransitionFadeMode) = 2;
+			return;
+		}
+		case 2:
+		{
+			const GameValue Scene = Runtime.Field(Self, FieldId::SceneTransitionScene);
 
-		WidgetLogic::SetVisible(Runtime, Self, 0);
-		const GameValue Scene3 = Runtime.Field(Self, FieldId::SceneTransitionScene);
-		const GameValue ScreenFade2 = Runtime.New(Kind::ScreenFade);
-		ScreenFadeLogic::PrepareScreenFade(Runtime, ScreenFade2, 0);
-		Behavior::WidgetGroupAddChild(Runtime, Scene3, ScreenFade2);
-		return;
-	}
-	default:
-		return;
+			if (Scene != Behavior::WidgetParentScene(Runtime, Self))
+			{
+				const GameValue Instance = GameLoopLogic::Instance(Runtime);
+				GameLoopLogic::ChangeScene(Runtime, Instance, Runtime.Field(Self, FieldId::SceneTransitionScene));
+				const GameValue Scene2 = Runtime.Field(Self, FieldId::SceneTransitionScene);
+				const GameValue ScreenFade = Runtime.New(Kind::ScreenFade);
+				ScreenFadeLogic::PrepareScreenFade(Runtime, ScreenFade, 0);
+				Behavior::WidgetGroupAddChild(Runtime, Scene2, ScreenFade);
+				return;
+			}
+
+			WidgetLogic::SetVisible(Runtime, Self, 0);
+			const GameValue Scene3 = Runtime.Field(Self, FieldId::SceneTransitionScene);
+			const GameValue ScreenFade2 = Runtime.New(Kind::ScreenFade);
+			ScreenFadeLogic::PrepareScreenFade(Runtime, ScreenFade2, 0);
+			Behavior::WidgetGroupAddChild(Runtime, Scene3, ScreenFade2);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -2582,57 +2570,9 @@ void SoundPromptLogic::DrawContent(Engine& Runtime, GameValue Self, GameValue Co
 
 	WidgetGroupLogic::DrawContent(Runtime, Self, Context);
 
-	switch (int(Runtime.Field(Self, FieldId::SoundPromptSelection)))
-	{
-	case 0:
-	{
-		DrawingContextLogic::SetColor(Runtime, Context, 0);
-		const GameValue Width = WidgetLogic::Width(Runtime, Self);
-		DrawingContextLogic::FillRectangle(Runtime, Context, 0, 0, Width, WidgetLogic::Height(Runtime, Self));
-		const GameValue StarLogo = Runtime.Field(Self, FieldId::SoundPromptStarLogo);
-		DrawingContextLogic::DrawImage(Runtime,
-			Context,
-			StarLogo,
-			IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1),
-			LayoutRules::SoundPromptDrawContentDrawImageY,
-			17);
-		const GameValue ChannelIcon = Runtime.Field(Self, FieldId::SoundPromptChannelIcon);
-		const GameValue CenterX = IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1);
-		DrawingContextLogic::DrawImage(Runtime,
-			Context,
-			ChannelIcon,
-			CenterX,
-			IntMath::Subtract(WidgetLogic::Height(Runtime, Self), LayoutRules::SoundPromptDrawContentHeightInset),
-			3);
-		return;
-	}
-	case 1:
-	{
-		DrawingContextLogic::SetColor(Runtime, Context, 0);
-		const GameValue Width = WidgetLogic::Width(Runtime, Self);
-		DrawingContextLogic::FillRectangle(Runtime, Context, 0, 0, Width, WidgetLogic::Height(Runtime, Self));
-		const GameValue StarLogo = Runtime.Field(Self, FieldId::SoundPromptStarLogo);
-		DrawingContextLogic::DrawImage(Runtime,
-			Context,
-			StarLogo,
-			IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1),
-			LayoutRules::SoundPromptDrawContentDrawImageY,
-			17);
-		const GameValue SoundQuestion = Runtime.Field(Self, FieldId::SoundPromptSoundQuestion);
-		DrawingContextLogic::DrawImage(Runtime, Context, SoundQuestion, 0, WidgetLogic::Height(Runtime, Self), 36);
-		const GameValue ChannelIcon = Runtime.Field(Self, FieldId::SoundPromptChannelIcon);
-		const GameValue CenterX = IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1);
-		DrawingContextLogic::DrawImage(Runtime,
-			Context,
-			ChannelIcon,
-			CenterX,
-			IntMath::Subtract(WidgetLogic::Height(Runtime, Self), LayoutRules::SoundPromptDrawContentHeightInset),
-			3);
-		Runtime.DrawStartup(Self);
-		return;
-	}
-	case 2:
-	case 3:
+	const int Selection = int(Runtime.Field(Self, FieldId::SoundPromptSelection));
+
+	if (Selection == 2 || Selection == 3)
 	{
 		const GameValue CenterX = IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1);
 		const GameValue CenterY = IntMath::ShiftRight(WidgetLogic::Height(Runtime, Self), 1);
@@ -2655,24 +2595,77 @@ void SoundPromptLogic::DrawContent(Engine& Runtime, GameValue Self, GameValue Co
 
 		return;
 	}
-	case 4:
+
+	switch (Selection)
 	{
-		DrawingContextLogic::SetColor(Runtime, Context, 0);
-		const GameValue Width = WidgetLogic::Width(Runtime, Self);
-		DrawingContextLogic::FillRectangle(Runtime, Context, 0, 0, Width, WidgetLogic::Height(Runtime, Self));
-		DrawingContextLogic::SetColor(Runtime, Context, Palette::White);
-		const GameValue Caption = Runtime.Field(Self, FieldId::SoundPromptCaption);
-		DrawingContextLogic::DrawString(Runtime,
-			Context,
-			Caption,
-			LayoutRules::SoundPromptDrawContentDrawStringX,
-			IntMath::Subtract(WidgetLogic::Height(Runtime, Self), LayoutRules::SoundPromptDrawContentHeightInsetStep2),
-			36);
-		Runtime.DrawStartup(Self);
-		return;
-	}
-	default:
-		return;
+		case 0:
+		{
+			DrawingContextLogic::SetColor(Runtime, Context, 0);
+			const GameValue Width = WidgetLogic::Width(Runtime, Self);
+			DrawingContextLogic::FillRectangle(Runtime, Context, 0, 0, Width, WidgetLogic::Height(Runtime, Self));
+			const GameValue StarLogo = Runtime.Field(Self, FieldId::SoundPromptStarLogo);
+			DrawingContextLogic::DrawImage(Runtime,
+				Context,
+				StarLogo,
+				IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1),
+				LayoutRules::SoundPromptDrawContentDrawImageY,
+				17);
+			const GameValue ChannelIcon = Runtime.Field(Self, FieldId::SoundPromptChannelIcon);
+			const GameValue CenterX = IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1);
+			DrawingContextLogic::DrawImage(Runtime,
+				Context,
+				ChannelIcon,
+				CenterX,
+				IntMath::Subtract(WidgetLogic::Height(Runtime, Self), LayoutRules::SoundPromptDrawContentHeightInset),
+				3);
+			return;
+		}
+		case 1:
+		{
+			DrawingContextLogic::SetColor(Runtime, Context, 0);
+			const GameValue Width = WidgetLogic::Width(Runtime, Self);
+			DrawingContextLogic::FillRectangle(Runtime, Context, 0, 0, Width, WidgetLogic::Height(Runtime, Self));
+			const GameValue StarLogo = Runtime.Field(Self, FieldId::SoundPromptStarLogo);
+			DrawingContextLogic::DrawImage(Runtime,
+				Context,
+				StarLogo,
+				IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1),
+				LayoutRules::SoundPromptDrawContentDrawImageY,
+				17);
+			const GameValue SoundQuestion = Runtime.Field(Self, FieldId::SoundPromptSoundQuestion);
+			DrawingContextLogic::DrawImage(Runtime, Context, SoundQuestion, 0, WidgetLogic::Height(Runtime, Self), 36);
+			const GameValue ChannelIcon = Runtime.Field(Self, FieldId::SoundPromptChannelIcon);
+			const GameValue CenterX = IntMath::ShiftRight(WidgetLogic::Width(Runtime, Self), 1);
+			DrawingContextLogic::DrawImage(Runtime,
+				Context,
+				ChannelIcon,
+				CenterX,
+				IntMath::Subtract(WidgetLogic::Height(Runtime, Self), LayoutRules::SoundPromptDrawContentHeightInset),
+				3);
+			Runtime.DrawStartup(Self);
+			return;
+		}
+		case 4:
+		{
+			DrawingContextLogic::SetColor(Runtime, Context, 0);
+			const GameValue Width = WidgetLogic::Width(Runtime, Self);
+			DrawingContextLogic::FillRectangle(Runtime, Context, 0, 0, Width, WidgetLogic::Height(Runtime, Self));
+			DrawingContextLogic::SetColor(Runtime, Context, Palette::White);
+			const GameValue Caption = Runtime.Field(Self, FieldId::SoundPromptCaption);
+			DrawingContextLogic::DrawString(Runtime,
+				Context,
+				Caption,
+				LayoutRules::SoundPromptDrawContentDrawStringX,
+				IntMath::Subtract(
+					WidgetLogic::Height(Runtime, Self), LayoutRules::SoundPromptDrawContentHeightInsetStep2),
+				36);
+			Runtime.DrawStartup(Self);
+			return;
+		}
+		default:
+		{
+			return;
+		}
 	}
 }
 
@@ -2744,116 +2737,130 @@ GameValue SoundPromptLogic::LoadResourceGroup(Engine& Runtime, GameValue Group)
 	{
 		switch (int(Group))
 		{
-		case 0:
-			MenuAssetsLogic::LoadArtwork(Runtime, MenuAssetsLogic::Instance(Runtime));
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine1);
-		case 1:
-			AssetLoaderLogic::ReadBackgrounds(Runtime);
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine2);
-		case 2:
-			AssetLoaderLogic::ReadTileMaps(Runtime);
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine3);
-		case 3:
-			AssetLoaderLogic::ReadAnimations(Runtime);
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine4);
-		case 4:
-		{
-			struct DefinitionTable
+			case 0:
 			{
-				const wchar_t* Resource;
-				Shared::Index Destination;
-				Kind::Index RowType;
-				void (*ReadRecord)(Engine&, GameValue, GameValue);
-			};
-
-			static constexpr DefinitionTable Tables[] = {{GameResource::AssetTailDat,
-															 Shared::GameDataStoryDefinitions,
-															 Kind::StoryDefinition,
-															 StoryDefinitionLogic::ReadStoryDefinitionRecord},
-				{GameResource::AssetHerobaseDat,
-					Shared::HeroClasses,
-					Kind::HeroDefinition,
-					HeroDefinitionLogic::ReadHeroDefinitionRecord},
-				{GameResource::AssetItembaseDat,
-					Shared::GameDataItemNames,
-					Kind::ItemGradeDefinition,
-					ItemGradeDefinitionLogic::ReadItemGradeDefinitionRecord},
-				{GameResource::AssetItemvalueDat,
-					Shared::GameDataEquipmentDefinitions,
-					Kind::EquipmentDefinition,
-					EquipmentDefinitionLogic::ReadEquipmentDefinitionRecord},
-				{GameResource::AssetItemdropDat,
-					Shared::GameDataModifiers,
-					Kind::ItemModifier,
-					ItemModifierLogic::ReadItemModifierRecord},
-				{GameResource::AssetItemfixDat,
-					Shared::GameDataItemDescriptors,
-					Kind::ItemDescriptor,
-					ItemDescriptorLogic::ReadItemDescriptorRecord},
-				{GameResource::AssetItemsetDat,
-					Shared::GameDataAttributes,
-					Kind::ItemAttributeDefinition,
-					ItemAttributeDefinitionLogic::ReadItemAttributeDefinitionRecord},
-				{GameResource::AssetSkillbaseDat,
-					Shared::GameDataSkillDefinitions,
-					Kind::SkillDefinition,
-					SkillDefinitionLogic::ReadSkillDefinitionRecord},
-				{GameResource::AssetSkillvalueDat,
-					Shared::GameDataSkillGrowths,
-					Kind::SkillGrowth,
-					SkillGrowthLogic::ReadSkillGrowthRecord},
-				{GameResource::AssetMonsterbaseDat,
-					Shared::GameDataEnemies,
-					Kind::EnemyDefinition,
-					EnemyDefinitionLogic::ReadEnemyDefinitionRecord},
-				{GameResource::AssetMonstervalueDat,
-					Shared::GameDataEncounters,
-					Kind::EncounterDefinition,
-					EncounterDefinitionLogic::ReadEncounterDefinitionRecord},
-				{GameResource::AssetBattleDat,
-					Shared::GameDataStages,
-					Kind::StageDefinition,
-					StageDefinitionLogic::ReadStageDefinitionRecord},
-				{GameResource::AssetStageDat,
-					Shared::GameDataBackdrops,
-					Kind::BackdropDefinition,
-					BackdropDefinitionLogic::ReadBackdropDefinitionRecord}};
-
-			for (const DefinitionTable& Table : Tables)
+				MenuAssetsLogic::LoadArtwork(Runtime, MenuAssetsLogic::Instance(Runtime));
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine1);
+			}
+			case 1:
 			{
-				const GameValue Source = Runtime.OpenResource(Runtime.Intern(Table.Resource));
-				const GameValue Reader = Runtime.New(Kind::DataInputStream);
-				Runtime.AttachStream(Reader, Source);
-				const GameValue Count = Runtime.ReadShort(Reader);
-				const GameValue Records = Runtime.Array(Kind::ArrayOfObject, Count);
-				Runtime.Static(Kind::GameData, Table.Destination) = Records;
-
-				for (GameValue RecordIndex = 0; RecordIndex < Count; ++RecordIndex)
+				AssetLoaderLogic::ReadBackgrounds(Runtime);
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine2);
+			}
+			case 2:
+			{
+				AssetLoaderLogic::ReadTileMaps(Runtime);
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine3);
+			}
+			case 3:
+			{
+				AssetLoaderLogic::ReadAnimations(Runtime);
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine4);
+			}
+			case 4:
+			{
+				struct DefinitionTable
 				{
-					const GameValue Record = Runtime.New(Table.RowType);
-					Table.ReadRecord(Runtime, Record, Reader);
-					Runtime.At(Records, RecordIndex) = Record;
+					const wchar_t* Resource;
+					Shared::Index Destination;
+					Kind::Index RowType;
+					void (*ReadRecord)(Engine&, GameValue, GameValue);
+				};
+
+				static constexpr DefinitionTable Tables[] = {{GameResource::AssetTailDat,
+																 Shared::GameDataStoryDefinitions,
+																 Kind::StoryDefinition,
+																 StoryDefinitionLogic::ReadStoryDefinitionRecord},
+					{GameResource::AssetHerobaseDat,
+						Shared::HeroClasses,
+						Kind::HeroDefinition,
+						HeroDefinitionLogic::ReadHeroDefinitionRecord},
+					{GameResource::AssetItembaseDat,
+						Shared::GameDataItemNames,
+						Kind::ItemGradeDefinition,
+						ItemGradeDefinitionLogic::ReadItemGradeDefinitionRecord},
+					{GameResource::AssetItemvalueDat,
+						Shared::GameDataEquipmentDefinitions,
+						Kind::EquipmentDefinition,
+						EquipmentDefinitionLogic::ReadEquipmentDefinitionRecord},
+					{GameResource::AssetItemdropDat,
+						Shared::GameDataModifiers,
+						Kind::ItemModifier,
+						ItemModifierLogic::ReadItemModifierRecord},
+					{GameResource::AssetItemfixDat,
+						Shared::GameDataItemDescriptors,
+						Kind::ItemDescriptor,
+						ItemDescriptorLogic::ReadItemDescriptorRecord},
+					{GameResource::AssetItemsetDat,
+						Shared::GameDataAttributes,
+						Kind::ItemAttributeDefinition,
+						ItemAttributeDefinitionLogic::ReadItemAttributeDefinitionRecord},
+					{GameResource::AssetSkillbaseDat,
+						Shared::GameDataSkillDefinitions,
+						Kind::SkillDefinition,
+						SkillDefinitionLogic::ReadSkillDefinitionRecord},
+					{GameResource::AssetSkillvalueDat,
+						Shared::GameDataSkillGrowths,
+						Kind::SkillGrowth,
+						SkillGrowthLogic::ReadSkillGrowthRecord},
+					{GameResource::AssetMonsterbaseDat,
+						Shared::GameDataEnemies,
+						Kind::EnemyDefinition,
+						EnemyDefinitionLogic::ReadEnemyDefinitionRecord},
+					{GameResource::AssetMonstervalueDat,
+						Shared::GameDataEncounters,
+						Kind::EncounterDefinition,
+						EncounterDefinitionLogic::ReadEncounterDefinitionRecord},
+					{GameResource::AssetBattleDat,
+						Shared::GameDataStages,
+						Kind::StageDefinition,
+						StageDefinitionLogic::ReadStageDefinitionRecord},
+					{GameResource::AssetStageDat,
+						Shared::GameDataBackdrops,
+						Kind::BackdropDefinition,
+						BackdropDefinitionLogic::ReadBackdropDefinitionRecord}};
+
+				for (const DefinitionTable& Table : Tables)
+				{
+					const GameValue Source = Runtime.OpenResource(Runtime.Intern(Table.Resource));
+					const GameValue Reader = Runtime.New(Kind::DataInputStream);
+					Runtime.AttachStream(Reader, Source);
+					const GameValue Count = Runtime.ReadShort(Reader);
+					const GameValue Records = Runtime.Array(Kind::ArrayOfObject, Count);
+					Runtime.Static(Kind::GameData, Table.Destination) = Records;
+
+					for (GameValue RecordIndex = 0; RecordIndex < Count; ++RecordIndex)
+					{
+						const GameValue Record = Runtime.New(Table.RowType);
+						Table.ReadRecord(Runtime, Record, Reader);
+						Runtime.At(Records, RecordIndex) = Record;
+					}
 				}
+
+				Runtime.LoadTables();
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine5);
 			}
-
-			Runtime.LoadTables();
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine5);
-		}
-		case 5:
-			SaveGameLogic::SelectSlot(Runtime, 0);
-			SaveGameLogic::InitializeWarehouse(Runtime);
-
-			if (SaveGameLogic::LoadSystem(Runtime) == 0)
+			case 5:
 			{
-				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine6);
-			}
+				SaveGameLogic::SelectSlot(Runtime, 0);
+				SaveGameLogic::InitializeWarehouse(Runtime);
 
-			SaveGameLogic::LoadHeroes(Runtime);
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine7);
-		case 6:
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine8);
-		default:
-			return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine9);
+				if (SaveGameLogic::LoadSystem(Runtime) == 0)
+				{
+					return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine6);
+				}
+
+				SaveGameLogic::LoadHeroes(Runtime);
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine7);
+			}
+			case 6:
+			{
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine8);
+			}
+			default:
+			{
+				return Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine9);
+			}
 		}
 	}
 
@@ -2877,92 +2884,97 @@ void SoundPromptLogic::OnTick(Engine& Runtime, GameValue Self)
 
 	switch (int(Runtime.Field(Self, FieldId::SoundPromptSelection)))
 	{
-	case 0:
-	{
-		const GameValue Now = Runtime.GameTime();
+		case 0:
+		{
+			const GameValue Now = Runtime.GameTime();
 
-		if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::SoundPromptStartTime)),
-				Timing::SoundPromptDelayMs) < 0)
+			if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::SoundPromptStartTime)),
+					Timing::SoundPromptDelayMs) < 0)
+			{
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::SoundPromptSelection) = 1;
+			return;
+		}
+		case 1:
 		{
 			return;
 		}
+		case 2:
+		{
+			const GameValue Now = Runtime.GameTime();
 
-		Runtime.Field(Self, FieldId::SoundPromptSelection) = 1;
-		return;
-	}
-	case 1:
-		return;
-	case 2:
-	{
-		const GameValue Now = Runtime.GameTime();
+			if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::SoundPromptStartTime)),
+					Timing::SoundPromptDelayMs) < 0)
+			{
+				return;
+			}
 
-		if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::SoundPromptStartTime)),
-				Timing::SoundPromptDelayMs) < 0)
+			for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
+			{
+				PanelPainterLogic::Advance(
+					Runtime, Runtime.At(Runtime.Field(Self, FieldId::SoundPromptPanelPainters), Index));
+			}
+
+			if (PanelPainterLogic::GetFrameIndex(
+					Runtime, Runtime.At(Runtime.Field(Self, FieldId::SoundPromptPanelPainters), 2)) != 3)
+			{
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::SoundPromptSelection) = 3;
+			Runtime.Field(Self, FieldId::SoundPromptStartTime) = Runtime.GameTime();
+			return;
+		}
+		case 3:
+		{
+			const GameValue Now = Runtime.GameTime();
+
+			if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::SoundPromptStartTime)),
+					Timing::SoundPromptTimeoutMs) < 0)
+			{
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::SoundPromptSelection) = 4;
+			return;
+		}
+		case 4:
+		{
+			Runtime.Field(Self, FieldId::SoundPromptCaption) =
+				SoundPromptLogic::LoadResourceGroup(Runtime, Runtime.Field(Self, FieldId::SoundPromptAnimationTicks));
+			const GameValue Caption = Runtime.Field(Self, FieldId::SoundPromptCaption);
+
+			if (Runtime.TextEquals(Caption, Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine9)) != 0)
+			{
+				const GameValue RuntimeException = Runtime.New(Kind::RuntimeException);
+				Runtime.SetExceptionMessage(
+					RuntimeException, Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine9));
+				Runtime.Raise(RuntimeException);
+			}
+
+			const GameValue Caption2 = Runtime.Field(Self, FieldId::SoundPromptCaption);
+
+			if (Runtime.TextEquals(Caption2, Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine8)) != 0)
+			{
+				const GameValue ParentScene = SceneLogic::ParentScene(Runtime, Self);
+				const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+				const GameValue TitleScene = Runtime.New(Kind::TitleScene);
+				TitleSceneLogic::PrepareTitleScene(Runtime, TitleScene);
+				SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TitleScene);
+				Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::SoundPromptAnimationTicks) =
+				IntMath::Add(Runtime.Field(Self, FieldId::SoundPromptAnimationTicks), 1);
+			return;
+		}
+		default:
 		{
 			return;
 		}
-
-		for (GameValue Index = 0; Index < 3; Index = IntMath::Add(Index, 1))
-		{
-			PanelPainterLogic::Advance(
-				Runtime, Runtime.At(Runtime.Field(Self, FieldId::SoundPromptPanelPainters), Index));
-		}
-
-		if (PanelPainterLogic::GetFrameIndex(
-				Runtime, Runtime.At(Runtime.Field(Self, FieldId::SoundPromptPanelPainters), 2)) != 3)
-		{
-			return;
-		}
-
-		Runtime.Field(Self, FieldId::SoundPromptSelection) = 3;
-		Runtime.Field(Self, FieldId::SoundPromptStartTime) = Runtime.GameTime();
-		return;
-	}
-	case 3:
-	{
-		const GameValue Now = Runtime.GameTime();
-
-		if (LongMath::Compare(LongMath::Subtract(Now, Runtime.Field(Self, FieldId::SoundPromptStartTime)),
-				Timing::SoundPromptTimeoutMs) < 0)
-		{
-			return;
-		}
-
-		Runtime.Field(Self, FieldId::SoundPromptSelection) = 4;
-		return;
-	}
-	case 4:
-	{
-		Runtime.Field(Self, FieldId::SoundPromptCaption) =
-			SoundPromptLogic::LoadResourceGroup(Runtime, Runtime.Field(Self, FieldId::SoundPromptAnimationTicks));
-		const GameValue Caption = Runtime.Field(Self, FieldId::SoundPromptCaption);
-
-		if (Runtime.TextEquals(Caption, Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine9)) != 0)
-		{
-			const GameValue RuntimeException = Runtime.New(Kind::RuntimeException);
-			Runtime.SetExceptionMessage(RuntimeException, Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine9));
-			Runtime.Raise(RuntimeException);
-		}
-
-		const GameValue Caption2 = Runtime.Field(Self, FieldId::SoundPromptCaption);
-
-		if (Runtime.TextEquals(Caption2, Runtime.Intern(GameText::SoundPromptLoadResourceGroupLine8)) != 0)
-		{
-			const GameValue ParentScene = SceneLogic::ParentScene(Runtime, Self);
-			const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-			const GameValue TitleScene = Runtime.New(Kind::TitleScene);
-			TitleSceneLogic::PrepareTitleScene(Runtime, TitleScene);
-			SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, TitleScene);
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
-			return;
-		}
-
-		Runtime.Field(Self, FieldId::SoundPromptAnimationTicks) =
-			IntMath::Add(Runtime.Field(Self, FieldId::SoundPromptAnimationTicks), 1);
-		return;
-	}
-	default:
-		return;
 	}
 }
 
@@ -3128,149 +3140,158 @@ bool TownMapLogic::HandleInput(Engine& Runtime, GameValue Self, GameValue EventT
 
 	switch (int(EventType))
 	{
-	case 1:
-	{
-		switch (int(ButtonMask))
-		{
-		case 64:
-		{
-			const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-			const GameValue GameMenu = Runtime.New(Kind::GameMenu);
-			GameMenuLogic::BuildGameMenu(Runtime, GameMenu, 1);
-			Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
-			return false;
-		}
-		default:
-			return false;
-		}
-	}
-	case 2:
-	{
-		switch (int(ButtonMask))
-		{
 		case 1:
-		case 2048:
-			WidgetLogic::MoveBy(Runtime, Self, 0, AttackRules::TownMapHandleInputDeltaY);
-			return false;
-		case 2:
-		case 131072:
-			WidgetLogic::MoveBy(Runtime, Self, 0, AttackRules::TownMapHandleInputDeltaYStep2);
-			return false;
-		case 4:
-		case 8192:
-			WidgetLogic::MoveBy(Runtime, Self, AttackRules::TownMapHandleInputDeltaX, 0);
-			return false;
-		case 8:
-		case 32768:
-			WidgetLogic::MoveBy(Runtime, Self, AttackRules::TownMapHandleInputDeltaXStep2, 0);
-			return false;
-		case 16:
-		case 32:
-		case 16384:
 		{
-			switch (int(SaveGameLogic::TownProgress(Runtime)))
+			switch (int(ButtonMask))
 			{
-			case 0:
-			case 1:
-			{
-				if (Runtime.Field(Self, FieldId::TownMapSelection) == 0)
-				{
-					TownViewLogic::ShowGuide(Runtime, Runtime.Field(Self, FieldId::TownMapView), 1);
-					return false;
-				}
-
-				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-				const GameValue Notification = Runtime.New(Kind::Notification);
-				NotificationLogic::ShowMessage(
-					Runtime, Notification, Runtime.Intern(GameText::TownMapHandleInputLine1));
-				Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
-				return false;
-			}
-			case 2:
-			{
-				if (Runtime.Field(Self, FieldId::TownMapSelection) == 2)
-				{
-					TownViewLogic::ShowGuide(Runtime, Runtime.Field(Self, FieldId::TownMapView), 2);
-					return false;
-				}
-
-				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-				const GameValue Notification = Runtime.New(Kind::Notification);
-				NotificationLogic::ShowMessage(
-					Runtime, Notification, Runtime.Intern(GameText::TownMapHandleInputLine2));
-				Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
-				return false;
-			}
-			case 3:
-			{
-				if (Runtime.Field(Self, FieldId::TownMapSelection) == 3)
-				{
-					TownViewLogic::ShowGuide(Runtime, Runtime.Field(Self, FieldId::TownMapView), 3);
-					return false;
-				}
-
-				const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-				const GameValue Notification = Runtime.New(Kind::Notification);
-				NotificationLogic::ShowMessage(
-					Runtime, Notification, Runtime.Intern(GameText::TownMapHandleInputLine3));
-				Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
-				return false;
-			}
-			default:
-			{
-				if (Runtime.Field(Self, FieldId::TownMapSelection) < 0)
-				{
-					return false;
-				}
-
-				const GameValue Selection = Runtime.Field(Self, FieldId::TownMapSelection);
-
-				if (Selection >= IntMath::Subtract(Runtime.Length(TownViewLogic::Coordinates(Runtime)), 1))
+				case 64:
 				{
 					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
-					const GameValue WorldScene = Runtime.New(Kind::WorldScene);
-					WorldSceneLogic::PrepareWorldScene(Runtime, WorldScene);
-					SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, WorldScene);
-					Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+					const GameValue GameMenu = Runtime.New(Kind::GameMenu);
+					GameMenuLogic::BuildGameMenu(Runtime, GameMenu, 1);
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, GameMenu);
+					return false;
 				}
-				else
+				default:
 				{
-					const GameValue Selection2 = Runtime.Field(Self, FieldId::TownMapSelection);
-					const GameValue ChapterTargets = TownViewLogic::ChapterTargets(Runtime);
+					return false;
+				}
+			}
+		}
+		case 2:
+		{
+			const int ButtonCode = int(ButtonMask);
 
-					if (Selection2 ==
-						Runtime.At(
-							ChapterTargets, ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
+			if (ButtonCode == 1 || ButtonCode == 2048)
+			{
+				WidgetLogic::MoveBy(Runtime, Self, 0, AttackRules::TownMapHandleInputDeltaY);
+				return false;
+			}
+			else if (ButtonCode == 2 || ButtonCode == 131072)
+			{
+				WidgetLogic::MoveBy(Runtime, Self, 0, AttackRules::TownMapHandleInputDeltaYStep2);
+				return false;
+			}
+			else if (ButtonCode == 4 || ButtonCode == 8192)
+			{
+				WidgetLogic::MoveBy(Runtime, Self, AttackRules::TownMapHandleInputDeltaX, 0);
+				return false;
+			}
+			else if (ButtonCode == 8 || ButtonCode == 32768)
+			{
+				WidgetLogic::MoveBy(Runtime, Self, AttackRules::TownMapHandleInputDeltaXStep2, 0);
+				return false;
+			}
+			else if (ButtonCode == 16 || ButtonCode == 32 || ButtonCode == 16384)
+			{
+				const int CurrentTownProgress = int(SaveGameLogic::TownProgress(Runtime));
+
+				if (CurrentTownProgress == 0 || CurrentTownProgress == 1)
+				{
+					if (Runtime.Field(Self, FieldId::TownMapSelection) == 0)
 					{
-						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
-						const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
-						QuestDialogueLogic::BuildQuestDialogue(Runtime,
-							QuestDialogue,
-							ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
-						Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+						TownViewLogic::ShowGuide(Runtime, Runtime.Field(Self, FieldId::TownMapView), 1);
 						return false;
 					}
 
-					const GameValue WidgetParentScene3 = Behavior::WidgetParentScene(Runtime, Self);
-					const GameValue TownDialogue = Runtime.New(Kind::TownDialogue);
-					const GameValue Controller =
-						TownViewLogic::Controller(Runtime, Runtime.Field(Self, FieldId::TownMapView));
-					TownDialogueLogic::BuildTownDialogue(
-						Runtime, TownDialogue, Controller, Runtime.Field(Self, FieldId::TownMapSelection));
-					Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene3, TownDialogue);
+					const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+					const GameValue Notification = Runtime.New(Kind::Notification);
+					NotificationLogic::ShowMessage(
+						Runtime, Notification, Runtime.Intern(GameText::TownMapHandleInputLine1));
+					Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+					return false;
 				}
 
-				return false;
+				switch (CurrentTownProgress)
+				{
+					case 2:
+					{
+						if (Runtime.Field(Self, FieldId::TownMapSelection) == 2)
+						{
+							TownViewLogic::ShowGuide(Runtime, Runtime.Field(Self, FieldId::TownMapView), 2);
+							return false;
+						}
+
+						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+						const GameValue Notification = Runtime.New(Kind::Notification);
+						NotificationLogic::ShowMessage(
+							Runtime, Notification, Runtime.Intern(GameText::TownMapHandleInputLine2));
+						Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+						return false;
+					}
+					case 3:
+					{
+						if (Runtime.Field(Self, FieldId::TownMapSelection) == 3)
+						{
+							TownViewLogic::ShowGuide(Runtime, Runtime.Field(Self, FieldId::TownMapView), 3);
+							return false;
+						}
+
+						const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+						const GameValue Notification = Runtime.New(Kind::Notification);
+						NotificationLogic::ShowMessage(
+							Runtime, Notification, Runtime.Intern(GameText::TownMapHandleInputLine3));
+						Behavior::WidgetGroupAddChild(Runtime, ParentScene, Notification);
+						return false;
+					}
+					default:
+					{
+						if (Runtime.Field(Self, FieldId::TownMapSelection) < 0)
+						{
+							return false;
+						}
+
+						const GameValue Selection = Runtime.Field(Self, FieldId::TownMapSelection);
+
+						if (Selection >= IntMath::Subtract(Runtime.Length(TownViewLogic::Coordinates(Runtime)), 1))
+						{
+							const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue SceneTransition = Runtime.New(Kind::SceneTransition);
+							const GameValue WorldScene = Runtime.New(Kind::WorldScene);
+							WorldSceneLogic::PrepareWorldScene(Runtime, WorldScene);
+							SceneTransitionLogic::PrepareSceneTransition(Runtime, SceneTransition, WorldScene);
+							Behavior::WidgetGroupAddChild(Runtime, ParentScene, SceneTransition);
+						}
+						else
+						{
+							const GameValue Selection2 = Runtime.Field(Self, FieldId::TownMapSelection);
+							const GameValue ChapterTargets = TownViewLogic::ChapterTargets(Runtime);
+
+							if (Selection2 ==
+								Runtime.At(ChapterTargets,
+									ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime))))
+							{
+								const GameValue ParentScene = Behavior::WidgetParentScene(Runtime, Self);
+								const GameValue QuestDialogue = Runtime.New(Kind::QuestDialogue);
+								QuestDialogueLogic::BuildQuestDialogue(Runtime,
+									QuestDialogue,
+									ProgressDataLogic::Chapter(Runtime, SaveGameLogic::ReadProgress(Runtime)));
+								Behavior::WidgetGroupAddChild(Runtime, ParentScene, QuestDialogue);
+								return false;
+							}
+
+							const GameValue WidgetParentScene3 = Behavior::WidgetParentScene(Runtime, Self);
+							const GameValue TownDialogue = Runtime.New(Kind::TownDialogue);
+							const GameValue Controller =
+								TownViewLogic::Controller(Runtime, Runtime.Field(Self, FieldId::TownMapView));
+							TownDialogueLogic::BuildTownDialogue(
+								Runtime, TownDialogue, Controller, Runtime.Field(Self, FieldId::TownMapSelection));
+							Behavior::WidgetGroupAddChild(Runtime, WidgetParentScene3, TownDialogue);
+						}
+
+						return false;
+					}
+				}
 			}
+			else
+			{
+				return false;
 			}
 		}
 		default:
+		{
 			return false;
 		}
-	}
-	default:
-		return false;
 	}
 }
 

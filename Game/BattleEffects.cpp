@@ -1182,51 +1182,53 @@ void IceShardLogic::OnActionFinished(Engine& Runtime, GameValue Self)
 
 	switch (int(AnimatedSpriteLogic::GetAction(Runtime, Self)))
 	{
-	case 2:
-	{
-		const ProjectileStep Step =
-			AreaAttackLogic::AdvanceStraight(Runtime, Self, AttackRules::IceShardHorizontalStep);
-		const GameValue Elevation = BattleSpriteLogic::GetElevation(Runtime, Self);
-		const GameValue Cruise =
-			std::min<GameValue>(AttackRules::IceShardInitialElevation, AttackRules::IceShardAction2EndVerticalRadius);
-		BattleSpriteLogic::SetElevation(
-			Runtime, Self, std::max(Cruise, Elevation - LayoutRules::IceShardAction2EndElevationInset));
-		const GameValue ValueAtLevel =
-			HeroSkillLogic::ValueAtLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 4), 0);
-		const GameValue Source = ActorEffectLogic::GetSource(Runtime, Self);
-		Runtime.Check(Source, Kind::HeroActor);
-		const GameValue SpriteElevation = BattleSpriteLogic::GetElevation(Runtime, Self);
-		AreaAttackLogic::ResolveHits(Runtime,
-			Self,
-			HeroActorLogic::BuildElementalHit(Runtime,
-				Source,
-				Step.CenterX,
-				Step.CenterY,
-				SpriteElevation,
-				AttackRules::IceShardAction2EndHalfWidth + Step.HalfWidth,
-				AttackRules::IceShardAction2EndLaneRadius + Step.HalfLane,
-				AttackRules::IceShardAction2EndVerticalRadius,
-				0,
-				CombatantLogic::ScaleByPercent(Runtime, Source, ValueAtLevel),
-				0,
-				AttackRules::IceShardAction2EndKnockback,
-				AttackRules::IceShardAction2EndLaunchSpeed,
-				AttackRules::IceShardAction2EndReactionTicks,
-				0));
-
-		if (Step.AtEdge && Behavior::WidgetIsVisible(Runtime, Self))
+		case 2:
 		{
-			BattleSpriteLogic::SetElevation(Runtime, Self, 0);
-			SceneLogic::StartShake(
-				Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::IceShardAction2, 1);
-			Behavior::AnimatedSpriteStartAction(Runtime, Self, 3);
-		}
+			const ProjectileStep Step =
+				AreaAttackLogic::AdvanceStraight(Runtime, Self, AttackRules::IceShardHorizontalStep);
+			const GameValue Elevation = BattleSpriteLogic::GetElevation(Runtime, Self);
+			const GameValue Cruise = std::min<GameValue>(
+				AttackRules::IceShardInitialElevation, AttackRules::IceShardAction2EndVerticalRadius);
+			BattleSpriteLogic::SetElevation(
+				Runtime, Self, std::max(Cruise, Elevation - LayoutRules::IceShardAction2EndElevationInset));
+			const GameValue ValueAtLevel =
+				HeroSkillLogic::ValueAtLevel(Runtime, SaveGameLogic::ReadSlotSkill(Runtime, 4), 0);
+			const GameValue Source = ActorEffectLogic::GetSource(Runtime, Self);
+			Runtime.Check(Source, Kind::HeroActor);
+			const GameValue SpriteElevation = BattleSpriteLogic::GetElevation(Runtime, Self);
+			AreaAttackLogic::ResolveHits(Runtime,
+				Self,
+				HeroActorLogic::BuildElementalHit(Runtime,
+					Source,
+					Step.CenterX,
+					Step.CenterY,
+					SpriteElevation,
+					AttackRules::IceShardAction2EndHalfWidth + Step.HalfWidth,
+					AttackRules::IceShardAction2EndLaneRadius + Step.HalfLane,
+					AttackRules::IceShardAction2EndVerticalRadius,
+					0,
+					CombatantLogic::ScaleByPercent(Runtime, Source, ValueAtLevel),
+					0,
+					AttackRules::IceShardAction2EndKnockback,
+					AttackRules::IceShardAction2EndLaunchSpeed,
+					AttackRules::IceShardAction2EndReactionTicks,
+					0));
 
-		return;
-	}
-	default:
-		ActorEffectLogic::OnActionFinished(Runtime, Self);
-		return;
+			if (Step.AtEdge && Behavior::WidgetIsVisible(Runtime, Self))
+			{
+				BattleSpriteLogic::SetElevation(Runtime, Self, 0);
+				SceneLogic::StartShake(
+					Runtime, Behavior::WidgetParentScene(Runtime, Self), CameraShake::IceShardAction2, 1);
+				Behavior::AnimatedSpriteStartAction(Runtime, Self, 3);
+			}
+
+			return;
+		}
+		default:
+		{
+			ActorEffectLogic::OnActionFinished(Runtime, Self);
+			return;
+		}
 	}
 }
 
@@ -1597,39 +1599,58 @@ void ScreenEffectLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 
 	switch (int(Runtime.Field(Self, FieldId::ScreenEffectEffectFrame)))
 	{
-	case 0:
-	{
-		if (WidgetLogic::Height(Runtime, Self) < 240)
+		case 0:
 		{
-			WidgetLogic::ResizeBy(Runtime, Self, 0, 10);
-			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-			const GameValue AdjustedScreenY = IntMath::Subtract(ScreenY, WidgetLogic::Height(Runtime, Self));
-			const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
-			const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
-			DrawingContextLogic::DrawLine(Runtime,
-				Context,
-				ScreenX,
-				AdjustedScreenY,
-				WidgetScreenX2,
-				IntMath::Add(WidgetScreenY2, WidgetLogic::Height(Runtime, Self)));
+			if (WidgetLogic::Height(Runtime, Self) < 240)
+			{
+				WidgetLogic::ResizeBy(Runtime, Self, 0, 10);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue AdjustedScreenY = IntMath::Subtract(ScreenY, WidgetLogic::Height(Runtime, Self));
+				const GameValue WidgetScreenX2 = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue WidgetScreenY2 = Behavior::WidgetScreenY(Runtime, Self);
+				DrawingContextLogic::DrawLine(Runtime,
+					Context,
+					ScreenX,
+					AdjustedScreenY,
+					WidgetScreenX2,
+					IntMath::Add(WidgetScreenY2, WidgetLogic::Height(Runtime, Self)));
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::ScreenEffectEffectFrame) = 1;
 			return;
 		}
-
-		Runtime.Field(Self, FieldId::ScreenEffectEffectFrame) = 1;
-		return;
-	}
-	case 1:
-	{
-		if (WidgetLogic::Width(Runtime, Self) < 240)
+		case 1:
 		{
-			WidgetLogic::ResizeBy(Runtime, Self, 10, 0);
+			if (WidgetLogic::Width(Runtime, Self) < 240)
+			{
+				WidgetLogic::ResizeBy(Runtime, Self, 10, 0);
+				const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
+				const GameValue AdjustedScreenX = IntMath::Subtract(ScreenX, WidgetLogic::Width(Runtime, Self));
+				const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
+				const GameValue AdjustedScreenY = IntMath::Subtract(ScreenY, WidgetLogic::Height(Runtime, Self));
+				const GameValue EffectDiameter = IntMath::ShiftLeft(WidgetLogic::Width(Runtime, Self), 1);
+				DrawingContextLogic::FillArc(Runtime,
+					Context,
+					AdjustedScreenX,
+					AdjustedScreenY,
+					EffectDiameter,
+					IntMath::ShiftLeft(WidgetLogic::Height(Runtime, Self), 1));
+				return;
+			}
+
+			Runtime.Field(Self, FieldId::ScreenEffectEffectFrame) = 2;
+			return;
+		}
+		case 2:
+		{
 			const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
 			const GameValue AdjustedScreenX = IntMath::Subtract(ScreenX, WidgetLogic::Width(Runtime, Self));
 			const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
 			const GameValue AdjustedScreenY = IntMath::Subtract(ScreenY, WidgetLogic::Height(Runtime, Self));
 			const GameValue EffectDiameter = IntMath::ShiftLeft(WidgetLogic::Width(Runtime, Self), 1);
-			DrawingContextLogic::FillArc(Runtime,
+			DrawingContextLogic::FillRectangle(Runtime,
 				Context,
 				AdjustedScreenX,
 				AdjustedScreenY,
@@ -1637,27 +1658,10 @@ void ScreenEffectLogic::Draw(Engine& Runtime, GameValue Self, GameValue Context)
 				IntMath::ShiftLeft(WidgetLogic::Height(Runtime, Self), 1));
 			return;
 		}
-
-		Runtime.Field(Self, FieldId::ScreenEffectEffectFrame) = 2;
-		return;
-	}
-	case 2:
-	{
-		const GameValue ScreenX = Behavior::WidgetScreenX(Runtime, Self);
-		const GameValue AdjustedScreenX = IntMath::Subtract(ScreenX, WidgetLogic::Width(Runtime, Self));
-		const GameValue ScreenY = Behavior::WidgetScreenY(Runtime, Self);
-		const GameValue AdjustedScreenY = IntMath::Subtract(ScreenY, WidgetLogic::Height(Runtime, Self));
-		const GameValue EffectDiameter = IntMath::ShiftLeft(WidgetLogic::Width(Runtime, Self), 1);
-		DrawingContextLogic::FillRectangle(Runtime,
-			Context,
-			AdjustedScreenX,
-			AdjustedScreenY,
-			EffectDiameter,
-			IntMath::ShiftLeft(WidgetLogic::Height(Runtime, Self), 1));
-		return;
-	}
-	default:
-		return;
+		default:
+		{
+			return;
+		}
 	}
 }
 
