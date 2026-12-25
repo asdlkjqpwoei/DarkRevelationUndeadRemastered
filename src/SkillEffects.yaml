@@ -1,0 +1,53 @@
+# 每项依次为技能编号、该技能的参数列、默认值、下限、上限。逻辑帧沿用游戏原生时钟。
+# 突刺次数
+ChargeHits: [0, 0, 3, 1, 12]
+# 突刺伤害%
+ChargeDamage: [0, 1, 50, 0, 3000]
+# 击晕帧数
+SmashStun: [1, 0, 20, 0, 600]
+# 间隔帧数
+AuraInterval: [6, 0, 40, 1, 1200]
+# 触发率%
+CommandChance: [7, 0, 30, 0, 100]
+# 连击次数
+WhirlwindHits: [9, 0, 16, 1, 60]
+# 爆炸概率%
+ExplosionChance: [10, 0, 10, 0, 100]
+# 爆炸半宽
+ExplosionRadius: [10, 1, 32, 1, 240]
+# 冰冻概率%
+FreezeChance: [11, 0, 20, 0, 100]
+# 冰冻帧数
+FreezeTime: [11, 1, 20, 1, 600]
+# 雷霆概率%
+ThunderChance: [12, 0, 10, 0, 100]
+# 击退力度
+ThunderPush: [12, 1, 8, 0, 60]
+# 击退力度
+SnipePush: [16, 0, 12, 0, 60]
+# 每秒消耗
+RapidDrain: [17, 0, 10, 0, 999]
+# 每秒消耗
+SteadyDrain: [18, 0, 10, 0, 999]
+# 攻击增幅%
+SteadyDamage: [18, 1, 30, 0, 1000]
+# 射击次数
+FinisherShots: [19, 0, 4, 1, 20]
+# 火球数量
+FireballShots: [20, 0, 6, 1, 30]
+# 停止概率%
+FireballStopChance: [20, 1, 50, 0, 100]
+# 火焰波数
+LavaWaves: [21, 0, 3, 1, 10]
+# 冰箭数量
+FrostShots: [24, 0, 5, 1, 20]
+# 冰锥数量
+FrostSpikes: [25, 0, 6, 1, 20]
+# 冰冻帧数
+FrostTime: [25, 1, 20, 1, 600]
+# 雷球数量
+StaticOrbs: [26, 0, 3, 1, 12]
+# 闪电次数
+StormBolts: [28, 0, 9, 1, 30]
+# 陨石数量
+MeteorCount: [29, 0, 8, 1, 24]

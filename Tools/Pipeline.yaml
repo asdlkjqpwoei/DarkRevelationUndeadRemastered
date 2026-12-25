@@ -1,0 +1,40 @@
+ConfigurePreset: vs2026
+CppStandard: 20
+SourceRoots:
+- src
+ExcludeRoots: []
+VisualStudioEntry: build/DarkRevelationUndead.slnx
+Configurations:
+  Debug:
+    BuildPreset: debug
+    TestPreset: debug
+  Release:
+    BuildPreset: release
+    TestPreset: release
+RequiredCTest:
+- NativeRuntime
+- OfflineGame
+- StoryControls
+- ContinueEquipmentAndTitle
+- ModernRendering
+- HighResolutionArtwork
+- HunterGameplay
+- TrainerAndCamera
+IncrementalOutputs:
+- Content/MediaIndex.h
+- Content/Media.rc
+- Content/Media.bin
+- Content/Game.ico
+- Content/Tuning.h
+- Content/GameTables.h
+- Content/Gameplay.h
+- Content/GameText.h
+- Content/TrainerText.h
+Package: Manifest
+Name: DarkRevelationUndead
+SchemaVersion: 1
+OutputRoot: bin
+RequiredFiles:
+- DarkRevelationUndead.exe
+RuntimeGlobs: []
+NativeApp: bin/{config}/DarkRevelationUndead.exe

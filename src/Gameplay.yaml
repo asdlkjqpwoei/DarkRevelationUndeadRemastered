@@ -1,0 +1,22 @@
+# 第一档为常速，其他档位按顺序循环。
+SpeedPercent: [100, 125, 150, 200]
+StickThreshold: 16000
+AttributePointsPerLevel: 2
+SkillPointsPerLevel: 1
+PrimaryAttributeLimit: 99
+CriticalMultiplier: 15000
+PracticeHoldTicks: 10
+
+# 每点四维转换值（万分制）。每行依次为攻击、防御、暴击、回避、生命、技能资源。
+KnightStrength: [10000, 0, 0, 0, 0, 0]
+KnightAgility: [0, 0, 15, 5, 0, 0]
+KnightIntellect: [5000, 0, 0, 0, 0, 0]
+KnightStamina: [0, 10000, 0, 0, 100000, 0]
+HunterStrength: [5000, 0, 0, 0, 0, 0]
+HunterAgility: [10000, 0, 25, 10, 0, 0]
+HunterIntellect: [5000, 0, 0, 0, 0, 0]
+HunterStamina: [0, 10000, 0, 0, 90000, 0]
+WitchStrength: [5000, 0, 0, 0, 0, 0]
+WitchAgility: [0, 0, 0, 10, 0, 0]
+WitchIntellect: [10000, 0, 15, 0, 0, 30000]
+WitchStamina: [0, 10000, 0, 0, 80000, 0]
